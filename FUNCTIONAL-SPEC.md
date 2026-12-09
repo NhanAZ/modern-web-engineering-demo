@@ -55,7 +55,7 @@ Primary users are product leads, designers, engineers, and researchers who need 
 ### `/settings/`
 
 - Provide Profile, Preferences, and Notifications sections.
-- Edit and validate name, email, and role; persist valid changes.
+- Edit and validate name, email, and role. Persist valid changes.
 - Configure time zone, default task view, density preference, locale/language, and notification preferences.
 - Provide System, Light, and Dark theme choices with immediate preview and persisted preference.
 - Save changes with clear feedback and reset preferences after confirmation.
@@ -99,7 +99,7 @@ Primary users are product leads, designers, engineers, and researchers who need 
 1. Every listed route loads directly and survives refresh in a static preview with the repository base path.
 2. Existing Playwright coverage for landing, route loading, theme persistence, command-palette navigation, notifications, project search/filter/sort/create/bulk-delete, task create/detail/edit/delete/drag move, settings validation/save/reset, auth preview, and mobile navigation continues to pass or is updated to assert equivalent user-visible behavior.
 3. English and Vietnamese are complete across primary navigation, landing, workspace pages, forms, validation, controls, menus, overlays, empty/error/success messages, and accessibility labels. The chosen language persists across routes and reloads.
-4. System/Light/Dark selection persists across routes and reloads; System follows OS preference changes.
+4. System/Light/Dark selection persists across routes and reloads. System follows OS preference changes.
 5. Project/task/profile/preferences changes persist locally and are resettable where a reset flow exists.
 6. Authentication inputs never leave the page and are never stored.
 7. Primary visible controls perform their advertised action or clearly identify a simulated preview action.

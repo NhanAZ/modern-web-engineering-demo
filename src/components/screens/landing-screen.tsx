@@ -76,7 +76,7 @@ export function LandingScreen() {
             <section className="surface pricing-panel" aria-label={t("pricingTitle")}>
               <div><h3 className="section-title">Daymark Team</h3><div className="pricing-price">$8<span>{t("perMember")}</span></div><p className="pricing-note">{t("pricingNote")}</p></div>
               <div className="pricing-list"><div className="pricing-list-title">{t("included")}</div>{[t("pricingItemOne"), t("pricingItemTwo"), t("pricingItemThree")].map((item) => <div className="pricing-list-item" key={item}><Check aria-hidden="true" />{item}</div>)}</div>
-              <div className="pricing-panel-footer"><Button asChild><LocalizedLink href="/sign-up/">{t("tryDemo")}<ArrowRight aria-hidden="true" /></LocalizedLink></Button><span>{t("pricingNote")}</span></div>
+              <div className="pricing-panel-footer"><Button asChild><LocalizedLink href="/sign-up/">{t("tryDemo")}<ArrowRight aria-hidden="true" /></LocalizedLink></Button><span>{t("pricingCtaNote")}</span></div>
             </section>
           </div>
         </section>

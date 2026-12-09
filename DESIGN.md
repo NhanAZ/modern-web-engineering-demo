@@ -2,7 +2,7 @@
 
 ## Direction
 
-Daymark is a calm workspace for small product teams. The interface gives tasks, ownership, and project progress clear structure without adding decorative chrome. Neutral is the visual baseline; color appears where it carries status or meaning. The layout uses a persistent navigation rail and an open work surface so people can move between projects and tasks without losing their place.
+Daymark is a calm workspace for small product teams. The interface gives tasks, ownership, and project progress clear structure without adding decorative chrome. Neutral is the visual baseline. Color appears where it carries status or meaning. The layout uses a persistent navigation rail and an open work surface so people can move between projects and tasks without losing their place.
 
 ## Official foundation
 
@@ -29,68 +29,68 @@ All values are expressed in OKLCH and exposed as semantic variables.
 | `border` | `oklch(0.89 0 0)` | `oklch(1 0 0 / 11%)` | Boundaries and dividers |
 | `ring` | `oklch(0.48 0 0)` | `oklch(0.68 0 0)` | Keyboard focus |
 
-Semantic state tokens use restrained success, warning, information, and danger hues. Status badges always include text; color is supplemental. Chart values use a neutral five-step ramp because the dashboard communicates counts rather than unrelated branded categories. Avoid assigning color based on project fixture metadata.
+Semantic state tokens use restrained success, warning, information, and danger hues. Status badges always include text. Color is supplemental. Chart values use a neutral five-step ramp because the dashboard communicates counts rather than unrelated branded categories. Avoid assigning color based on project fixture metadata.
 
 ## Typography
 
 - Font: self-hosted Geist variable from the official `geist` package. Verify Vietnamese glyph coverage in the browser.
 - Default body/control size: 14px with 1.5 line height.
-- Supporting text: 12px; compact metadata: 11px; do not reduce control labels below 12px.
+- Supporting text: 12px. Compact metadata: 11px. Do not reduce control labels below 12px.
 - Section title: 15px / 1.35, weight 560.
-- Page title: 25–31px / 1.2, weight 570.
-- Landing display title: fluid 40–68px / 1.04, weight 540; keep its width and line count tied to the message.
+- Page title: 25-31px / 1.2, weight 570.
+- Landing display title: fluid 40-68px / 1.04, weight 540. Keep its width and line count tied to the message.
 - Use tabular numerals for counts and percentages. Use normal casing except for user data and established labels.
 - Vietnamese copy may wrap to another line. Do not clip labels to preserve an English-only width.
 
 ## Spacing, density, and layout
 
 - Base spacing unit: 4px. Working scale: 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 78px.
-- Desktop workspace rail: 232px; page content capped at 1440px with 20–48px responsive gutters.
-- Utility bar: at least 62px high. Standard control: 36px; compact control: 32px; use a 40px hit area for icon-only actions when practical.
-- Keep dashboard metrics as one ruled strip; do not wrap every number in a card.
+- Desktop workspace rail: 232px. Page content is capped at 1440px with 20-48px responsive gutters.
+- Utility bar: at least 62px high. Standard controls are 36px and compact controls are 32px. Use a 40px hit area for icon-only actions when practical.
+- Keep dashboard metrics as one ruled strip. Do not wrap every number in a card.
 - Use a border surface when it groups a real table, form, menu, preview, or interaction. Keep page sections and simple lists unboxed.
-- Default density is balanced. Compact density reduces row spacing only; it does not shrink type or hit targets.
+- Default density is balanced. Compact density reduces row spacing only. It does not shrink type or hit targets.
 
 ## Components and shape
 
 - Base radius: `0.625rem`, derived through the shadcn radius scale.
 - Buttons, fields, menus, and dialog surfaces use the official Nova component composition and semantic tokens.
-- Default icon sizes: 16px for controls, 18–20px for section cues, and 24px only for prominent empty/error illustration. Align icon centers optically with text.
+- Default icon sizes: 16px for controls, 18-20px for section cues, and 24px only for prominent empty/error illustration. Align icon centers optically with text.
 - Keep 8px between an icon and its label. Icon-only buttons must have an accessible name and a visible focus state.
 - For geometry-aligned controls, icon/frame, icon/control, text/control, and repeated-row centers should differ by no more than 1 CSS pixel. Keep inline and block padding symmetrical unless a documented component composition requires otherwise. Render SVGs as block/flex items inside icon frames so inline baseline space cannot shift their center. Record and visually review any intentional optical adjustment.
 - Use status text rather than decorative badges. Use cards for task drag boundaries, not as wrappers around every dashboard section.
-- Mobile projects become readable rows with the same selection/actions; the Kanban board scrolls horizontally within its surface.
+- Mobile projects become readable rows with the same selection and actions. The Kanban board scrolls horizontally within its surface.
 
 ## Responsive behavior
 
-- Wide: 232px navigation rail beside the work surface; 1440px maximum content width.
-- At 1120px: reduce rail and content gutters; dashboard columns stack.
+- Wide: 232px navigation rail beside the work surface. Maximum content width is 1440px.
+- At 1120px: reduce rail and content gutters. Dashboard columns stack.
 - At 820px: replace the rail with a shadcn Sheet. Place language and theme controls in the mobile menu.
 - At 620px: use 16px gutters, stack page actions, show project cards, wrap filters, and use two-column metrics.
 - QA viewports: 390px, 768px, and 1440px. Verify additional intermediate widths when controls wrap.
 
 ## Interaction and motion
 
-- Focus: 2px semantic ring with 3px offset for links and custom keyboard targets; shadcn controls retain their official focus implementation.
-- Hover/press: surface and foreground changes only; no decorative scaling or glow.
-- Simple transitions: explicit properties, 120–160ms, ease-out. Dialog and menu motion follows the installed shadcn/tw-animate-css component patterns.
+- Focus: 2px semantic ring with a 3px offset for links and custom keyboard targets. shadcn controls retain their official focus implementation.
+- Hover/press: surface and foreground changes only. Do not add decorative scaling or glow.
+- Simple transitions: explicit properties, 120-160ms, ease-out. Dialog and menu motion follows the installed shadcn/tw-animate-css component patterns.
 - No layout movement for status, selected, loading, or validation states. Respect `prefers-reduced-motion`.
-- Dragging tasks is optional; status menus in the list, task detail, and Kanban card remain keyboard-accessible alternatives.
+- Dragging tasks is optional. Status menus in the list, task detail, and Kanban card remain keyboard-accessible alternatives.
 
 ## Theme and accessibility contract
 
 - System, Light, and Dark use the same semantic token names. Dark mode uses layered charcoal neutrals rather than pure black.
-- Every overlay reads the shared popover/background/foreground tokens; no page-local popup palette.
+- Every overlay reads the shared popover/background/foreground tokens. Do not add a page-local popup palette.
 - Text and state indicators meet WCAG AA contrast targets. Never signal a state by color alone.
 - Use semantic headings, labeled fields, named icon buttons, visible keyboard focus, keyboard-operable menus/dialogs, and touch-sized primary actions.
 - Set the document language to `en-US`, `en-GB`, or `vi-VN` for the active static locale route.
 
 ## Layout rules by screen
 
-- Landing: left-aligned message paired with a live workspace sample. The preview uses real sample tasks and data counts; it is not a decorative browser frame.
+- Landing: left-aligned message paired with a live workspace sample. The preview uses real sample tasks and data counts. It is not a decorative browser frame.
 - Dashboard: editable-work metrics, project progress, near-term tasks, data-derived status counts, and activity explicitly labeled as sample data.
 - Projects and tasks: keep search, filter, sort, selection, and pagination close to the data they control.
-- Settings: section navigation beside one form surface; save and reset remain visible at the page heading.
+- Settings: section navigation beside one form surface. Save and reset remain visible at the page heading.
 - Authentication: narrow focused form with visible disclosure that credentials are not sent or stored.
 
 ## Visual acceptance checks
@@ -101,5 +101,5 @@ Semantic state tokens use restrained success, warning, information, and danger h
 4. Project/task rows remain scannable without nested cards or decoration that competes with names, owners, dates, and status.
 5. The landing preview reflects workspace sample data and clearly identifies the demo's local-only behavior.
 6. Keyboard focus is visible once, appears in logical order, and does not collide with component focus styling.
-7. Mobile routes have no unintended horizontal page overflow; only the Kanban surface may scroll horizontally by design.
+7. Mobile routes have no unintended horizontal page overflow. Only the Kanban surface may scroll horizontally by design.
 8. Reduced motion removes nonessential movement without hiding state changes or interaction feedback.

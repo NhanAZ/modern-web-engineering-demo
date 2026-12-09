@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "validate:messages": "node scripts/validate-messages.mjs",
     "test:e2e": "playwright test",
     "preview": "node scripts/serve-static.mjs"
   },

@@ -20,7 +20,9 @@ test.afterEach(({ page }) => {
 test("landing page introduces Daymark and adapts to a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1050 });
   await page.goto("./");
-  await expect(page.getByRole("heading", { name: /projects, tasks, and what’s next/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /projects, tasks, and what's next/i })).toBeVisible();
+  await expect(page.getByText("Illustrative demo pricing. No payment is processed.", { exact: true })).toBeVisible();
+  await expect(page.getByText("No payment details are required to try the demo.", { exact: true })).toBeVisible();
   const ctaColors = await page.locator("#product .hero-actions a[data-slot=button]").first().evaluate((element) => {
     const probe = document.createElement("span");
     probe.style.color = "var(--primary-foreground)";
@@ -33,9 +35,15 @@ test("landing page introduces Daymark and adapts to a narrow screen", async ({ p
   await expect(page.locator("#product").getByRole("link", { name: /explore the workspace/i })).toBeVisible();
   await page.screenshot({ path: "screenshots/landing-desktop.png", fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByRole("heading", { name: /projects, tasks, and what’s next/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /projects, tasks, and what's next/i })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.screenshot({ path: "screenshots/landing-mobile.png", fullPage: true });
+  await page.setViewportSize({ width: 1440, height: 1050 });
+  await page.goto("vi/");
+  await expect(page.getByRole("heading", { name: /Dự án, công việc, và bước tiếp theo\./ })).toBeVisible();
+  await expect(page.getByText("Dữ liệu mẫu được lưu trong trình duyệt này.")).toBeVisible();
+  await expect(page.getByText("Không cần cung cấp thông tin thanh toán để dùng thử bản demo.", { exact: true })).toBeVisible();
+  await page.screenshot({ path: "screenshots/landing-vietnamese-desktop.png", fullPage: true });
 });
 
 test("workspace routes load directly and survive refresh", async ({ page }) => {

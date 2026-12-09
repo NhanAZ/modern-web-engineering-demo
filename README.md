@@ -51,6 +51,7 @@ Install the Chromium browser once with `npx playwright install chromium`. Build 
 
 ```bash
 $env:NEXT_PUBLIC_BASE_PATH="/modern-web-engineering-demo"
+npm run validate:messages
 npm run build
 npm run test:e2e
 ```
@@ -59,12 +60,12 @@ The suite runs against a small static file preview server, including direct rout
 
 ## GitHub Pages
 
-The `.github/workflows/pages.yml` workflow runs lint, type-check, production export, and Playwright checks, then publishes `out/` to GitHub Pages. It builds with `NEXT_PUBLIC_BASE_PATH=/modern-web-engineering-demo`; update that value if the repository name changes. Enable **Settings → Pages → Build and deployment → GitHub Actions** in the repository.
+The `.github/workflows/pages.yml` workflow runs lint, type-check, production export, and Playwright checks, then publishes `out/` to GitHub Pages. It builds with `NEXT_PUBLIC_BASE_PATH=/modern-web-engineering-demo`. Update that value if the repository name changes. Enable **Settings → Pages → Build and deployment → GitHub Actions** in the repository.
 
 See [`DEMO-REPORT.md`](./DEMO-REPORT.md) for the skill baseline SHA, validation results, screenshots, and limitations.
 
 ## License
 
-This demo is released under the MIT License. Generated shadcn/ui components are local source based on the shadcn registry; their upstream project uses the MIT License. See the license file for details.
+This demo is released under the MIT License. Generated shadcn/ui components are local source based on the shadcn registry. The upstream project also uses the MIT License. See the license file for details.
 
 See [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) for copied component source and dependency attributions.

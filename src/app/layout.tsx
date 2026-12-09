@@ -10,13 +10,13 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://nhanaz.github.io/modern-web-engineering-demo/"),
-  title: { default: "Daymark — good work, without the noise", template: "%s · Daymark" },
-  description: "A clear, calm workspace for small teams to move projects and tasks forward.",
+  title: { default: "Daymark workspace", template: "%s | Daymark" },
+  description: "Plan projects, assign tasks, and review upcoming work in Daymark.",
   applicationName: "Daymark",
   icons: { icon: `${basePath}/mark.svg` },
   openGraph: {
-    title: "Daymark — good work, without the noise",
-    description: "A clear, calm workspace for small teams to move projects and tasks forward.",
+    title: "Daymark workspace",
+    description: "Plan projects, assign tasks, and review upcoming work in Daymark.",
     type: "website",
   },
 };

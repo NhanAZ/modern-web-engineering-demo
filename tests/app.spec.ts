@@ -20,11 +20,20 @@ test.afterEach(({ page }) => {
 test("landing page introduces Daymark and adapts to a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1050 });
   await page.goto("./");
-  await expect(page.getByRole("heading", { name: /work that stays in motion/i })).toBeVisible();
-  await expect(page.getByRole("link", { name: /explore the workspace/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /good work, without the noise/i })).toBeVisible();
+  const ctaColors = await page.locator("#product .hero-actions a[data-slot=button]").first().evaluate((element) => {
+    const probe = document.createElement("span");
+    probe.style.color = "var(--primary-foreground)";
+    document.body.append(probe);
+    const expected = getComputedStyle(probe).color;
+    probe.remove();
+    return { actual: getComputedStyle(element).color, expected };
+  });
+  expect(ctaColors.actual).toBe(ctaColors.expected);
+  await expect(page.locator("#product").getByRole("link", { name: /explore the workspace/i })).toBeVisible();
   await page.screenshot({ path: "screenshots/landing-desktop.png", fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByRole("heading", { name: /work that stays in motion/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /good work, without the noise/i })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.screenshot({ path: "screenshots/landing-mobile.png", fullPage: true });
 });
@@ -42,6 +51,33 @@ test("workspace routes load directly and survive refresh", async ({ page }) => {
   await expect(page.getByText("This page could not be found.")).toBeVisible();
 });
 
+test("localized static routes preserve English and Vietnamese across navigation and refresh", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("vi/dashboard/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "vi-VN");
+  await expect(page.getByRole("heading", { name: "Tổng quan", level: 1 })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("combobox", { name: "Ngôn ngữ" }).click();
+  await page.getByRole("option", { name: "English (UK)" }).click();
+  await expect(page).toHaveURL(/\/en-gb\/dashboard\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Overview", level: 1 })).toBeVisible();
+  await page.getByRole("combobox", { name: "Language" }).click();
+  await page.getByRole("option", { name: "Tiếng Việt" }).click();
+  await expect(page).toHaveURL(/\/vi\/dashboard\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "vi-VN");
+  await page.getByRole("button", { name: "Chọn giao diện màu" }).click();
+  await page.getByRole("menuitemradio", { name: "Tối" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.getByRole("button", { name: "Chọn giao diện màu" }).click();
+  const menuColors = await page.getByRole("menu").evaluate((element) => ({ background: getComputedStyle(element).backgroundColor, token: getComputedStyle(document.documentElement).getPropertyValue("--popover").trim() }));
+  expect(menuColors.background).not.toBe("rgba(0, 0, 0, 0)");
+  expect(menuColors.token).not.toBe("");
+  await page.keyboard.press("Escape");
+  await page.screenshot({ path: "screenshots/dashboard-vietnamese-dark.png", fullPage: true });
+});
 test("theme menu persists dark appearance and the command palette navigates", async ({ page }) => {
   await page.goto("dashboard/");
   await page.getByRole("button", { name: "Choose color theme" }).click();
@@ -60,7 +96,7 @@ test("theme menu persists dark appearance and the command palette navigates", as
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.keyboard.press("Control+k");
   await expect(page.getByRole("dialog", { name: "Search Daymark" })).toBeVisible();
-  await page.getByPlaceholder("Search pages, projects, or actions...").fill("projects");
+  await page.getByPlaceholder("Type a page or action…").fill("projects");
   await page.getByRole("option", { name: "Projects" }).click();
   await expect(page).toHaveURL(/\/projects\/$/);
 });
@@ -110,7 +146,7 @@ test("tasks support create, details, edit, filters, and board movement", async (
   await expect(page.getByRole("button", { name: /Dec 22, 2026/ })).toBeVisible();
   await page.getByRole("button", { name: "Create task" }).click();
   await page.getByRole("textbox", { name: "Search tasks" }).fill("Check responsive handoff");
-  await expect(page.getByRole("button", { name: "Check responsive handoff", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /open task Check responsive handoff/i })).toBeVisible();
   await page.getByRole("textbox", { name: "Search tasks" }).clear();
   await page.getByRole("tab", { name: "Board" }).click();
   await expect(page.getByText("Task created")).toBeHidden({ timeout: 6000 });
@@ -118,7 +154,8 @@ test("tasks support create, details, edit, filters, and board movement", async (
   await page.screenshot({ path: "screenshots/tasks-board.png", fullPage: true });
   const card = page.getByRole("button", { name: /open task Map the account setup flow/i });
   const reviewColumn = page.getByRole("region", { name: "In review tasks" });
-  await card.dragTo(reviewColumn, { sourcePosition: { x: 90, y: 60 }, targetPosition: { x: 20, y: 80 }, steps: 12 });
+  const cardArticle = page.locator(".kanban-card").filter({ has: card });
+  await cardArticle.dragTo(reviewColumn, { sourcePosition: { x: 60, y: 20 }, targetPosition: { x: 130, y: 220 }, steps: 12 });
   await expect(reviewColumn.getByText("Map the account setup flow")).toBeVisible();
   await page.getByRole("button", { name: /open task Check responsive handoff/i }).click();
   await expect(page.getByRole("heading", { name: "Check responsive handoff" })).toBeVisible();
@@ -182,7 +219,7 @@ test("authentication preview validates without storing or submitting credentials
   await page.goto("forgot-password/");
   await page.getByLabel("Email address").fill("olivia@example.test");
   await page.getByRole("button", { name: "Preview password reset" }).click();
-  await expect(page.getByText(/No email has been sent/)).toBeVisible();
+  await expect(page.getByText("No email has been sent in this demo.", { exact: true })).toBeVisible();
   await page.screenshot({ path: "screenshots/forgot-password.png", fullPage: true });
 });
 

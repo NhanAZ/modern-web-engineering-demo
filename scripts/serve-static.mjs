@@ -47,9 +47,14 @@ createServer((request, response) => {
     return;
   }
   if (!existsSync(filePath) && pathname.endsWith(".__PAGE__.txt")) {
-    // Windows Next.js exports can nest the final RSC page segment in a directory.
-    const nestedPayload = resolve(outputRoot, `.${pathname.replace(/\.__PAGE__\.txt$/, "/__PAGE__.txt")}`);
-    if (nestedPayload.startsWith(`${outputRoot}${sep}`) && existsSync(nestedPayload) && statSync(nestedPayload).isFile()) filePath = nestedPayload;
+    // Windows Next.js exports nest RSC page payloads inside route-specific directories.
+    const nestedPayloads = [pathname.replace(/\.__PAGE__\.txt$/, "/__PAGE__.txt")];
+    const dynamicRoute = pathname.match(/^(.*\/__next\.\$d\$locale)\.(.+)\.__PAGE__\.txt$/);
+    if (dynamicRoute) nestedPayloads.unshift(`${dynamicRoute[1]}/${dynamicRoute[2].replaceAll(".", "/")}/__PAGE__.txt`);
+    const nestedPayload = nestedPayloads
+      .map((candidate) => resolve(outputRoot, `.${candidate}`))
+      .find((candidate) => candidate.startsWith(`${outputRoot}${sep}`) && existsSync(candidate) && statSync(candidate).isFile());
+    if (nestedPayload) filePath = nestedPayload;
   }
   if (existsSync(filePath) && statSync(filePath).isDirectory()) filePath = resolve(filePath, "index.html");
   if (!existsSync(filePath) || !statSync(filePath).isFile()) {

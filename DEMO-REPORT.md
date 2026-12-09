@@ -1,42 +1,46 @@
-# Daymark Demo Report
+# Daymark Rebuild Report
 
 ## Delivery
 
 - Live URL: https://nhanaz.github.io/modern-web-engineering-demo/
 - Source repository: https://github.com/NhanAZ/modern-web-engineering-demo
 - Workspace location: `examples/demo/`
-- Skill baseline commit: `4dc93fad06bcbdb1067c46e697737931e7ef03f8`
-- Execution mode: CREATE
-- External design skills: None. The demo was built from the local `modern-web-engineering` skill without installing or copying the listed design skills.
-- Other host skill used: `github-actions-hardening`, for the deployment workflow's pinned actions and least-privilege permissions only.
+- Execution mode: REBUILD
+- Previous frontend baseline: tag `daymark-pre-rebuild-2026-12-10`, commit `5a780020a1c4b059afe25b32803fdca8ced68c09`
+- Skill source: the updated local `modern-web-engineering` working tree based on commit `4dc93fad06bcbdb1067c46e697737931e7ef03f8`; that tree had uncommitted skill changes at execution time. The skill was not modified during this rebuild.
+- External skills used: None. No optional external design skill was installed or loaded.
+- Deployment target: the existing GitHub Pages workflow and repository; no other site or workflow was changed.
 
-## Screens
+## Rebuilt screens
 
-- `/`: landing page, product preview, feature overview, illustrative plan, FAQ, and call to action.
-- `/dashboard/`: workspace metrics, momentum chart, projects, upcoming tasks, and activity.
-- `/projects/`: searchable, filterable, sortable, paginated project table with create, selection, and confirmed delete flows.
-- `/tasks/`: searchable task list and Kanban board, with task details, assignment, date selection, create, edit, move, and confirmed delete flows.
-- `/settings/`: profile, preference, and notification tabs; validation, theme, density, locale, saved defaults, and reset.
-- `/sign-in/`, `/sign-up/`, `/forgot-password/`: simulated authentication screens; credentials are not sent or saved.
-- `/dev/ui/`: development-only showcase of shared production components; it renders a not-found page in the static production export.
+- `/`: product landing page and workspace entry point.
+- `/dashboard/`: workspace overview, metrics, progress, activity, and upcoming work.
+- `/projects/`: searchable, filterable, sortable, paginated project table and project actions.
+- `/tasks/`: task list and Kanban board with create, edit, details, move, and delete flows.
+- `/settings/`: profile, preferences, notifications, appearance, theme, density, and reset flows.
+- `/sign-in/`, `/sign-up/`, `/forgot-password/`: simulated authentication screens with validation; credentials are not sent or stored.
+- `/vi/` and `/vi/{dashboard,projects,tasks,settings,sign-in,sign-up,forgot-password}/`: Vietnamese routes.
+- `/en-gb/` and `/en-gb/{dashboard,projects,tasks,settings,sign-in,sign-up,forgot-password}/`: English (UK) routes.
+- `/dev/ui/`: development-only component showcase; excluded from the production export.
 
-## Components in product flows and development showcase
+The original unprefixed English routes remain available. Project, task, settings, and theme data remain in browser local storage; no backend or real authentication was added.
 
-Buttons and icon buttons, inputs and textarea, Select, Popover + Command combobox, dropdown menus, command palette, checkboxes, radio groups, switches, slider, tabs, accordion, dialog, alert dialog, sheet, popover, tooltip, toast, badges, avatars, breadcrumbs, responsive sidebar, data table, pagination, calendar/date picker, SVG chart, progress, skeleton, spinner, and loading/empty/error states.
+## Component coverage
+
+The rebuilt product uses the existing shadcn/ui component system and its installed Radix primitives, with production components in real flows: buttons and icon buttons, inputs and textarea, Select, Popover + Command combobox, dropdown menus, command palette, checkboxes, radio groups, switches, slider, tabs, accordion, dialog, alert dialog, sheet, popover, tooltip, toast, badges, avatars, breadcrumbs, responsive sidebar, data table, pagination, calendar/date picker, charts, progress, skeleton, spinner, and loading/empty/error states.
 
 ## Validation
 
-- Production static export: **PASS** (`next build`, Next.js 16.5.1); application routes were prerendered and the GitHub Pages base path was present in HTML asset references.
-- Lint: **PASS** (`npm run lint`).
-- Type check: **PASS** (`npm run typecheck`).
-- Dependency audit: **PASS** at install time; npm reported zero vulnerabilities.
-- Exported-site browser tests: **PASS**, 8 Playwright scenarios covering routes and refreshes, command palette, theme, project search/filter/sort/pagination/create/delete, task create/assignee/date/edit/drag/delete, settings validation and reset, simulated auth, and tablet/mobile navigation.
-- Browser errors and same-origin HTTP error responses: **PASS** in tested flows.
-- Component showcase: **PASS** in a local Next.js development server; screenshots captured and reviewed.
-- GitHub Actions build and deployment: **PASS** ([run 48347061968](https://github.com/NhanAZ/modern-web-engineering-demo/actions/runs/48347061968)); GitHub Pages serves the exported application at the project URL.
-- Production browser verification: **PASS**, all 8 Playwright scenarios against `https://nhanaz.github.io/modern-web-engineering-demo/`, including the project base-path landing route, direct routes and refreshes, interactive flows, theme changes, and responsive navigation.
-- Browser console errors and same-origin HTTP errors: **None observed** in the production scenarios.
-- Visual review: desktop and mobile landing pages, task board, dark settings, and forgot-password state were captured from the production browser run and reviewed.
+- `npm run lint`: **PASS**.
+- `npm run typecheck`: **PASS**.
+- Static production export with `NEXT_PUBLIC_BASE_PATH=/modern-web-engineering-demo npm run build`: **PASS**; original routes and generated English (UK)/Vietnamese routes were exported.
+- `npm run test:e2e` with the Pages base path: **PASS**, 9 Playwright scenarios (23.3 seconds) covering route loads/refresh, localization, themes, search/filter/sort/pagination, project and task CRUD, Kanban drag, settings, simulated authentication, and responsive navigation.
+- Task board drag scenario rerun after correcting the test pointer origin: **PASS**.
+- Browser review of exported app: **PASS** for desktop and mobile landing, light and dark dashboard, Vietnamese dark dashboard, projects, Kanban, dark settings, sign-in, and forgot-password screenshots; screenshots were opened and visually inspected.
+- Additional live browser interaction review: **PASS** for direct route navigation, Light/Dark theme token changes, task creation dialog, date picker, and Projects navigation.
+- CTA semantic color and portal theme consistency assertions: **PASS**.
+- Browser console and same-origin network errors in tested flows: **none observed**.
+- Cross-browser behavior beyond Chromium, full WCAG 2.2 AA conformance, field Core Web Vitals, and formal Lighthouse scoring: **NOT VERIFIED**.
 
 ## Screenshots
 
@@ -44,17 +48,13 @@ Buttons and icon buttons, inputs and textarea, Select, Popover + Command combobo
 - [Landing — mobile](./screenshots/landing-mobile.png)
 - [Dashboard — light](./screenshots/dashboard-light.png)
 - [Dashboard — dark](./screenshots/dashboard-dark.png)
+- [Dashboard — Vietnamese, dark](./screenshots/dashboard-vietnamese-dark.png)
 - [Projects](./screenshots/projects.png)
 - [Tasks — Kanban](./screenshots/tasks-board.png)
 - [Settings — dark](./screenshots/settings-dark.png)
 - [Sign in](./screenshots/sign-in.png)
 - [Forgot password](./screenshots/forgot-password.png)
-- [Development component showcase](./screenshots/ui-showcase.png)
 
-## Not verified
+## Deployment status
 
-- Cross-browser behavior beyond Chromium was not tested.
-- WCAG 2.2 AA conformance was not measured with a complete automated or manual audit.
-- Screenshot captures were visually reviewed; cross-platform pixel-baseline regression was not run.
-- Core Web Vitals field data and formal Lighthouse performance scores were not collected.
-- Authentication, email delivery, billing, and persistence across devices are intentionally not implemented; workspace data is stored only in browser local storage.
+Deployment and production browser verification will be recorded here after the existing Pages workflow completes for the rebuild.

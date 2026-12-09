@@ -1,68 +1,104 @@
 # Daymark Design System
 
-## Design philosophy
+## Direction
 
-Daymark is a steady, human workspace for teams. The interface uses modern functional minimalism: clear hierarchy, intentional density, quiet surfaces, and direct language. It should feel composed and useful rather than empty or ornamental.
+Daymark is a calm workspace for small product teams. The interface gives tasks, ownership, and project progress clear structure without adding decorative chrome. Neutral is the visual baseline; color appears where it carries status or meaning. The layout uses a persistent navigation rail and an open work surface so people can move between projects and tasks without losing their place.
 
-The product identity comes from a deep pine primary, a small warm clay accent, precise typography, and a restrained diamond mark. No gradient, glow, blur panel, or decorative card is used without a clear role.
+## Official foundation
 
-## Typography
+- shadcn/ui configuration: Radix Nova, Base Color Neutral, CSS variables, Lucide icons, Geist, default radius, subtle menu accent.
+- Tailwind CSS v4 utilities map to semantic CSS variables in `src/app/globals.css`.
+- Shared interactive controls come from the editable shadcn/ui source in `src/components/ui/`.
+- Preserve the configured Radix primitive family for this existing project.
 
-- Primary family: system UI stack (`Inter`, `Segoe UI`, `Roboto`, `Helvetica`, `Arial`, sans-serif) to avoid an external font request and keep static hosting self-contained.
-- Weights: 400 regular, 500 medium, 600 semibold, 700 bold for rare emphasis.
-- Body: 14px, 1.5 line height. Compact controls and metadata: 10–12px. Page headings: 25–32px. Landing headline: fluid 42–78px.
-- Headings use tight tracking; supporting content uses readable line-height and moderate measure.
+## Color tokens
 
-## Layout and spacing
-
-- Workspace sidebar: 248px desktop, 220px compact desktop, replaced by an accessible sheet below 760px.
-- Workspace top bar: 64px desktop and 58px mobile.
-- Main content maximum width: 1440px. Default desktop page inset: 36px; tablet: 24px; mobile: 16px.
-- Spacing follows a 4px base rhythm: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64.
-- Dense data tables scroll within their panel on narrow screens; they do not force body overflow.
-
-## Semantic color tokens
+All values are expressed in OKLCH and exposed as semantic variables.
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `--background` | `#f5f7f6` | `#121916` | App canvas |
-| `--surface` | `#ffffff` | `#1a231e` | Cards and sheets |
-| `--overlay` | `#ffffff` | `#202a24` | Menus and popovers |
-| `--foreground` | `#19211d` | `#e7eee9` | Primary text |
-| `--muted` | `#f0f3f1` | `#202a24` | Quiet surface |
-| `--muted-foreground` | `#727d77` | `#9ba9a1` | Supporting text |
-| `--border` | `#e4e9e6` | `#2b3730` | Hairline separation |
-| `--primary` | `#245a49` | `#a3c8b4` | Primary action and focus |
-| `--danger` | `#b64d43` | `#e18477` | Destructive and error states |
-| `--success` | `#397c5d` | `#8fc3a4` | Completion and positive state |
-| `--warning` | `#b77a33` | `#dca664` | Attention state |
-| `--info` | `#4d7588` | `#8bb5c4` | Informational state |
+| `background` | `oklch(0.995 0 0)` | `oklch(0.16 0 0)` | Page background |
+| `foreground` | `oklch(0.17 0 0)` | `oklch(0.94 0 0)` | Primary text and icons |
+| `card` | `oklch(1 0 0)` | `oklch(0.195 0 0)` | Work surfaces |
+| `popover` | `oklch(1 0 0)` | `oklch(0.22 0 0)` | Menus and overlays |
+| `primary` | `oklch(0.22 0 0)` | `oklch(0.91 0 0)` | High-emphasis action |
+| `secondary` | `oklch(0.965 0 0)` | `oklch(0.25 0 0)` | Secondary action |
+| `muted` | `oklch(0.965 0 0)` | `oklch(0.245 0 0)` | Quiet surface |
+| `muted-foreground` | `oklch(0.49 0 0)` | `oklch(0.69 0 0)` | Supporting text |
+| `accent` | `oklch(0.95 0 0)` | `oklch(0.28 0 0)` | Hover and selection |
+| `border` | `oklch(0.89 0 0)` | `oklch(1 0 0 / 11%)` | Boundaries and dividers |
+| `ring` | `oklch(0.48 0 0)` | `oklch(0.68 0 0)` | Keyboard focus |
 
-All product colors are expressed as semantic CSS variables. Chart tokens stay distinct from status colors and shift for dark surfaces.
+Semantic state tokens use restrained success, warning, information, and danger hues. Status badges always include text; color is supplemental. Chart values use a neutral five-step ramp because the dashboard communicates counts rather than unrelated branded categories. Avoid assigning color based on project fixture metadata.
 
-## Components and optical alignment
+## Typography
 
-- Shared radius: 11px panels, 8px controls, 6px small tags; pill shapes are reserved for compact status where useful.
-- Button heights: 32px default, 28px small, 36px large. Icon controls keep a minimum 32px visual box; mobile targets receive comfortable hit areas.
-- Icons: Lucide at 14–18px for controls and navigation, 1.7–2px stroke; pair text and icons with 6–10px gaps.
-- Inputs use 32–36px height, 10px horizontal inset, and a single visible focus ring.
-- Popovers and menus use semantic overlay tokens, one elevated shadow, and clear edge inset. Dialog and sheet layers sit above the sticky header.
-- Selection is expressed with background, text, and an indicator, not color alone.
+- Font: self-hosted Geist variable from the official `geist` package. Verify Vietnamese glyph coverage in the browser.
+- Default body/control size: 14px with 1.5 line height.
+- Supporting text: 12px; compact metadata: 11px; do not reduce control labels below 12px.
+- Section title: 15px / 1.35, weight 560.
+- Page title: 25–31px / 1.2, weight 570.
+- Landing display title: fluid 40–68px / 1.04, weight 540; keep its width and line count tied to the message.
+- Use tabular numerals for counts and percentages. Use normal casing except for user data and established labels.
+- Vietnamese copy may wrap to another line. Do not clip labels to preserve an English-only width.
 
-## Themes
+## Spacing, density, and layout
 
-System, Light, and Dark are available. Light and Dark use separate values for page, surface, overlay, border, primary, status, and chart roles. Dark surfaces are layered charcoal-green; they are not a literal color inversion. A small inline bootstrap applies a stored preference before paint, while the provider handles changes and system preference updates.
+- Base spacing unit: 4px. Working scale: 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 78px.
+- Desktop workspace rail: 232px; page content capped at 1440px with 20–48px responsive gutters.
+- Utility bar: at least 62px high. Standard control: 36px; compact control: 32px; use a 40px hit area for icon-only actions when practical.
+- Keep dashboard metrics as one ruled strip; do not wrap every number in a card.
+- Use a border surface when it groups a real table, form, menu, preview, or interaction. Keep page sections and simple lists unboxed.
+- Default density is balanced. Compact density reduces row spacing only; it does not shrink type or hit targets.
 
-## Motion
+## Components and shape
 
-- Simple hover, focus, and selection feedback uses CSS color and transform transitions, generally 120–160ms.
-- Overlay motion is supplied by the accessible Radix-backed shadcn primitives and remains interruptible.
-- The Kanban board uses native drag events with immediate feedback; no decorative animation is added.
-- `prefers-reduced-motion` minimizes transitions and disables smooth scrolling.
+- Base radius: `0.625rem`, derived through the shadcn radius scale.
+- Buttons, fields, menus, and dialog surfaces use the official Nova component composition and semantic tokens.
+- Default icon sizes: 16px for controls, 18–20px for section cues, and 24px only for prominent empty/error illustration. Align icon centers optically with text.
+- Keep 8px between an icon and its label. Icon-only buttons must have an accessible name and a visible focus state.
+- Use status text rather than decorative badges. Use cards for task drag boundaries, not as wrappers around every dashboard section.
+- Mobile projects become readable rows with the same selection/actions; the Kanban board scrolls horizontally within its surface.
 
-## Accessibility
+## Responsive behavior
 
-- Use semantic headings, labels, table structures, live status announcements, and accessible names for icon-only controls.
-- Keep keyboard focus visible and keyboard interactions within menus, command palette, dialogs, and sheets.
-- Target WCAG 2.2 AA contrast and minimum practical touch targets. Statuses also include text and indicators.
-- Respect reduced motion. Avoid horizontal page overflow at 320px and keep dense tables inside horizontal scroll containers.
+- Wide: 232px navigation rail beside the work surface; 1440px maximum content width.
+- At 1120px: reduce rail and content gutters; dashboard columns stack.
+- At 820px: replace the rail with a shadcn Sheet. Place language and theme controls in the mobile menu.
+- At 620px: use 16px gutters, stack page actions, show project cards, wrap filters, and use two-column metrics.
+- QA viewports: 390px, 768px, and 1440px. Verify additional intermediate widths when controls wrap.
+
+## Interaction and motion
+
+- Focus: 2px semantic ring with 3px offset for links and custom keyboard targets; shadcn controls retain their official focus implementation.
+- Hover/press: surface and foreground changes only; no decorative scaling or glow.
+- Simple transitions: explicit properties, 120–160ms, ease-out. Dialog and menu motion follows the installed shadcn/tw-animate-css component patterns.
+- No layout movement for status, selected, loading, or validation states. Respect `prefers-reduced-motion`.
+- Dragging tasks is optional; status menus in the list, task detail, and Kanban card remain keyboard-accessible alternatives.
+
+## Theme and accessibility contract
+
+- System, Light, and Dark use the same semantic token names. Dark mode uses layered charcoal neutrals rather than pure black.
+- Every overlay reads the shared popover/background/foreground tokens; no page-local popup palette.
+- Text and state indicators meet WCAG AA contrast targets. Never signal a state by color alone.
+- Use semantic headings, labeled fields, named icon buttons, visible keyboard focus, keyboard-operable menus/dialogs, and touch-sized primary actions.
+- Set the document language to `en-US`, `en-GB`, or `vi-VN` for the active static locale route.
+
+## Layout rules by screen
+
+- Landing: left-aligned message paired with a live workspace sample. The preview uses real sample tasks and data counts; it is not a decorative browser frame.
+- Dashboard: editable-work metrics, project progress, near-term tasks, data-derived status counts, and activity explicitly labeled as sample data.
+- Projects and tasks: keep search, filter, sort, selection, and pagination close to the data they control.
+- Settings: section navigation beside one form surface; save and reset remain visible at the page heading.
+- Authentication: narrow focused form with visible disclosure that credentials are not sent or stored.
+
+## Visual acceptance checks
+
+1. The dashboard, projects table, task list, and Kanban board share the same type, row rhythm, border, and status rules.
+2. English and Vietnamese controls wrap without clipped labels or displaced icons at 390px, 768px, and 1440px.
+3. Light, Dark, and System render the sidebar, selects, dialogs, alerts, popovers, menus, and toasts with the active semantic tokens.
+4. Project/task rows remain scannable without nested cards or decoration that competes with names, owners, dates, and status.
+5. The landing preview reflects workspace sample data and clearly identifies the demo's local-only behavior.
+6. Keyboard focus is visible once, appears in logical order, and does not collide with component focus styling.
+7. Mobile routes have no unintended horizontal page overflow; only the Kanban surface may scroll horizontally by design.
+8. Reduced motion removes nonessential movement without hiding state changes or interaction feedback.

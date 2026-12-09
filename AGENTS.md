@@ -2,17 +2,18 @@
 
 ## Product and architecture
 
-- This is a static-first Next.js App Router demo deployed to GitHub Pages. Keep all routes and interactions compatible with `output: "export"` and a repository `basePath`.
-- Use TypeScript, Tailwind CSS, shadcn/ui source components, Radix primitives, and Lucide icons. Do not add a second UI, icon, or animation system.
-- Keep product copy and technical documentation in English. This demo contains frontend-only sample data; authentication inputs are never submitted or persisted.
+- This is a static-first Next.js App Router demo deployed to GitHub Pages. Preserve `output: "export"`, the repository `basePath`, direct route loads, and refresh behavior.
+- Use TypeScript, Tailwind CSS v4, shadcn/ui source components on the existing Radix primitives, Geist, Lucide, native CSS, and Motion only if a complex interaction requires it. Do not add overlapping UI, icon, or animation systems.
+- The product supports English and Vietnamese (plus the existing British English locale). Keep UI copy, validation, accessibility labels, date formatting, and overlay content localized. Keep source and technical documentation in English.
+- This demo contains frontend-only sample data; authentication inputs are never submitted or persisted. Mark simulated account, email, invite, and payment behavior clearly.
 - Shared workspace state belongs in `src/components/providers.tsx`; task and project fixtures belong in `src/lib/data.ts`.
 - Do not add server actions, API routes, runtime-only Next.js features, secrets, or external services.
 
 ## Design and components
 
-- `DESIGN.md` is the visual source of truth. Reuse semantic CSS variables from `src/app/globals.css` and update shared component source when fixing common visual issues.
+- `DESIGN.md` is the visual source of truth. Use semantic CSS variables from `src/app/globals.css` and fix shared component source when a common visual defect appears.
 - Build on the generated components in `src/components/ui/`. Inspect popup positioning, focus, hover, selected, disabled, loading, empty, and error states in the browser.
-- Preserve System, Light, and Dark themes, reduced-motion support, keyboard operation, and responsive behavior.
+- Preserve System, Light, and Dark themes, reduced-motion support, keyboard operation, and responsive behavior. Keep English and Vietnamese routes under the repository base path.
 - `/dev/ui/` is for development review only and must remain unavailable in production.
 
 ## Validation

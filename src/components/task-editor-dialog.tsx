@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { format, parseISO } from "date-fns";
-import { CalendarDays, Check, ChevronsUpDown, ChevronDown } from "lucide-react";
+import { Check, ChevronsUpDown, CalendarDays } from "lucide-react";
 import { toast } from "sonner";
 import type { Priority, Task, TaskStatus } from "@/lib/data";
 import { useWorkspaceData } from "@/components/providers";
@@ -15,9 +16,19 @@ import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { dateFnsLocale, datePattern } from "@/lib/dates";
+import type { AppLocale } from "@/lib/locales";
+
+const statusValues: TaskStatus[] = ["Backlog", "In progress", "In review", "Done"];
+const priorityValues: Priority[] = ["Low", "Medium", "High"];
+const people = ["Olivia Chen", "Jordan Miles", "Amara Khan", "Theo Rivera", "Sofia Kim"];
+const initialsByName: Record<string, string> = { "Olivia Chen": "OC", "Jordan Miles": "JM", "Amara Khan": "AK", "Theo Rivera": "TR", "Sofia Kim": "SK" };
 
 export function TaskEditorDialog({ open, onOpenChange, task }: { open: boolean; onOpenChange: (open: boolean) => void; task?: Task }) {
   const { projects, createTask, updateTask } = useWorkspaceData();
+  const common = useTranslations("common");
+  const t = useTranslations("tasks");
+  const locale = useLocale();
   const [title, setTitle] = useState(task?.title ?? "");
   const [description, setDescription] = useState(task?.description ?? "");
   const [project, setProject] = useState(task?.project ?? projects[0]?.name ?? "");
@@ -30,39 +41,51 @@ export function TaskEditorDialog({ open, onOpenChange, task }: { open: boolean; 
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (title.trim().length < 3) return setError("Use at least 3 characters for the task name.");
-    if (!project) return setError("Choose a project for this task.");
-    const person = { "Olivia Chen": "OC", "Jordan Miles": "JM", "Amara Khan": "AK", "Theo Rivera": "TR", "Sofia Kim": "SK" }[assignee] ?? "OC";
-    const nextTask = { title: title.trim(), description: description.trim(), project, status, priority, assignee, initials: person, dueDate, labels: task?.labels ?? [] };
+    if (title.trim().length < 3) return setError(t("nameError"));
+    if (!project) return setError(t("projectError"));
+    const nextTask = {
+      title: title.trim(),
+      description: description.trim(),
+      project,
+      status,
+      priority,
+      assignee,
+      initials: initialsByName[assignee] ?? "OC",
+      dueDate,
+      labels: task?.labels ?? [],
+    };
     if (task) {
       updateTask({ ...task, ...nextTask });
-      toast.success("Task updated", { description: `${title.trim()} has been saved.` });
+      toast.success(t("updated"), { description: title.trim() });
     } else {
       createTask(nextTask);
-      toast.success("Task created", { description: `${title.trim()} was added to your workspace.` });
+      toast.success(t("created"), { description: title.trim() });
     }
     onOpenChange(false);
   };
 
+  const date = parseISO(`${dueDate}T12:00:00`);
+  const formattedDate = format(date, datePattern(locale as AppLocale, "long"), { locale: dateFnsLocale(locale) });
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[540px]">
+      <DialogContent className="task-editor-dialog">
         <DialogHeader>
-          <DialogTitle>{task ? "Edit task" : "Create a task"}</DialogTitle>
-          <DialogDescription>{task ? "Update the details and keep your team in sync." : "Add a clear next step to your workspace."}</DialogDescription>
+          <DialogTitle>{task ? t("editTitle") : t("createTitle")}</DialogTitle>
+          <DialogDescription>{task ? t("editDescription") : t("createDescription")}</DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div><Label htmlFor="task-title" className="field-label">Task name</Label><Input id="task-title" autoFocus placeholder="What needs to get done?" value={title} onChange={(event) => setTitle(event.target.value)} aria-invalid={Boolean(error && title.trim().length < 3)} /></div>
-          <div><Label htmlFor="task-description" className="field-label">Description</Label><Textarea id="task-description" placeholder="Add a little context for your team" value={description} onChange={(event) => setDescription(event.target.value)} rows={3} /></div>
-          <div className="grid grid-cols-2 gap-4">
-            <div><Label className="field-label">Project</Label><Select value={project} onValueChange={setProject}><SelectTrigger className="w-full"><SelectValue placeholder="Choose a project" /></SelectTrigger><SelectContent>{projects.map((item) => <SelectItem key={item.id} value={item.name}>{item.name}</SelectItem>)}</SelectContent></Select></div>
-            <div><Label className="field-label">Assignee</Label><Popover open={assigneeOpen} onOpenChange={setAssigneeOpen}><PopoverTrigger asChild><Button type="button" variant="outline" role="combobox" aria-expanded={assigneeOpen} className="w-full justify-between font-normal"><span className="truncate">{assignee}</span><ChevronsUpDown className="ml-2 size-3.5 shrink-0 text-muted-foreground" /></Button></PopoverTrigger><PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start"><Command><CommandInput placeholder="Find a teammate" /><CommandList><CommandEmpty>No teammate found.</CommandEmpty><CommandGroup>{["Olivia Chen", "Jordan Miles", "Amara Khan", "Theo Rivera", "Sofia Kim"].map((person) => <CommandItem key={person} value={person} onSelect={() => { setAssignee(person); setAssigneeOpen(false); }}><Check className={`size-4 ${assignee === person ? "opacity-100" : "opacity-0"}`} />{person}</CommandItem>)}</CommandGroup></CommandList></Command></PopoverContent></Popover></div>
-            <div><Label className="field-label">Status</Label><Select value={status} onValueChange={(value) => setStatus(value as TaskStatus)}><SelectTrigger className="w-full"><SelectValue /></SelectTrigger><SelectContent>{["Backlog", "In progress", "In review", "Done"].map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent></Select></div>
-            <div><Label className="field-label">Priority</Label><Select value={priority} onValueChange={(value) => setPriority(value as Priority)}><SelectTrigger className="w-full"><SelectValue /></SelectTrigger><SelectContent>{["Low", "Medium", "High"].map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent></Select></div>
+        <form onSubmit={handleSubmit} className="form-stack">
+          <div className="field"><Label htmlFor="task-title">{t("name")}</Label><Input id="task-title" autoFocus placeholder={t("namePlaceholder")} value={title} onChange={(event) => setTitle(event.target.value)} aria-invalid={Boolean(error && title.trim().length < 3)} /></div>
+          <div className="field"><Label htmlFor="task-description">{common("description")}</Label><Textarea id="task-description" placeholder={t("descriptionPlaceholder")} value={description} onChange={(event) => setDescription(event.target.value)} rows={3} /></div>
+          <div className="form-grid">
+            <div className="field"><Label htmlFor="task-project">{common("project")}</Label><Select value={project} onValueChange={setProject}><SelectTrigger id="task-project" className="w-full"><SelectValue placeholder={t("chooseProject")} /></SelectTrigger><SelectContent>{projects.map((item) => <SelectItem key={item.id} value={item.name}>{item.name}</SelectItem>)}</SelectContent></Select></div>
+            <div className="field"><Label>{common("assignee")}</Label><Popover open={assigneeOpen} onOpenChange={setAssigneeOpen}><PopoverTrigger asChild><Button type="button" variant="outline" role="combobox" aria-label={common("assignee")} aria-expanded={assigneeOpen} className="w-full justify-between font-normal"><span className="truncate">{assignee}</span><ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" /></Button></PopoverTrigger><PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] p-0"><Command><CommandInput placeholder={t("findTeammate")} /><CommandList><CommandEmpty>{t("noTeammate")}</CommandEmpty><CommandGroup>{people.map((person) => <CommandItem key={person} value={person} onSelect={() => { setAssignee(person); setAssigneeOpen(false); }}><Check className={`size-4 ${assignee === person ? "opacity-100" : "opacity-0"}`} aria-hidden="true" />{person}</CommandItem>)}</CommandGroup></CommandList></Command></PopoverContent></Popover></div>
+            <div className="field"><Label htmlFor="task-status">{t("status")}</Label><Select value={status} onValueChange={(value) => setStatus(value as TaskStatus)}><SelectTrigger id="task-status" className="w-full"><SelectValue /></SelectTrigger><SelectContent>{statusValues.map((value) => <SelectItem key={value} value={value}>{common(value === "In progress" ? "inProgress" : value === "In review" ? "inReview" : value.toLowerCase() as "backlog" | "done")}</SelectItem>)}</SelectContent></Select></div>
+            <div className="field"><Label htmlFor="task-priority">{t("priority")}</Label><Select value={priority} onValueChange={(value) => setPriority(value as Priority)}><SelectTrigger id="task-priority" className="w-full"><SelectValue /></SelectTrigger><SelectContent>{priorityValues.map((value) => <SelectItem key={value} value={value}>{common(value.toLowerCase() as "low" | "medium" | "high")}</SelectItem>)}</SelectContent></Select></div>
           </div>
-          <div><Label className="field-label">Due date</Label><Popover><PopoverTrigger asChild><Button type="button" variant="outline" className="w-full justify-between font-normal"><span className="inline-flex items-center gap-2"><CalendarDays className="size-4 text-muted-foreground" />{format(parseISO(`${dueDate}T12:00:00`), "MMM d, yyyy")}</span><ChevronDown className="size-4 text-muted-foreground" /></Button></PopoverTrigger><PopoverContent align="start" className="w-auto p-0"><Calendar mode="single" selected={parseISO(`${dueDate}T12:00:00`)} onSelect={(date) => date && setDueDate(format(date, "yyyy-MM-dd"))} /></PopoverContent></Popover></div>
+          <div className="field"><Label>{t("dueDate")}</Label><Popover><PopoverTrigger asChild><Button type="button" variant="outline" aria-label={`${t("dueDate")}: ${formattedDate}`} className="w-full justify-between font-normal"><span className="inline-flex items-center gap-2"><CalendarDays className="size-4 text-muted-foreground" aria-hidden="true" />{formattedDate}</span><span aria-hidden="true">⌄</span></Button></PopoverTrigger><PopoverContent align="start" className="w-auto p-0"><Calendar mode="single" locale={dateFnsLocale(locale)} selected={date} onSelect={(value) => value && setDueDate(format(value, "yyyy-MM-dd"))} /></PopoverContent></Popover></div>
           {error && <p className="field-error" role="alert">{error}</p>}
-          <DialogFooter className="pt-2"><Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button type="submit">{task ? "Save changes" : "Create task"}</Button></DialogFooter>
+          <DialogFooter><Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{common("cancel")}</Button><Button type="submit">{task ? common("saveChanges") : common("createTask")}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

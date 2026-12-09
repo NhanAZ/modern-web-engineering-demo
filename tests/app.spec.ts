@@ -61,7 +61,7 @@ test("localized static routes preserve English and Vietnamese across navigation 
   await page.getByRole("button", { name: "Ngôn ngữ: Tiếng Việt" }).click();
   await expect(page.getByRole("menuitemradio")).toHaveCount(2);
   await page.getByRole("menuitemradio", { name: "English" }).click();
-  await expect(page).toHaveURL(/\/dashboard\/$/);
+  await expect(page).toHaveURL((url) => url.pathname === "/modern-web-engineering-demo/dashboard/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
   await page.reload();
   await expect(page.getByRole("heading", { name: "Overview", level: 1 })).toBeVisible();

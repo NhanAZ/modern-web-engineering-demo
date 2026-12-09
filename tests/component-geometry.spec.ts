@@ -250,7 +250,7 @@ test("locale, theme, data select, dialog, and calendar overlays are measured and
   await page.screenshot({ path: "screenshots/components/project-status-select-dark-1440.png" });
   await page.keyboard.press("Escape");
 
-  await page.goto("../tasks/");
+  await page.goto("tasks/");
   await page.getByRole("button", { name: "New task" }).click();
   const taskDialog = page.getByRole("dialog");
   await expect(taskDialog).toBeVisible();

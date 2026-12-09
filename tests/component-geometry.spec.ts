@@ -219,7 +219,7 @@ test("locale, theme, data select, dialog, and calendar overlays are measured and
   await page.screenshot({ path: "screenshots/components/locale-menu-vi-dark-390.png" });
   await page.keyboard.press("Escape");
 
-  await page.goto("../projects/");
+  await page.goto("projects/");
   await page.setViewportSize({ width: 1440, height: 900 });
   const statusTrigger = page.locator('[data-slot="select-trigger"][aria-label="Filter by status"]');
   await expect(statusTrigger).toHaveRole("combobox");

@@ -12,6 +12,8 @@ import { activity } from "@/lib/data";
 import { dateFnsLocale, datePattern } from "@/lib/dates";
 
 const statuses = ["Backlog", "In progress", "In review", "Done"] as const;
+// Keep the sample workspace timeline stable across static rendering and browser hydration.
+const DEMO_REFERENCE_DATE = new Date("2026-12-10T12:00:00.000Z");
 
 function formatActivityTime(index: number, t: (key: string, values?: Record<string, number>) => string) {
   if (index === 0) return t("minutesAgo", { count: 12 });
@@ -25,7 +27,7 @@ function DashboardContent() {
   const c = useTranslations("common");
   const locale = useLocale();
   const { projects, tasks } = useWorkspaceData();
-  const today = new Date();
+  const today = DEMO_REFERENCE_DATE;
   const weekEnd = addDays(today, 7);
   const activeProjects = projects.filter((project) => project.status !== "Complete");
   const openTasks = tasks.filter((task) => task.status !== "Done");

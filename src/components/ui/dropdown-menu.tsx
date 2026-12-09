@@ -4,7 +4,7 @@ import * as React from "react"
 import { cn } from "cn"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 import { CheckIcon, ChevronRightIcon } from "lucide-react"
-import { DEFAULT_OVERLAY_COLLISION_PADDING, DEFAULT_OVERLAY_COLLISION_PROPS } from "@/lib/overlay-positioning"
+import { DEFAULT_OVERLAY_ALIGN_OFFSET, DEFAULT_OVERLAY_COLLISION_PADDING, DEFAULT_OVERLAY_COLLISION_PROPS, DEFAULT_OVERLAY_SIDE_OFFSET } from "@/lib/overlay-positioning"
 
 function DropdownMenu({
   ...props
@@ -34,7 +34,8 @@ function DropdownMenuTrigger({
 function DropdownMenuContent({
   className,
   align = "start",
-  sideOffset = 4,
+  sideOffset = DEFAULT_OVERLAY_SIDE_OFFSET,
+  alignOffset = DEFAULT_OVERLAY_ALIGN_OFFSET,
   collisionPadding = DEFAULT_OVERLAY_COLLISION_PADDING,
   avoidCollisions = true,
   ...props
@@ -45,6 +46,7 @@ function DropdownMenuContent({
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         align={align}
+        alignOffset={alignOffset}
         {...DEFAULT_OVERLAY_COLLISION_PROPS}
         collisionPadding={collisionPadding}
         avoidCollisions={avoidCollisions}
@@ -244,6 +246,8 @@ function DropdownMenuSubTrigger({
 
 function DropdownMenuSubContent({
   className,
+  sideOffset = DEFAULT_OVERLAY_SIDE_OFFSET,
+  alignOffset = DEFAULT_OVERLAY_ALIGN_OFFSET,
   collisionPadding = DEFAULT_OVERLAY_COLLISION_PADDING,
   avoidCollisions = true,
   ...props
@@ -251,6 +255,8 @@ function DropdownMenuSubContent({
   return (
     <DropdownMenuPrimitive.SubContent
       data-slot="dropdown-menu-sub-content"
+      sideOffset={sideOffset}
+      alignOffset={alignOffset}
       {...DEFAULT_OVERLAY_COLLISION_PROPS}
       collisionPadding={collisionPadding}
       avoidCollisions={avoidCollisions}

@@ -3,7 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 import { Tooltip as TooltipPrimitive } from "radix-ui"
-import { DEFAULT_OVERLAY_COLLISION_PADDING, DEFAULT_OVERLAY_COLLISION_PROPS } from "@/lib/overlay-positioning"
+import { DEFAULT_OVERLAY_ALIGN_OFFSET, DEFAULT_OVERLAY_COLLISION_PADDING, DEFAULT_OVERLAY_COLLISION_PROPS, DEFAULT_OVERLAY_SIDE_OFFSET } from "@/lib/overlay-positioning"
 
 function TooltipProvider({
   delayDuration = 0,
@@ -32,7 +32,8 @@ function TooltipTrigger({
 
 function TooltipContent({
   className,
-  sideOffset = 0,
+  sideOffset = DEFAULT_OVERLAY_SIDE_OFFSET,
+  alignOffset = DEFAULT_OVERLAY_ALIGN_OFFSET,
   collisionPadding = DEFAULT_OVERLAY_COLLISION_PADDING,
   avoidCollisions = true,
   children,
@@ -43,6 +44,7 @@ function TooltipContent({
       <TooltipPrimitive.Content
         data-slot="tooltip-content"
         sideOffset={sideOffset}
+        alignOffset={alignOffset}
         {...DEFAULT_OVERLAY_COLLISION_PROPS}
         collisionPadding={collisionPadding}
         avoidCollisions={avoidCollisions}

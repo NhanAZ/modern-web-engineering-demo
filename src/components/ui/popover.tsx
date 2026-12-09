@@ -3,7 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 import { Popover as PopoverPrimitive } from "radix-ui"
-import { DEFAULT_OVERLAY_COLLISION_PADDING, DEFAULT_OVERLAY_COLLISION_PROPS } from "@/lib/overlay-positioning"
+import { DEFAULT_OVERLAY_ALIGN_OFFSET, DEFAULT_OVERLAY_COLLISION_PADDING, DEFAULT_OVERLAY_COLLISION_PROPS, DEFAULT_OVERLAY_SIDE_OFFSET } from "@/lib/overlay-positioning"
 
 function Popover({
   ...props
@@ -20,7 +20,8 @@ function PopoverTrigger({
 function PopoverContent({
   className,
   align = "center",
-  sideOffset = 4,
+  sideOffset = DEFAULT_OVERLAY_SIDE_OFFSET,
+  alignOffset = DEFAULT_OVERLAY_ALIGN_OFFSET,
   collisionPadding = DEFAULT_OVERLAY_COLLISION_PADDING,
   avoidCollisions = true,
   ...props
@@ -31,6 +32,7 @@ function PopoverContent({
         data-slot="popover-content"
         align={align}
         sideOffset={sideOffset}
+        alignOffset={alignOffset}
         {...DEFAULT_OVERLAY_COLLISION_PROPS}
         collisionPadding={collisionPadding}
         avoidCollisions={avoidCollisions}

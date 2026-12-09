@@ -4,7 +4,7 @@ import * as React from "react"
 import { cn } from "cn"
 import { Select as SelectPrimitive } from "radix-ui"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
-import { DEFAULT_OVERLAY_COLLISION_PADDING, DEFAULT_OVERLAY_COLLISION_PROPS } from "@/lib/overlay-positioning"
+import { DEFAULT_OVERLAY_ALIGN_OFFSET, DEFAULT_OVERLAY_COLLISION_PADDING, DEFAULT_OVERLAY_COLLISION_PROPS, DEFAULT_OVERLAY_SIDE_OFFSET } from "@/lib/overlay-positioning"
 
 function Select({
   ...props
@@ -62,7 +62,8 @@ function SelectContent({
   children,
   position = "popper",
   align = "center",
-  sideOffset = 4,
+  sideOffset = DEFAULT_OVERLAY_SIDE_OFFSET,
+  alignOffset = DEFAULT_OVERLAY_ALIGN_OFFSET,
   collisionPadding = DEFAULT_OVERLAY_COLLISION_PADDING,
   avoidCollisions = true,
   ...props
@@ -76,6 +77,7 @@ function SelectContent({
         position={position}
         align={align}
         sideOffset={sideOffset}
+        alignOffset={alignOffset}
         {...DEFAULT_OVERLAY_COLLISION_PROPS}
         collisionPadding={collisionPadding}
         avoidCollisions={avoidCollisions}

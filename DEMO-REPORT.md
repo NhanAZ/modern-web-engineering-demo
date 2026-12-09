@@ -63,6 +63,7 @@ The rebuilt product uses the existing shadcn/ui component system and its install
 - `npm run validate:messages`: **PASS**, 417 keys with matching locale structure and placeholders across English and Vietnamese.
 - `npm run lint`, `npm run typecheck`, and the static production build: **PASS**.
 - Playwright: **PASS**, 13 tests. Reviewed the English and Vietnamese desktop landing pages, the English mobile landing page, and representative dashboard views after capture.
+- Production verification for commit `2aea550e727519e00c449d5491b47d2138017589`: GitHub Actions run [48395702396](https://github.com/NhanAZ/modern-web-engineering-demo/actions/runs/48395702396) **PASS**. All 13 Playwright tests passed against the live site in 30.8 seconds. Opened and visually reviewed the English desktop, Vietnamese desktop, and English mobile screenshots captured from production.
 - Auth remains a local demo flow. The interface does not send or store sign-in credentials.
 
 ## Deployment status

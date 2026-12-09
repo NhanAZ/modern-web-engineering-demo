@@ -46,6 +46,8 @@ Semantic state tokens use restrained success, warning, information, and danger h
 ## Spacing, density, and layout
 
 - Base spacing unit: 4px. Working scale: 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 78px.
+- Content-first surfaces use `--surface-content-inset`: 20px above 620px and 16px at or below 620px. Apply the shared `.surface-content` variant when the surface owns its content inset; do not suppress a leading or trailing inset unless adjacent composition supplies that clearance.
+- Edge-to-edge lists and tables use their row or cell padding as the content boundary. Verify the first and last rendered items against the enclosing border, not only the container's declared padding.
 - Desktop workspace rail: 232px. Page content is capped at 1440px with 20-48px responsive gutters.
 - Utility bar: at least 62px high. Standard controls are 36px and compact controls are 32px. Use a 40px hit area for icon-only actions when practical.
 - Keep dashboard metrics as one ruled strip. Do not wrap every number in a card.

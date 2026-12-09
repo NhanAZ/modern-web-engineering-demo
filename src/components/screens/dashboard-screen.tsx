@@ -71,7 +71,7 @@ function DashboardContent() {
 
           <section aria-labelledby="work-status-heading">
             <div className="surface-heading"><div><h2 id="work-status-heading">{t("workByStatus")}</h2><p>{t("taskCount", { count: tasks.length })}</p></div><TrendingUp data-geometry="heading-icon" className="size-4 text-muted-foreground" aria-hidden="true" /></div>
-            <div className="surface status-counts" role="list" aria-label={t("workByStatus")}>
+            <div className="surface surface-content status-counts" role="list" aria-label={t("workByStatus")}>
               {statusCounts.map(({ status, count }) => (
                 <div className="status-count-row" role="listitem" key={status}>
                   <span>{c(status === "In progress" ? "inProgress" : status === "In review" ? "inReview" : status.toLowerCase() as "backlog" | "done")}</span>

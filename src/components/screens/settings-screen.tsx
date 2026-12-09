@@ -131,7 +131,7 @@ function SettingsContent() {
 
         <div className="settings-content">
           <TabsContent value="profile" className="mt-0 space-y-4">
-            <section className="surface settings-section">
+            <section className="surface surface-content settings-section">
               <div className="settings-section-heading"><h2 className="section-title">{t("personalInfo")}</h2><p className="section-note">{t("personalInfoBody")}</p></div>
               <div className="profile-summary"><PersonAvatar initials={initials} name={name} size="large" /><div><p>{t("profilePhoto")}</p><span>{t("initialsPhoto")}</span></div></div>
               <div className="form-grid">
@@ -141,20 +141,20 @@ function SettingsContent() {
                 <div className="field"><Label htmlFor="profile-timezone">{t("timezone")}</Label><Select value={preferences.timezone} onValueChange={(value) => updatePreference("timezone", value)}><SelectTrigger id="profile-timezone" className="w-full"><SelectValue /></SelectTrigger><SelectContent>{([["America/Los_Angeles", "pacificTime"], ["America/New_York", "easternTime"], ["Europe/London", "londonTime"], ["Asia/Singapore", "singaporeTime"], ["Asia/Tokyo", "tokyoTime"]] as const).map(([value, label]) => <SelectItem value={value} key={value}>{t(label)}</SelectItem>)}</SelectContent></Select></div>
               </div>
             </section>
-            <section className="surface settings-section">
+            <section className="surface surface-content settings-section">
               <div className="surface-heading !px-0 !pt-0"><div><h2>{t("accountAccess")}</h2><p>{t("accountAccessBody")}</p></div><ShieldCheck className="size-4 text-muted-foreground" aria-hidden="true" /></div>
               <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4"><div><p className="text-sm font-medium">{t("security")}</p><p className="mt-1 text-xs text-muted-foreground">{t("authNotConnected")}</p></div><Button variant="outline" size="sm" onClick={() => toast.info(c("demoOnly"), { description: t("manageAccessToast") })}>{t("manageAccess")}</Button></div>
             </section>
           </TabsContent>
 
           <TabsContent value="preferences" className="mt-0 space-y-4">
-            <section className="surface settings-section">
+            <section className="surface surface-content settings-section">
               <div className="settings-section-heading"><h2 className="section-title">{t("appearance")}</h2><p className="section-note">{t("appearanceBody")}</p></div>
               <div className="field"><Label>{t("colorTheme")}</Label><RadioGroup value={theme} onValueChange={(value) => setTheme(value as ThemePreference)} className="appearance-options">
                 {themes.map((item) => <label htmlFor={`theme-${item.value}`} className="appearance-option" data-selected={theme === item.value} key={item.value}><RadioGroupItem id={`theme-${item.value}`} value={item.value} /><span><p>{c(item.key)}</p><span>{t(item.note)}</span></span></label>)}
               </RadioGroup></div>
             </section>
-            <section className="surface settings-section">
+            <section className="surface surface-content settings-section">
               <div className="settings-section-heading"><h2 className="section-title">{t("workspaceDefaults")}</h2><p className="section-note">{t("workspaceDefaultsBody")}</p></div>
               <div className="grid gap-6 sm:grid-cols-2">
                 <div className="field"><Label>{t("defaultTaskView")}</Label><RadioGroup orientation="horizontal" value={preferences.defaultView} onValueChange={(value) => updatePreference("defaultView", value as Preferences["defaultView"])} className="flex flex-wrap gap-5">{(["list", "board"] as const).map((value) => <label htmlFor={`view-${value}`} className="flex items-center gap-2 text-sm" key={value}><RadioGroupItem id={`view-${value}`} value={value} />{t(value)}</label>)}</RadioGroup></div>
@@ -165,7 +165,7 @@ function SettingsContent() {
           </TabsContent>
 
           <TabsContent value="notifications" className="mt-0">
-            <section className="surface settings-section">
+            <section className="surface surface-content settings-section">
               <div className="settings-section-heading"><h2 className="section-title">{t("notificationsTitle")}</h2><p className="section-note">{t("notificationsBody")}</p></div>
               {([{ key: "weeklySummary" as const, title: t("weeklySummary"), body: t("weeklySummaryBody") }, { key: "taskUpdates" as const, title: t("taskUpdates"), body: t("taskUpdatesBody") }, { key: "productNews" as const, title: t("productNews"), body: t("productNewsBody") }]).map((item) => <div className="switch-row" key={item.key}><div><p>{item.title}</p><span>{item.body}</span></div><Switch checked={preferences[item.key]} onCheckedChange={(checked) => updatePreference(item.key, checked)} aria-label={item.title} /></div>)}
               <p className="border-t border-border pt-4 text-xs text-muted-foreground">{t("emailSimulated")}</p>

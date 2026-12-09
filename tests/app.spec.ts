@@ -19,7 +19,7 @@ test.afterEach(({ page }) => {
 
 test("landing page introduces Daymark and adapts to a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1050 });
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.getByRole("heading", { name: /work that stays in motion/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /explore the workspace/i })).toBeVisible();
   await page.screenshot({ path: "screenshots/landing-desktop.png", fullPage: true });

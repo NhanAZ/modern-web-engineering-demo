@@ -33,7 +33,10 @@ Buttons and icon buttons, inputs and textarea, Select, Popover + Command combobo
 - Exported-site browser tests: **PASS**, 8 Playwright scenarios covering routes and refreshes, command palette, theme, project search/filter/sort/pagination/create/delete, task create/assignee/date/edit/drag/delete, settings validation and reset, simulated auth, and tablet/mobile navigation.
 - Browser errors and same-origin HTTP error responses: **PASS** in tested flows.
 - Component showcase: **PASS** in a local Next.js development server; screenshots captured and reviewed.
-- Production browser verification: **Pending GitHub Pages deployment.**
+- GitHub Actions build and deployment: **PASS** ([run 48347061968](https://github.com/NhanAZ/modern-web-engineering-demo/actions/runs/48347061968)); GitHub Pages serves the exported application at the project URL.
+- Production browser verification: **PASS**, all 8 Playwright scenarios against `https://nhanaz.github.io/modern-web-engineering-demo/`, including the project base-path landing route, direct routes and refreshes, interactive flows, theme changes, and responsive navigation.
+- Browser console errors and same-origin HTTP errors: **None observed** in the production scenarios.
+- Visual review: desktop and mobile landing pages, task board, dark settings, and forgot-password state were captured from the production browser run and reviewed.
 
 ## Screenshots
 
@@ -50,7 +53,6 @@ Buttons and icon buttons, inputs and textarea, Select, Popover + Command combobo
 
 ## Not verified
 
-- GitHub Actions deployment and live Pages URL are pending.
 - Cross-browser behavior beyond Chromium was not tested.
 - WCAG 2.2 AA conformance was not measured with a complete automated or manual audit.
 - Screenshot captures were visually reviewed; cross-platform pixel-baseline regression was not run.

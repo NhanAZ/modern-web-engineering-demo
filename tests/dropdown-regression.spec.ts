@@ -60,6 +60,9 @@ async function expectPopupOutsideTrigger(
   viewport: { width: number; height: number },
   screenshotPath?: string,
 ) {
+  await popup.evaluate(async (node) => {
+    await Promise.all(node.getAnimations().map((animation) => animation.finished.catch(() => undefined)));
+  });
   const [triggerBox, popupBox, side] = await Promise.all([
     trigger.boundingBox(),
     popup.boundingBox(),
@@ -79,12 +82,9 @@ async function expectPopupOutsideTrigger(
 
   expect(gap, `${label}: popup must stay outside the trigger with a consistent 4px gap`).toBeGreaterThanOrEqual(3);
   expect(gap, `${label}: popup gap must match the shared overlay spacing`).toBeLessThanOrEqual(5);
-  expect(popupBox!.x, `${label}: popup must remain within the left viewport edge`).toBeGreaterThanOrEqual(0);
-  expect(popupBox!.y, `${label}: popup must remain within the top viewport edge`).toBeGreaterThanOrEqual(0);
-  expect(popupBox!.x + popupBox!.width, `${label}: popup must remain within the right viewport edge`).toBeLessThanOrEqual(viewport.width + 1);
-  expect(popupBox!.y + popupBox!.height, `${label}: popup must remain within the bottom viewport edge`).toBeLessThanOrEqual(viewport.height + 1);
-
-  const surface = await popup.evaluate((node) => {
+  const spatial = await popup.evaluate((node) => {
+    const visualViewport = window.visualViewport;
+    const bounds = node.getBoundingClientRect();
     const probe = document.createElement("span");
     probe.style.backgroundColor = "var(--popover)";
     document.body.append(probe);
@@ -92,14 +92,51 @@ async function expectPopupOutsideTrigger(
     probe.remove();
     const style = getComputedStyle(node);
     const positioner = node.parentElement ? getComputedStyle(node.parentElement) : null;
-    return { background: style.backgroundColor, expectedBackground, position: positioner?.position ?? "missing" };
+    return {
+      background: style.backgroundColor,
+      expectedBackground,
+      position: positioner?.position ?? "missing",
+      bounds: { x: bounds.x, y: bounds.y, right: bounds.right, bottom: bounds.bottom },
+      viewport: {
+        left: visualViewport?.offsetLeft ?? 0,
+        top: visualViewport?.offsetTop ?? 0,
+        right: (visualViewport?.offsetLeft ?? 0) + (visualViewport?.width ?? window.innerWidth),
+        bottom: (visualViewport?.offsetTop ?? 0) + (visualViewport?.height ?? window.innerHeight),
+      },
+      shadow: style.boxShadow,
+      outline: style.outline,
+      border: style.border,
+      overflow: style.overflow,
+      transform: style.transform,
+      animations: node.getAnimations().map((animation) => ({
+        name: animation.constructor.name,
+        currentTime: animation.currentTime,
+        progress: animation.effect?.getComputedTiming().progress,
+      })),
+    };
   });
-  expect(surface.background, `${label}: popup must use the semantic popover surface`).toBe(surface.expectedBackground);
-  expect(["absolute", "fixed"], `${label}: popup must use positioned overlay geometry`).toContain(surface.position);
+  expect(spatial.background, `${label}: popup must use the semantic popover surface`).toBe(spatial.expectedBackground);
+  expect(["absolute", "fixed"], `${label}: popup must use positioned overlay geometry`).toContain(spatial.position);
+  if ([spatial.bounds.x - spatial.viewport.left, spatial.bounds.y - spatial.viewport.top, spatial.viewport.right - spatial.bounds.right, spatial.viewport.bottom - spatial.bounds.bottom].some((value) => value < 11.99)) {
+    console.log(`[overlay-clearance-debug] ${label}: ${JSON.stringify(spatial)}`);
+  }
+  expect(spatial.bounds.x - spatial.viewport.left, `${label}: popup must keep at least 12px left viewport clearance`).toBeGreaterThanOrEqual(11.99);
+  expect(spatial.bounds.y - spatial.viewport.top, `${label}: popup must keep at least 12px top viewport clearance`).toBeGreaterThanOrEqual(11.99);
+  expect(spatial.viewport.right - spatial.bounds.right, `${label}: popup must keep at least 12px right viewport clearance`).toBeGreaterThanOrEqual(11.99);
+  expect(spatial.viewport.bottom - spatial.bounds.bottom, `${label}: popup must keep at least 12px bottom viewport clearance`).toBeGreaterThanOrEqual(11.99);
 
   if (screenshotPath) {
     await page.screenshot({ path: screenshotPath, animations: "disabled" });
   }
+  test.info().annotations.push({
+    type: "overlay-spatial-integrity",
+    description: `${label}: side=${side}, anchorGap=${gap.toFixed(2)}px, viewportClearance=${[
+      spatial.bounds.x - spatial.viewport.left,
+      spatial.bounds.y - spatial.viewport.top,
+      spatial.viewport.right - spatial.bounds.right,
+      spatial.viewport.bottom - spatial.bounds.bottom,
+    ].map((value) => value.toFixed(2)).join("/")}px; shadow=${spatial.shadow}; outline=${spatial.outline}; border=${spatial.border}; overflow=${spatial.overflow}`,
+  });
   return gap;
 }
 

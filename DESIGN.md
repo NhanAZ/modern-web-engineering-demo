@@ -48,6 +48,7 @@ Semantic state tokens use restrained success, warning, information, and danger h
 - Base spacing unit: 4px. Working scale: 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 78px.
 - Content-first surfaces use `--surface-content-inset`: 20px above 620px and 16px at or below 620px. Apply the shared `.surface-content` variant when the surface owns its content inset; do not suppress a leading or trailing inset unless adjacent composition supplies that clearance.
 - Edge-to-edge lists and tables use their row or cell padding as the content boundary. Verify the first and last rendered items against the enclosing border, not only the container's declared padding.
+- Anchored floating overlays keep at least 12 CSS px of measured clearance from every visible viewport edge and preserve the shared 4px trigger gap. The shared Radix collision padding is 12.5px to cover fractional content geometry while meeting the 12px rendered minimum. The minimum may fall to 8px only when a documented narrow-viewport constraint requires it. Full-screen dialogs, edge-attached sheets, and drawers are intentional boundary exceptions.
 - Desktop workspace rail: 232px. Page content is capped at 1440px with 20-48px responsive gutters.
 - Utility bar: at least 62px high. Standard controls are 36px and compact controls are 32px. Use a 40px hit area for icon-only actions when practical.
 - Keep dashboard metrics as one ruled strip. Do not wrap every number in a card.

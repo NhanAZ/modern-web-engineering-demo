@@ -1,0 +1,201 @@
+import { mkdirSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+
+mkdirSync("screenshots", { recursive: true });
+const browserIssues = new WeakMap<object, string[]>();
+const browserOrigin = process.env.PLAYWRIGHT_BASE_URL ? new URL(process.env.PLAYWRIGHT_BASE_URL).origin : "http://127.0.0.1:4173";
+
+test.beforeEach(({ page }) => {
+  const issues: string[] = [];
+  browserIssues.set(page, issues);
+  page.on("pageerror", (error) => issues.push(`page error: ${error.message}`));
+  page.on("console", (message) => { if (message.type() === "error") issues.push(`console error: ${message.text()}`); });
+  page.on("response", (response) => { if (new URL(response.url()).origin === browserOrigin && response.status() >= 400) issues.push(`HTTP ${response.status()}: ${response.url()}`); });
+});
+
+test.afterEach(({ page }) => {
+  expect(browserIssues.get(page)).toEqual([]);
+});
+
+test("landing page introduces Daymark and adapts to a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1050 });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /work that stays in motion/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /explore the workspace/i })).toBeVisible();
+  await page.screenshot({ path: "screenshots/landing-desktop.png", fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole("heading", { name: /work that stays in motion/i })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: "screenshots/landing-mobile.png", fullPage: true });
+});
+
+test("workspace routes load directly and survive refresh", async ({ page }) => {
+  for (const route of ["dashboard/", "projects/", "tasks/", "settings/", "sign-in/", "sign-up/", "forgot-password/"]) {
+    await page.goto(route);
+    await expect(page.locator("h1, h2").first()).toBeVisible();
+    await page.reload();
+    await expect(page.locator("h1, h2").first()).toBeVisible();
+  }
+  await page.goto("dashboard/");
+  await page.screenshot({ path: "screenshots/dashboard-light.png", fullPage: true });
+  await page.goto("dev/ui/");
+  await expect(page.getByText("This page could not be found.")).toBeVisible();
+});
+
+test("theme menu persists dark appearance and the command palette navigates", async ({ page }) => {
+  await page.goto("dashboard/");
+  await page.getByRole("button", { name: "Choose color theme" }).click();
+  await page.getByRole("menuitemradio", { name: "Dark" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Notifications" }).click();
+  await expect(page.getByText("Updates from your workspace")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("Updates from your workspace")).toBeHidden();
+  await page.mouse.move(500, 120);
+  await expect(page.getByText("Appearance")).toBeHidden();
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.screenshot({ path: "screenshots/dashboard-dark.png", fullPage: true });
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("dialog", { name: "Search Daymark" })).toBeVisible();
+  await page.getByPlaceholder("Search pages, projects, or actions...").fill("projects");
+  await page.getByRole("option", { name: "Projects" }).click();
+  await expect(page).toHaveURL(/\/projects\/$/);
+});
+
+test("projects support search, filtering, creation, selection, and deletion", async ({ page }) => {
+  await page.goto("projects/");
+  await expect(page.getByRole("heading", { name: "Projects", level: 1 })).toBeVisible();
+  await page.getByRole("textbox", { name: "Search projects" }).fill("Atlas");
+  await expect(page.getByRole("link", { name: "Atlas redesign" })).toBeVisible();
+  await expect(page.getByText("Billing foundation")).toHaveCount(0);
+  await page.getByRole("textbox", { name: "Search projects" }).clear();
+  await page.getByRole("button", { name: "Next page" }).click();
+  await expect(page.getByText("Page 2 of 2")).toBeVisible();
+  await page.getByRole("button", { name: "Previous page" }).click();
+  await page.getByRole("combobox", { name: "Filter by status" }).click();
+  await page.getByRole("option", { name: "At risk" }).click();
+  await expect(page.getByRole("link", { name: "Mobile onboarding" })).toBeVisible();
+  await expect(page.getByText("Atlas redesign")).toHaveCount(0);
+  await page.getByRole("combobox", { name: "Filter by status" }).click();
+  await page.getByRole("option", { name: "All statuses" }).click();
+  await page.getByRole("combobox", { name: "Sort projects" }).click();
+  await page.getByRole("option", { name: "Name" }).click();
+  await page.screenshot({ path: "screenshots/projects.png", fullPage: true });
+  await page.getByRole("button", { name: "New project" }).click();
+  await page.getByLabel("Project name").fill("Demo launch plan");
+  await page.getByLabel("Description").fill("Coordinate the public demo release.");
+  await page.getByRole("button", { name: "Create project" }).click();
+  await page.getByRole("textbox", { name: "Search projects" }).fill("Demo launch plan");
+  await expect(page.getByRole("link", { name: "Demo launch plan" })).toBeVisible();
+  await page.getByRole("textbox", { name: "Search projects" }).clear();
+  await page.getByRole("checkbox", { name: "Select Demo launch plan" }).check();
+  await page.getByRole("button", { name: "Delete 1" }).click();
+  await page.getByRole("button", { name: "Delete projects" }).click();
+  await expect(page.getByRole("link", { name: "Demo launch plan" })).toHaveCount(0);
+});
+
+test("tasks support create, details, edit, filters, and board movement", async ({ page }) => {
+  await page.goto("tasks/");
+  await page.getByRole("button", { name: "New task" }).click();
+  await page.getByLabel("Task name").fill("Check responsive handoff");
+  await page.getByLabel("Description").fill("Review the tablet and mobile layouts.");
+  await page.getByRole("combobox").filter({ hasText: "Olivia Chen" }).click();
+  await page.getByRole("option", { name: "Jordan Miles" }).click();
+  await page.getByRole("button", { name: /Dec 18, 2026/ }).click();
+  await expect(page.locator('[data-day="12/22/2026"]')).toBeVisible();
+  await page.locator('[data-day="12/22/2026"]').click();
+  await expect(page.getByRole("button", { name: /Dec 22, 2026/ })).toBeVisible();
+  await page.getByRole("button", { name: "Create task" }).click();
+  await page.getByRole("textbox", { name: "Search tasks" }).fill("Check responsive handoff");
+  await expect(page.getByRole("button", { name: "Check responsive handoff", exact: true })).toBeVisible();
+  await page.getByRole("textbox", { name: "Search tasks" }).clear();
+  await page.getByRole("tab", { name: "Board" }).click();
+  await expect(page.getByText("Task created")).toBeHidden({ timeout: 6000 });
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.screenshot({ path: "screenshots/tasks-board.png", fullPage: true });
+  const card = page.getByRole("button", { name: /open task Map the account setup flow/i });
+  const reviewColumn = page.getByRole("region", { name: "In review tasks" });
+  await card.dragTo(reviewColumn, { sourcePosition: { x: 90, y: 60 }, targetPosition: { x: 20, y: 80 }, steps: 12 });
+  await expect(reviewColumn.getByText("Map the account setup flow")).toBeVisible();
+  await page.getByRole("button", { name: /open task Check responsive handoff/i }).click();
+  await expect(page.getByRole("heading", { name: "Check responsive handoff" })).toBeVisible();
+  await page.getByRole("button", { name: "Edit task" }).click();
+  await page.getByLabel("Task name").fill("Review responsive handoff");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("button", { name: /open task Review responsive handoff/i })).toBeVisible();
+  await page.getByRole("button", { name: /open task Review responsive handoff/i }).click();
+  await page.getByRole("button", { name: "Task actions" }).click();
+  await page.getByRole("menuitem", { name: "Delete task" }).click();
+  await page.getByRole("button", { name: "Delete task", exact: true }).click();
+  await expect(page.getByRole("button", { name: /open task Review responsive handoff/i })).toHaveCount(0);
+});
+
+test("settings save themes and reset preferences", async ({ page }) => {
+  await page.goto("settings/");
+  await expect(page.getByRole("tab", { name: "Profile" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Preferences" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Notifications" })).toBeVisible();
+  await page.getByRole("tab", { name: "Profile" }).click();
+  await page.getByLabel("Full name").fill("O");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Enter at least 2 characters.")).toBeVisible();
+  await page.getByLabel("Full name").fill("Olivia Chen");
+  await page.getByRole("tab", { name: "Notifications" }).click();
+  await page.getByRole("switch", { name: "Task updates" }).uncheck();
+  await page.getByRole("tab", { name: "Preferences" }).click();
+  await page.getByRole("radio", { name: /Light/ }).check();
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
+  await page.getByRole("radio", { name: /Dark/ }).check();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.locator('[data-slot="slider-thumb"]').focus();
+  await page.keyboard.press("End");
+  await expect(page.getByText("Check the highlighted fields")).toBeHidden({ timeout: 6000 });
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.screenshot({ path: "screenshots/settings-dark.png", fullPage: true });
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Settings saved")).toBeVisible();
+  await page.getByRole("button", { name: "Reset" }).click();
+  await page.getByRole("button", { name: "Reset settings" }).click();
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
+  await expect(page.getByRole("radio", { name: /System/ })).toBeChecked();
+});
+
+test("authentication preview validates without storing or submitting credentials", async ({ page }) => {
+  const externalRequests: string[] = [];
+  await page.goto("sign-in/");
+  const sameOrigin = new URL(page.url()).origin;
+  page.on("request", (request) => { if (new URL(request.url()).origin !== sameOrigin) externalRequests.push(request.url()); });
+  await page.screenshot({ path: "screenshots/sign-in.png", fullPage: true });
+  await page.getByRole("button", { name: "Open demo workspace" }).click();
+  await expect(page.getByText("Enter a valid email address.")).toBeVisible();
+  await page.getByLabel("Email address").fill("olivia@example.test");
+  await page.locator("#auth-password").fill("daymark-demo-password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(page.locator("#auth-password")).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Open demo workspace" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/$/);
+  expect(externalRequests).toEqual([]);
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain("daymark-demo-password");
+  await page.goto("forgot-password/");
+  await page.getByLabel("Email address").fill("olivia@example.test");
+  await page.getByRole("button", { name: "Preview password reset" }).click();
+  await expect(page.getByText(/No email has been sent/)).toBeVisible();
+  await page.screenshot({ path: "screenshots/forgot-password.png", fullPage: true });
+});
+
+test("mobile workspace navigation stays within the viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("dashboard/");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(768);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("dashboard/");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await expect(page.getByRole("navigation", { name: "Workspace navigation" })).toBeVisible();
+  await page.getByRole("link", { name: "Projects" }).click();
+  await expect(page).toHaveURL(/\/projects\/$/);
+  await expect(page.getByRole("heading", { name: "Projects", level: 1 })).toBeVisible();
+});

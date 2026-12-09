@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { format, parseISO } from "date-fns";
-import { Check, ChevronsUpDown, CalendarDays } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, ChevronsUpDown } from "lucide-react";
 import { toast } from "sonner";
 import type { Priority, Task, TaskStatus } from "@/lib/data";
 import { useWorkspaceData } from "@/components/providers";
@@ -83,7 +83,7 @@ export function TaskEditorDialog({ open, onOpenChange, task }: { open: boolean; 
             <div className="field"><Label htmlFor="task-status">{t("status")}</Label><Select value={status} onValueChange={(value) => setStatus(value as TaskStatus)}><SelectTrigger id="task-status" className="w-full"><SelectValue /></SelectTrigger><SelectContent>{statusValues.map((value) => <SelectItem key={value} value={value}>{common(value === "In progress" ? "inProgress" : value === "In review" ? "inReview" : value.toLowerCase() as "backlog" | "done")}</SelectItem>)}</SelectContent></Select></div>
             <div className="field"><Label htmlFor="task-priority">{t("priority")}</Label><Select value={priority} onValueChange={(value) => setPriority(value as Priority)}><SelectTrigger id="task-priority" className="w-full"><SelectValue /></SelectTrigger><SelectContent>{priorityValues.map((value) => <SelectItem key={value} value={value}>{common(value.toLowerCase() as "low" | "medium" | "high")}</SelectItem>)}</SelectContent></Select></div>
           </div>
-          <div className="field"><Label>{t("dueDate")}</Label><Popover><PopoverTrigger asChild><Button type="button" variant="outline" aria-label={`${t("dueDate")}: ${formattedDate}`} className="w-full justify-between font-normal"><span className="inline-flex items-center gap-2"><CalendarDays className="size-4 text-muted-foreground" aria-hidden="true" />{formattedDate}</span><span aria-hidden="true">⌄</span></Button></PopoverTrigger><PopoverContent align="start" className="w-auto p-0"><Calendar mode="single" locale={dateFnsLocale(locale)} selected={date} onSelect={(value) => value && setDueDate(format(value, "yyyy-MM-dd"))} /></PopoverContent></Popover></div>
+          <div className="field"><Label>{t("dueDate")}</Label><Popover><PopoverTrigger asChild><Button type="button" variant="outline" aria-label={`${t("dueDate")}: ${formattedDate}`} className="w-full justify-between font-normal"><span className="inline-flex items-center gap-2"><CalendarDays className="size-4 text-muted-foreground" aria-hidden="true" />{formattedDate}</span><ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" /></Button></PopoverTrigger><PopoverContent align="start" className="w-auto p-0"><Calendar mode="single" locale={dateFnsLocale(locale)} selected={date} onSelect={(value) => value && setDueDate(format(value, "yyyy-MM-dd"))} /></PopoverContent></Popover></div>
           {error && <p className="field-error" role="alert">{error}</p>}
           <DialogFooter><Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{common("cancel")}</Button><Button type="submit">{task ? common("saveChanges") : common("createTask")}</Button></DialogFooter>
         </form>

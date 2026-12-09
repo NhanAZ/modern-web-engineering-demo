@@ -16,7 +16,7 @@ function ProductPreview() {
   const activeTasks = tasks.filter((task) => task.status !== "Done").slice(0, 3);
   return (
     <section className="workspace-preview" aria-label={t("previewTitle")}>
-      <div className="preview-toolbar"><div><p>{t("previewLabel")}</p><strong>{t("previewTitle")}</strong></div><CircleCheck className="size-4 text-muted-foreground" aria-hidden="true" /></div>
+      <div className="preview-toolbar"><div><p>{t("previewLabel")}</p><strong>{t("previewTitle")}</strong></div><CircleCheck data-geometry="preview-status-icon" className="size-4 text-muted-foreground" aria-hidden="true" /></div>
       <div className="preview-metrics">
         <div className="preview-metric"><span>{common("projects")}</span><strong>{projects.filter((project) => project.status !== "Complete").length}</strong></div>
         <div className="preview-metric"><span>{common("tasks")}</span><strong>{tasks.filter((task) => task.status !== "Done").length}</strong></div>
@@ -25,7 +25,7 @@ function ProductPreview() {
       <div className="preview-list-heading">{common("tasks")}</div>
       {activeTasks.map((task) => (
         <div className="preview-task" key={task.id}>
-          <span className="grid size-7 shrink-0 place-items-center rounded-md border border-border"><ListTodo className="size-3.5 text-muted-foreground" aria-hidden="true" /></span>
+          <span data-geometry="preview-task-icon-container" className="preview-task-icon"><ListTodo data-geometry="row-icon" className="size-4 text-muted-foreground" aria-hidden="true" /></span>
           <div><strong>{task.title}</strong><span>{task.project} · {task.assignee}</span></div>
           <StatusBadge status={task.status} />
         </div>

@@ -20,7 +20,7 @@ test.afterEach(({ page }) => {
 test("landing page introduces Daymark and adapts to a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1050 });
   await page.goto("./");
-  await expect(page.getByRole("heading", { name: /good work, without the noise/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /projects, tasks, and what’s next/i })).toBeVisible();
   const ctaColors = await page.locator("#product .hero-actions a[data-slot=button]").first().evaluate((element) => {
     const probe = document.createElement("span");
     probe.style.color = "var(--primary-foreground)";
@@ -33,7 +33,7 @@ test("landing page introduces Daymark and adapts to a narrow screen", async ({ p
   await expect(page.locator("#product").getByRole("link", { name: /explore the workspace/i })).toBeVisible();
   await page.screenshot({ path: "screenshots/landing-desktop.png", fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByRole("heading", { name: /good work, without the noise/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /projects, tasks, and what’s next/i })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.screenshot({ path: "screenshots/landing-mobile.png", fullPage: true });
 });
@@ -58,14 +58,18 @@ test("localized static routes preserve English and Vietnamese across navigation 
   await expect(page.getByRole("heading", { name: "Tổng quan", level: 1 })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.getByRole("combobox", { name: "Ngôn ngữ" }).click();
-  await page.getByRole("option", { name: "English (UK)" }).click();
-  await expect(page).toHaveURL(/\/en-gb\/dashboard\/$/);
-  await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+  await page.getByRole("button", { name: "Ngôn ngữ: Tiếng Việt" }).click();
+  await expect(page.getByRole("menuitemradio")).toHaveCount(2);
+  await page.getByRole("menuitemradio", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
   await page.reload();
   await expect(page.getByRole("heading", { name: "Overview", level: 1 })).toBeVisible();
-  await page.getByRole("combobox", { name: "Language" }).click();
-  await page.getByRole("option", { name: "Tiếng Việt" }).click();
+  await page.goto("en-gb/dashboard/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+  await expect(page.getByRole("button", { name: "Language: English" })).toBeVisible();
+  await page.getByRole("button", { name: "Language: English" }).click();
+  await page.getByRole("menuitemradio", { name: "Tiếng Việt" }).click();
   await expect(page).toHaveURL(/\/vi\/dashboard\/$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "vi-VN");
   await page.getByRole("button", { name: "Chọn giao diện màu" }).click();
@@ -86,6 +90,7 @@ test("theme menu persists dark appearance and the command palette navigates", as
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Notifications" }).click();
   await expect(page.getByText("Updates from your workspace")).toBeVisible();
+  await page.screenshot({ path: "screenshots/components/notifications-menu-dark-1440.png" });
   await page.keyboard.press("Escape");
   await expect(page.getByText("Updates from your workspace")).toBeHidden();
   await page.mouse.move(500, 120);
@@ -96,6 +101,7 @@ test("theme menu persists dark appearance and the command palette navigates", as
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.keyboard.press("Control+k");
   await expect(page.getByRole("dialog", { name: "Search Daymark" })).toBeVisible();
+  await page.screenshot({ path: "screenshots/components/command-palette-dark-1440.png" });
   await page.getByPlaceholder("Type a page or action…").fill("projects");
   await page.getByRole("option", { name: "Projects" }).click();
   await expect(page).toHaveURL(/\/projects\/$/);
@@ -119,6 +125,10 @@ test("projects support search, filtering, creation, selection, and deletion", as
   await page.getByRole("option", { name: "All statuses" }).click();
   await page.getByRole("combobox", { name: "Sort projects" }).click();
   await page.getByRole("option", { name: "Name" }).click();
+  await page.getByRole("button", { name: "Actions for Atlas redesign" }).click();
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.screenshot({ path: "screenshots/components/project-row-actions-light-1440.png" });
+  await page.keyboard.press("Escape");
   await page.screenshot({ path: "screenshots/projects.png", fullPage: true });
   await page.getByRole("button", { name: "New project" }).click();
   await page.getByLabel("Project name").fill("Demo launch plan");
@@ -232,6 +242,7 @@ test("mobile workspace navigation stays within the viewport", async ({ page }) =
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.getByRole("button", { name: "Open navigation" }).click();
   await expect(page.getByRole("navigation", { name: "Workspace navigation" })).toBeVisible();
+  await page.screenshot({ path: "screenshots/components/mobile-navigation-sheet-390.png" });
   await page.getByRole("link", { name: "Projects" }).click();
   await expect(page).toHaveURL(/\/projects\/$/);
   await expect(page.getByRole("heading", { name: "Projects", level: 1 })).toBeVisible();

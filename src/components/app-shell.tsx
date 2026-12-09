@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Bell, CircleHelp, LayoutDashboard, ListTodo, LogOut, Menu, Plus, Search, Settings2, FolderKanban } from "lucide-react";
+import { ArrowUpRight, Bell, CircleHelp, LayoutDashboard, ListTodo, LogOut, Menu, Plus, Search, Settings2, FolderKanban } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/command";
@@ -107,9 +107,9 @@ function NotificationsMenu() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72 p-0">
         <DropdownMenuLabel className="border-b px-4 py-3 font-medium">{t("notificationSummary")}</DropdownMenuLabel>
-        <div className="flex gap-3 p-4">
-          <span className="grid size-9 shrink-0 place-items-center rounded-md bg-muted"><Bell className="size-4" aria-hidden="true" /></span>
-          <div><p className="text-sm font-medium">{s("notificationTitle")}</p><p className="mt-1 text-sm text-muted-foreground">{s("notificationBody")}</p></div>
+        <div className="notification-summary-row">
+          <span className="notification-icon-frame" aria-hidden="true"><Bell className="size-4" /></span>
+          <div className="min-w-0"><p className="text-sm font-medium">{s("notificationTitle")}</p><p className="mt-1 text-sm text-muted-foreground">{s("notificationBody")}</p></div>
         </div>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -176,7 +176,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="rail-top"><Brand href="/dashboard/" /><span className="workspace-chip">{s("workspaceName")}</span></div>
         <Navigation />
         <div className="rail-bottom">
-          <div className="rail-tip"><span className="rail-tip-mark" aria-hidden="true">↗</span><div><p>{t("demoOnly")}</p><span>{s("keyboardHint")}</span></div></div>
+          <div className="rail-tip"><span className="rail-tip-mark" aria-hidden="true"><ArrowUpRight /></span><div><p>{t("demoOnly")}</p><span>{s("keyboardHint")}</span></div></div>
           <AccountMenu />
         </div>
       </aside>
@@ -189,7 +189,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <SheetContent side="left" className="mobile-nav-sheet">
                 <SheetHeader><SheetTitle><Brand href="/dashboard/" /></SheetTitle></SheetHeader>
                 <Navigation onNavigate={() => setMobileOpen(false)} ariaLabel={s("mobileNavigation")} />
-                <div className="mobile-preferences"><span>{t("language")}</span><LocaleSwitcher className="w-full" /><span>{t("theme")}</span><ThemeMenu /></div>
+                <div className="mobile-preferences"><span>{t("language")}</span><LocaleSwitcher className="w-full" onLocaleChange={() => setMobileOpen(false)} /><span>{t("theme")}</span><ThemeMenu /></div>
                 <div className="mt-auto pt-6"><AccountMenu /></div>
               </SheetContent>
             </Sheet>
@@ -200,7 +200,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Search aria-hidden="true" /><span>{t("search")}</span><kbd>⌘ K</kbd>
             </Button>
             <Button variant="default" size="sm" className="create-button" onClick={() => setCreateOpen(true)}><Plus aria-hidden="true" /><span>{t("createTask")}</span></Button>
-            <LocaleSwitcher className="locale-select" />
+            <LocaleSwitcher />
             <ThemeMenu />
             <NotificationsMenu />
             <AccountMenu />
@@ -229,7 +229,7 @@ export function PageHeading({ title, description, action }: { title: string; des
 }
 
 export function PublicHeader({ children }: { children: React.ReactNode }) {
-  return <header className="public-header"><Brand />{children}<div className="public-header-controls"><LocaleSwitcher className="locale-select" /><ThemeMenu /></div></header>;
+  return <header className="public-header"><Brand />{children}<div className="public-header-controls"><LocaleSwitcher /><ThemeMenu /></div></header>;
 }
 
 export function LandingFooter() {

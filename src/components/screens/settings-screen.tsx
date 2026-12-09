@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
-import { Check, RotateCcw, Save, Settings2, ShieldCheck, UserRound } from "lucide-react";
+import { Bell, RotateCcw, Save, Settings2, ShieldCheck, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { AppPage, AppShell, PageHeading } from "@/components/app-shell";
 import { useThemePreference, useWorkspaceData, type ThemePreference, type WorkspaceProfile } from "@/components/providers";
@@ -126,7 +126,7 @@ function SettingsContent() {
         <TabsList className="settings-tabs">
           <TabsTrigger value="profile"><UserRound aria-hidden="true" />{t("profileTab")}</TabsTrigger>
           <TabsTrigger value="preferences"><Settings2 aria-hidden="true" />{t("preferencesTab")}</TabsTrigger>
-          <TabsTrigger value="notifications"><Check aria-hidden="true" />{t("notificationsTab")}</TabsTrigger>
+          <TabsTrigger value="notifications"><Bell className="size-4" aria-hidden="true" />{t("notificationsTab")}</TabsTrigger>
         </TabsList>
 
         <div className="settings-content">

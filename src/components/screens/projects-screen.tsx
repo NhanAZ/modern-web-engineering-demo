@@ -97,7 +97,7 @@ function ProjectsContent() {
   const rowActions = (project: Project) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={t("rowActions", { name: project.name })}><Ellipsis aria-hidden="true" /></Button></DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="min-w-44">
         <DropdownMenuItem asChild><LocalizedLink href="/tasks/"><FolderKanban aria-hidden="true" />{t("viewProjectTasks")}</LocalizedLink></DropdownMenuItem>
         <DropdownMenuItem onSelect={() => void copyInvite(project)}>{t("copyProjectLink")}</DropdownMenuItem>
         <DropdownMenuSeparator />

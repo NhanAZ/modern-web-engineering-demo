@@ -61,3 +61,16 @@ The rebuilt product uses the existing shadcn/ui component system and its install
 - Production browser verification: **PASS** at the live URL. Opened the English landing page, loaded `/vi/dashboard/` directly (`lang=vi-VN`), switched to Dark, opened the localized task dialog, and navigated client-side to `/vi/projects/` while preserving locale.
 - Previous frontend remains recoverable at tag `daymark-pre-rebuild-2026-12-10`.
 
+## Alignment and geometry audit
+
+- Execution mode: **AUDIT**. Existing screens, product behavior, and visual direction were preserved; this pass corrected measured component alignment defects without removing icon containers or status badges.
+- Skill revision: `f7aebacd91e375ef33fa1150025853ae541f2480` (includes the Alignment & Geometry Quality Gate). Skill validation passed: 30 required files, 38 evaluation cases, and `SKILL.md` at 50/500 lines.
+- Root causes corrected: an overly broad landing preview selector overrode the shared icon frame layout; public navigation wrapped Vietnamese labels at tablet width; mobile locale control clipped the Vietnamese label; project action menus wrapped labels and displaced their icons; the task editor used a text glyph for its chevron.
+- Fixes: narrowed the preview selector, normalized SVG display and flex/grid centering, preserved icon frames and status chips, added a responsive public navigation row, widened the locale control, used a Lucide chevron, and gave the project action menu enough width for single-line labels.
+- Geometry targets: relevant row, icon-frame, text, badge, button, and overlay pairs are measured with Playwright bounding boxes. Geometric center delta is at most 1 CSS px where the design calls for centering. Select options use item-aligned geometry and are checked against the trigger value rather than a generic no-overlap rule.
+- Browser coverage: dashboard and landing rows at 390px and 1440px; settings tabs at 768px; locale and theme menus; status Select; project action menu; task dialog and calendar; plus button icon and label geometry across all 16 English and Vietnamese routes at 390px. Vietnamese public navigation is checked at 768px for wrapping and page overflow.
+- Component screenshots: [reviewed component screenshots](./screenshots/components/), including row details, locale menus, theme menu, action menu, status Select, dialog, calendar, navigation sheet, and settings tabs. The project action menu screenshot was reviewed after fixing its wrapped labels.
+- Latest validation: `npm run build` **PASS** (29 statically exported routes); `npm run lint` **PASS**; `npm run typecheck` **PASS**; `npm run test:e2e` **PASS** (13 Playwright tests, 26.3 seconds).
+- Optional external skills loaded for this audit: **None**. The audit used the skill's own geometry contract and the existing project design system.
+- Remaining limitations: cross-browser rendering beyond Chromium, formal WCAG 2.2 AA conformance, field Core Web Vitals, and a formal Lighthouse score remain **NOT VERIFIED**. Production verification for this audit is pending its GitHub Pages deployment.
+

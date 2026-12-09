@@ -57,6 +57,7 @@ Semantic state tokens use restrained success, warning, information, and danger h
 - Buttons, fields, menus, and dialog surfaces use the official Nova component composition and semantic tokens.
 - Default icon sizes: 16px for controls, 18–20px for section cues, and 24px only for prominent empty/error illustration. Align icon centers optically with text.
 - Keep 8px between an icon and its label. Icon-only buttons must have an accessible name and a visible focus state.
+- For geometry-aligned controls, icon/frame, icon/control, text/control, and repeated-row centers should differ by no more than 1 CSS pixel. Keep inline and block padding symmetrical unless a documented component composition requires otherwise. Render SVGs as block/flex items inside icon frames so inline baseline space cannot shift their center. Record and visually review any intentional optical adjustment.
 - Use status text rather than decorative badges. Use cards for task drag boundaries, not as wrappers around every dashboard section.
 - Mobile projects become readable rows with the same selection/actions; the Kanban board scrolls horizontally within its surface.
 

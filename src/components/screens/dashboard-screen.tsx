@@ -1,7 +1,7 @@
 "use client";
 
 import { addDays, differenceInCalendarDays, format, parseISO } from "date-fns";
-import { ArrowRight, CircleCheck, FolderKanban, Plus, TrendingUp } from "lucide-react";
+import { ArrowRight, FolderKanban, ListTodo, Plus, TrendingUp } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { AppPage, AppShell, PageHeading } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
@@ -57,7 +57,7 @@ function DashboardContent() {
             <div className="surface plain-list">
               {projects.slice(0, 5).map((project) => (
                 <div className="list-row" key={project.id}>
-                  <span className="grid size-9 shrink-0 place-items-center rounded-md bg-muted"><FolderKanban className="size-4 text-muted-foreground" aria-hidden="true" /></span>
+                  <span data-geometry="project-icon-container" className="row-icon-frame row-icon-frame-project"><FolderKanban data-geometry="row-icon" className="size-4" aria-hidden="true" /></span>
                   <div className="list-row-main"><span className="list-row-title">{project.name}</span><div className="list-row-meta"><span>{project.lead}</span><span aria-hidden="true">·</span><span>{project.progress}%</span></div></div>
                   <div className="hidden w-24 sm:block"><ProgressLine value={project.progress} /></div>
                   <StatusBadge status={project.status} />
@@ -68,7 +68,7 @@ function DashboardContent() {
           </section>
 
           <section aria-labelledby="work-status-heading">
-            <div className="surface-heading"><div><h2 id="work-status-heading">{t("workByStatus")}</h2><p>{t("taskCount", { count: tasks.length })}</p></div><TrendingUp className="size-4 text-muted-foreground" aria-hidden="true" /></div>
+            <div className="surface-heading"><div><h2 id="work-status-heading">{t("workByStatus")}</h2><p>{t("taskCount", { count: tasks.length })}</p></div><TrendingUp data-geometry="heading-icon" className="size-4 text-muted-foreground" aria-hidden="true" /></div>
             <div className="surface status-counts" role="list" aria-label={t("workByStatus")}>
               {statusCounts.map(({ status, count }) => (
                 <div className="status-count-row" role="listitem" key={status}>
@@ -87,7 +87,7 @@ function DashboardContent() {
             <div className="surface plain-list">
               {dueSoon.map((task) => (
                 <div className="list-row" key={task.id}>
-                  <span className="grid size-8 shrink-0 place-items-center rounded-md border border-border"><CircleCheck className="size-4 text-muted-foreground" aria-hidden="true" /></span>
+                  <span data-geometry="upcoming-icon-container" className="row-icon-frame row-icon-frame-upcoming"><ListTodo data-geometry="row-icon" className="size-4" aria-hidden="true" /></span>
                   <div className="list-row-main"><span className="list-row-title">{task.title}</span><div className="list-row-meta"><span>{task.project}</span><span aria-hidden="true">·</span><span>{task.assignee.split(" ")[0]}</span></div></div>
                   <span className="whitespace-nowrap text-xs text-muted-foreground">{format(parseISO(`${task.dueDate}T12:00:00`), datePattern(locale as "en-US" | "en-GB" | "vi-VN"), { locale: dateFnsLocale(locale) })}</span>
                 </div>

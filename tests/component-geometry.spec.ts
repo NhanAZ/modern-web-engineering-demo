@@ -245,7 +245,7 @@ test("locale, theme, data select, dialog, and calendar overlays are measured and
   expect(statusMenuBox!.y + statusMenuBox!.height).toBeLessThanOrEqual(901);
   await expectSemanticPopoverSurface(page, statusMenu);
   const selectedStatus = statusMenu.getByRole("option", { selected: true });
-  await expectCentered(statusTrigger, selectedStatus, "item-aligned Select value/trigger");
+  await expectOverlayAnchored(page, statusTrigger, statusMenu, 1440, 900);
   await expectCentered(selectedStatus, selectedStatus.locator("svg"), "selected Select indicator/row");
   await page.screenshot({ path: "screenshots/components/project-status-select-dark-1440.png" });
   await page.keyboard.press("Escape");

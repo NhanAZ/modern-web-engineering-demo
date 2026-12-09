@@ -1,0 +1,406 @@
+import { mkdirSync } from "node:fs";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+mkdirSync("screenshots/components/dropdown-system", { recursive: true });
+
+type VisualContext = {
+  name: string;
+  prefix: string;
+  locale: "en" | "vi";
+  theme: "Light" | "Dark";
+  width: number;
+  height: number;
+};
+
+const contexts: VisualContext[] = [
+  { name: "en-light-desktop", prefix: "", locale: "en", theme: "Light", width: 1440, height: 900 },
+  { name: "en-dark-mobile", prefix: "", locale: "en", theme: "Dark", width: 390, height: 844 },
+  { name: "vi-light-mobile", prefix: "vi/", locale: "vi", theme: "Light", width: 390, height: 844 },
+  { name: "vi-dark-desktop", prefix: "vi/", locale: "vi", theme: "Dark", width: 1440, height: 900 },
+  { name: "en-gb-light-tablet", prefix: "en-gb/", locale: "en", theme: "Light", width: 768, height: 1024 },
+];
+
+const browserIssues = new WeakMap<Page, string[]>();
+const browserOrigin = process.env.PLAYWRIGHT_BASE_URL
+  ? new URL(process.env.PLAYWRIGHT_BASE_URL).origin
+  : "http://127.0.0.1:4173";
+
+test.beforeEach(({ page }) => {
+  const issues: string[] = [];
+  browserIssues.set(page, issues);
+  page.on("pageerror", (error) => issues.push(`page error: ${error.message}`));
+  page.on("console", (message) => {
+    if (message.type() === "error") issues.push(`console error: ${message.text()}`);
+  });
+  page.on("response", (response) => {
+    if (new URL(response.url()).origin === browserOrigin && response.status() >= 400) {
+      issues.push(`HTTP ${response.status()}: ${response.url()}`);
+    }
+  });
+});
+
+test.afterEach(({ page }) => {
+  expect(browserIssues.get(page)).toEqual([]);
+});
+
+async function chooseTheme(page: Page, locale: VisualContext["locale"], theme: VisualContext["theme"]) {
+  const triggerName = locale === "vi" ? "Chọn giao diện màu" : "Choose color theme";
+  const optionName = locale === "vi" ? (theme === "Light" ? "Sáng" : "Tối") : theme;
+  await page.getByRole("button", { name: triggerName }).click();
+  await page.getByRole("menuitemradio", { name: optionName }).click();
+  if (theme === "Dark") await expect(page.locator("html")).toHaveClass(/dark/);
+  else await expect(page.locator("html")).not.toHaveClass(/dark/);
+}
+
+async function expectPopupOutsideTrigger(
+  page: Page,
+  trigger: Locator,
+  popup: Locator,
+  label: string,
+  viewport: { width: number; height: number },
+  screenshotPath?: string,
+) {
+  const [triggerBox, popupBox, side] = await Promise.all([
+    trigger.boundingBox(),
+    popup.boundingBox(),
+    popup.getAttribute("data-side"),
+  ]);
+  expect(triggerBox, `${label}: trigger must be visible`).not.toBeNull();
+  expect(popupBox, `${label}: popup must be visible`).not.toBeNull();
+  expect(side, `${label}: popup must expose its collision-resolved side`).toMatch(/^(top|right|bottom|left)$/);
+
+  const gap = side === "top"
+    ? triggerBox!.y - (popupBox!.y + popupBox!.height)
+    : side === "left"
+      ? triggerBox!.x - (popupBox!.x + popupBox!.width)
+      : side === "right"
+        ? popupBox!.x - (triggerBox!.x + triggerBox!.width)
+        : popupBox!.y - (triggerBox!.y + triggerBox!.height);
+
+  expect(gap, `${label}: popup must stay outside the trigger with a consistent 4px gap`).toBeGreaterThanOrEqual(3);
+  expect(gap, `${label}: popup gap must match the shared overlay spacing`).toBeLessThanOrEqual(5);
+  expect(popupBox!.x, `${label}: popup must remain within the left viewport edge`).toBeGreaterThanOrEqual(0);
+  expect(popupBox!.y, `${label}: popup must remain within the top viewport edge`).toBeGreaterThanOrEqual(0);
+  expect(popupBox!.x + popupBox!.width, `${label}: popup must remain within the right viewport edge`).toBeLessThanOrEqual(viewport.width + 1);
+  expect(popupBox!.y + popupBox!.height, `${label}: popup must remain within the bottom viewport edge`).toBeLessThanOrEqual(viewport.height + 1);
+
+  const surface = await popup.evaluate((node) => {
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "var(--popover)";
+    document.body.append(probe);
+    const expectedBackground = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    const style = getComputedStyle(node);
+    const positioner = node.parentElement ? getComputedStyle(node.parentElement) : null;
+    return { background: style.backgroundColor, expectedBackground, position: positioner?.position ?? "missing" };
+  });
+  expect(surface.background, `${label}: popup must use the semantic popover surface`).toBe(surface.expectedBackground);
+  expect(["absolute", "fixed"], `${label}: popup must use positioned overlay geometry`).toContain(surface.position);
+
+  if (screenshotPath) {
+    await page.screenshot({ path: screenshotPath, animations: "disabled" });
+  }
+  return gap;
+}
+
+async function openAndCheckSelect(
+  page: Page,
+  trigger: Locator,
+  label: string,
+  context: VisualContext,
+  screenshotPath?: string,
+) {
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  const popup = page.getByRole("listbox");
+  await expect(popup, `${label}: Select popup must open`).toBeVisible();
+  const alignmentMode = await popup.getAttribute("data-align-trigger");
+  expect(alignmentMode, `${label}: shared Select must use trigger-edge positioning`).toBe("false");
+  const gap = await expectPopupOutsideTrigger(page, trigger, popup, label, context, screenshotPath);
+  await page.keyboard.press("Escape");
+  await expect(popup, `${label}: Escape must close the Select popup`).toBeHidden();
+  return gap;
+}
+
+async function checkSelectInstances(
+  page: Page,
+  routeLabel: string,
+  expectedCount: number,
+  context: VisualContext,
+  screenshotPath?: string,
+  scope: Locator = page.locator("body"),
+) {
+  const triggers = scope.locator('[data-slot="select-trigger"]');
+  await expect(triggers, `${routeLabel} must render every expected Select instance`).toHaveCount(expectedCount);
+  const gaps: number[] = [];
+  for (let index = 0; index < expectedCount; index += 1) {
+    const capture = index === 0 ? screenshotPath : undefined;
+    gaps.push(await openAndCheckSelect(page, triggers.nth(index), `${routeLabel} Select ${index + 1}`, context, capture));
+  }
+  return gaps;
+}
+
+async function checkDropdownMenuInstances(
+  page: Page,
+  routeLabel: string,
+  context: VisualContext,
+  screenshotPath?: string,
+  scope: Locator = page.locator("body"),
+) {
+  const triggers = scope.locator('[data-slot="dropdown-menu-trigger"]:visible');
+  const count = await triggers.count();
+  expect(count, `${routeLabel} must expose its rendered DropdownMenu triggers`).toBeGreaterThan(0);
+
+  for (let index = 0; index < count; index += 1) {
+    const trigger = triggers.nth(index);
+    await trigger.scrollIntoViewIfNeeded();
+    await expect(trigger, `${routeLabel} DropdownMenu trigger ${index + 1} must be enabled`).toBeEnabled();
+    await trigger.click();
+    const menu = page.getByRole("menu").last();
+    await expect(menu, `${routeLabel} DropdownMenu ${index + 1} must open`).toBeVisible();
+    await expectPopupOutsideTrigger(
+      page,
+      trigger,
+      menu,
+      `${routeLabel} DropdownMenu ${index + 1}`,
+      context,
+      index === 0 ? screenshotPath : undefined,
+    );
+    await page.keyboard.press("Escape");
+    await expect(menu, `${routeLabel} DropdownMenu ${index + 1} must close with Escape`).toBeHidden();
+  }
+
+  return count;
+}
+
+async function expectPopoverOutsideTrigger(page: Page, trigger: Locator, label: string, context: VisualContext, screenshotPath?: string) {
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  const popup = page.locator('[data-slot="popover-content"]').last();
+  await expect(popup, `${label}: popover must open`).toBeVisible();
+  const gap = await expectPopupOutsideTrigger(page, trigger, popup, label, context, screenshotPath);
+  await page.keyboard.press("Escape");
+  await expect(popup, `${label}: Escape must close the popover`).toBeHidden();
+  return gap;
+}
+
+async function verifyVisualContext(page: Page, context: VisualContext) {
+  let selectInstances = 0;
+  let popoverInstances = 0;
+  let dropdownMenuInstances = 0;
+  const dropdownMenuCounts: number[] = [];
+
+  await page.setViewportSize({ width: context.width, height: context.height });
+  await page.goto(`${context.prefix}projects/`);
+  await chooseTheme(page, context.locale, context.theme);
+
+  const screenshotBase = `screenshots/components/dropdown-system/${context.name}`;
+  selectInstances += (await checkSelectInstances(
+    page,
+    `${context.prefix}projects/`,
+    2,
+    context,
+    `${screenshotBase}-projects-status.png`,
+  )).length;
+  const projectMenus = await checkDropdownMenuInstances(
+    page,
+    `${context.prefix}projects/`,
+    context,
+    `${screenshotBase}-projects-menu.png`,
+  );
+  dropdownMenuCounts.push(projectMenus);
+  dropdownMenuInstances += projectMenus;
+
+  const nextPageName = context.locale === "vi" ? "Trang sau" : "Next page";
+  await page.getByRole("button", { name: nextPageName }).click();
+  const projectPageTwoMenus = await checkDropdownMenuInstances(
+    page,
+    `${context.prefix}projects/ page 2`,
+    context,
+    `${screenshotBase}-projects-page-two-menu.png`,
+  );
+  dropdownMenuCounts.push(projectPageTwoMenus);
+  dropdownMenuInstances += projectPageTwoMenus;
+
+  await page.goto(`${context.prefix}tasks/`);
+  selectInstances += (await checkSelectInstances(
+    page,
+    `${context.prefix}tasks/ list`,
+    11,
+    context,
+    `${screenshotBase}-tasks-all-statuses.png`,
+  )).length;
+  const taskListMenus = await checkDropdownMenuInstances(
+    page,
+    `${context.prefix}tasks/ list`,
+    context,
+    `${screenshotBase}-tasks-list-menu.png`,
+  );
+  dropdownMenuCounts.push(taskListMenus);
+  dropdownMenuInstances += taskListMenus;
+  await page.getByRole("button", { name: nextPageName }).click();
+  selectInstances += (await checkSelectInstances(
+    page,
+    `${context.prefix}tasks/ list page 2`,
+    5,
+    context,
+    `${screenshotBase}-tasks-page-two-status.png`,
+  )).length;
+  const taskListPageTwoMenus = await checkDropdownMenuInstances(
+    page,
+    `${context.prefix}tasks/ list page 2`,
+    context,
+    `${screenshotBase}-tasks-page-two-menu.png`,
+  );
+  dropdownMenuCounts.push(taskListPageTwoMenus);
+  dropdownMenuInstances += taskListPageTwoMenus;
+
+  const boardTab = page.getByRole("tab").nth(1);
+  await boardTab.click();
+  selectInstances += (await checkSelectInstances(
+    page,
+    `${context.prefix}tasks/ board`,
+    13,
+    context,
+    `${screenshotBase}-tasks-board-status.png`,
+  )).length;
+  const taskBoardMenus = await checkDropdownMenuInstances(
+    page,
+    `${context.prefix}tasks/ board`,
+    context,
+    `${screenshotBase}-tasks-board-menu.png`,
+  );
+  dropdownMenuCounts.push(taskBoardMenus);
+  dropdownMenuInstances += taskBoardMenus;
+  await page.locator(".kanban-card-open").first().click();
+  const taskDetails = page.locator('[data-slot="sheet-content"]');
+  await expect(taskDetails).toBeVisible();
+  selectInstances += (await checkSelectInstances(
+    page,
+    `${context.prefix}tasks/ task details`,
+    1,
+    context,
+    `${screenshotBase}-task-details-status.png`,
+    taskDetails,
+  )).length;
+  await page.keyboard.press("Escape");
+  await expect(taskDetails).toBeHidden();
+
+  const newTaskLabel = context.locale === "vi" ? "Công việc mới" : "New task";
+  await page.getByRole("button", { name: newTaskLabel }).click();
+  const taskEditor = page.locator(".task-editor-dialog");
+  await expect(taskEditor).toBeVisible();
+  selectInstances += (await checkSelectInstances(
+    page,
+    `${context.prefix}tasks/ task editor`,
+    3,
+    context,
+    `${screenshotBase}-task-editor-select.png`,
+    taskEditor,
+  )).length;
+
+  const dueDateLabel = context.locale === "vi" ? "Hạn hoàn thành" : "Due date";
+  const dateButton = taskEditor.locator('button[aria-label^="Due date:"], button[aria-label^="Hạn hoàn thành:"]');
+  await expect(dateButton, `${dueDateLabel} picker trigger must render`).toHaveCount(1);
+  await expectPopoverOutsideTrigger(
+    page,
+    dateButton,
+    `${context.prefix}tasks/ ${dueDateLabel} calendar`,
+    context,
+    `${screenshotBase}-due-date-calendar.png`,
+  );
+  popoverInstances += 1;
+
+  const assigneeName = context.locale === "vi" ? "Người phụ trách" : "Assignee";
+  const assigneeTrigger = taskEditor.getByRole("combobox", { name: assigneeName });
+  await expect(assigneeTrigger, `${assigneeName} combobox trigger must render`).toHaveCount(1);
+  await expectPopoverOutsideTrigger(
+    page,
+    assigneeTrigger,
+    `${context.prefix}tasks/ ${assigneeName} combobox`,
+    context,
+    `${screenshotBase}-assignee-combobox.png`,
+  );
+  popoverInstances += 1;
+  await page.keyboard.press("Escape");
+
+  await page.goto(`${context.prefix}settings/`);
+  selectInstances += (await checkSelectInstances(
+    page,
+    `${context.prefix}settings/`,
+    1,
+    context,
+    `${screenshotBase}-settings-timezone.png`,
+  )).length;
+  const settingsMenus = await checkDropdownMenuInstances(
+    page,
+    `${context.prefix}settings/`,
+    context,
+    `${screenshotBase}-settings-menu.png`,
+  );
+  dropdownMenuCounts.push(settingsMenus);
+  dropdownMenuInstances += settingsMenus;
+
+  const preferencesTab = context.locale === "vi" ? "Tùy chọn" : "Preferences";
+  await page.getByRole("tab", { name: preferencesTab }).click();
+  const settingsPreferenceMenus = await checkDropdownMenuInstances(
+    page,
+    `${context.prefix}settings/ preferences`,
+    context,
+  );
+  dropdownMenuCounts.push(settingsPreferenceMenus);
+  dropdownMenuInstances += settingsPreferenceMenus;
+
+  const additionalRoutes = [
+    { path: "", name: "landing" },
+    { path: "dashboard/", name: "dashboard" },
+    { path: "sign-in/", name: "sign-in" },
+    { path: "sign-up/", name: "sign-up" },
+    { path: "forgot-password/", name: "forgot-password" },
+  ];
+  for (const route of additionalRoutes) {
+    await page.goto(`${context.prefix}${route.path}`);
+    const routeMenus = await checkDropdownMenuInstances(
+      page,
+      `${context.prefix}${route.name}`,
+      context,
+    );
+    dropdownMenuCounts.push(routeMenus);
+    dropdownMenuInstances += routeMenus;
+  }
+
+  if (context.width <= 390) {
+    await page.goto(`${context.prefix}dashboard/`);
+    await page.locator(".mobile-nav-trigger").click();
+    const mobileSheet = page.locator(".mobile-nav-sheet");
+    await expect(mobileSheet).toBeVisible();
+    const mobileSheetMenus = await checkDropdownMenuInstances(
+      page,
+      `${context.prefix}dashboard/ mobile navigation sheet`,
+      context,
+      undefined,
+      mobileSheet,
+    );
+    dropdownMenuCounts.push(mobileSheetMenus);
+    dropdownMenuInstances += mobileSheetMenus;
+  }
+
+  expect(selectInstances, "all runtime Select instances across list, board, dialog, detail, projects, and settings must be measured")
+    .toBe(36);
+  expect(popoverInstances, "each context must cover the due-date DatePicker and assignee Combobox overlays")
+    .toBe(2);
+  expect(dropdownMenuInstances, "all rendered DropdownMenu triggers across projects, task list/board, and settings must be exercised")
+    .toBeGreaterThan(0);
+  test.info().annotations.push({
+    type: "overlay-coverage",
+    description: `${selectInstances} Select, ${dropdownMenuInstances} DropdownMenu (${dropdownMenuCounts.join("/")}), and ${popoverInstances} Popover/Combobox instances checked.`,
+  });
+  console.log(`[overlay-coverage:${context.name}] Select=${selectInstances}; DropdownMenu=${dropdownMenuInstances} (${dropdownMenuCounts.join("/")}); Popover/Combobox=${popoverInstances}`);
+}
+
+for (const context of contexts) {
+  test(`${context.name}: every Select and task-editor popup stays outside its trigger`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await verifyVisualContext(page, context);
+  });
+}

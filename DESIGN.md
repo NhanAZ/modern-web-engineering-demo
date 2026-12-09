@@ -28,6 +28,7 @@ All values are expressed in OKLCH and exposed as semantic variables.
 | `accent` | `oklch(0.95 0 0)` | `oklch(0.28 0 0)` | Hover and selection |
 | `border` | `oklch(0.89 0 0)` | `oklch(1 0 0 / 11%)` | Boundaries and dividers |
 | `ring` | `oklch(0.48 0 0)` | `oklch(0.68 0 0)` | Keyboard focus |
+| `switch-off` | `oklch(0.55 0 0)` | `oklch(0.5 0 0)` | Unchecked switch track; preserves clear thumb separation in both themes |
 
 Semantic state tokens use restrained success, warning, information, and danger hues. Status badges always include text. Color is supplemental. Chart values use a neutral five-step ramp because the dashboard communicates counts rather than unrelated branded categories. Avoid assigning color based on project fixture metadata.
 

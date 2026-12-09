@@ -111,3 +111,33 @@ The product uses the existing shadcn/ui component system and its installed Radix
 - Production deployment: **PASS** for implementation commit `0036df6b9afcc205068abaaf3fa008c49d39fee6`, GitHub Actions run [48404064405](https://github.com/NhanAZ/modern-web-engineering-demo/actions/runs/48404064405). The build/test and Pages deployment jobs both completed successfully.
 - Production browser verification: **PASS**. The full 18-test Playwright suite passed against [https://nhanaz.github.io/modern-web-engineering-demo/](https://nhanaz.github.io/modern-web-engineering-demo/) in 1.8 minutes. It measured 180 Selects, 259 DropdownMenus, and 10 Popover/Combobox instances across English and Vietnamese, light and dark, desktop/tablet/mobile, pagination pages, and the public, application, and authentication routes. No page errors, console errors, or same-origin HTTP errors were recorded.
 
+## Micro-level component alignment regression
+
+- Scope: **AUDIT**. Preserved Daymark's product, Radix UI primitive family, design direction, routes, and existing behavior.
+- Configuration check: `npx shadcn info --json` reports `base: radix`, `style: radix-nova`, and Radix-backed component sources. The saved Base UI/Nova preset is a default for new projects, not a reason to migrate this existing app. No primitive-family migration was made.
+- Root causes found:
+  - RadioGroup, Checkbox, and Switch styling used Base UI `data-checked` selectors while the configured Radix components render `data-state="checked|unchecked"`. The selected RadioGroup and Checkbox surfaces therefore missed their intended state styles.
+  - Descendant selectors `.appearance-option span`, `.switch-row span`, and `.profile-summary span` applied copy spacing to internal RadioGroup, Switch, and Avatar elements. The profile Avatar fallback was shifted down by 3 CSS px.
+  - The Switch unchecked track used the low-contrast `--input` token. A semantic neutral `--switch-off` token now provides separation in both themes.
+  - Slider orientation utilities did not match the rendered Radix `data-orientation` attribute. The density slider also received its accessible label on the root instead of its thumb.
+- Shared fixes: state selectors now match Radix; copy selectors target only copy; Slider styles match the actual orientation attribute and pass its label to the rendered thumb; the Switch uses the semantic off-track token. `settings-screen.tsx` retains horizontal keyboard RadioGroup navigation and has a tested arrow-key path.
+- Regression proof: `tests/micro-alignment.spec.ts` was observed failing before the shared fixes for the radio indicator/CSS state, Checkbox selected styling, and inherited Avatar geometry. It now measures interior boxes, relevant computed styles, state colors/contrast, focus/keyboard behavior, both themes, DPR 1/2, 390 px mobile and 1440 px desktop. The page-scale check uses Chromium CDP `Emulation.setPageScaleFactor` at 1.25; this is page-scale emulation, not a change to browser chrome zoom.
+- Runtime inventory measured by the micro-alignment suite:
+
+| Component family | Unique production instances enumerated | Theme/state executions | Result |
+| --- | ---: | ---: | --- |
+| RadioGroup options | 5 | 10 option/state checks across Light and Dark | PASS, measured indicator and dot interiors |
+| Checkboxes | 6 | 12 checked/unchecked checks across Light and Dark | PASS, every visible Projects checkbox |
+| Switches | 3 | 12 checks across both states and themes | PASS, thumb centering, end inset and contrast |
+| Sliders | 1 | 2 theme runs | PASS, thumb, track, range and keyboard value change |
+| Icon-bearing Buttons | 23 | 46 route/theme checks | PASS across landing, workspace, settings and auth routes |
+| Badges | 13 | 26 route/theme checks | PASS, text centering and contrast |
+| Avatar fallbacks | 25 | 50 route/theme checks | PASS, frame, initials, baseline and contrast |
+
+- Directly opened and reviewed component screenshots for RadioGroup, Checkbox, checked/unchecked Switch, Slider including focus, Button icon, Badge label, Avatar fallback, and Light/Dark Dashboard. Examples: [RadioGroup Light](./screenshots/components/radio-system-light-1440-dpr-1.png), [RadioGroup Dark mobile at DPR 2](./screenshots/components/radio-system-dark-390-dpr-2.png), [unchecked Switch Light](./screenshots/components/switch-unchecked-light-1440.png), [unchecked Switch Dark](./screenshots/components/switch-unchecked-dark-1440.png), [focused Slider Dark](./screenshots/components/slider-control-focused-dark-1440.png), [Dashboard Light](./screenshots/components/dashboard-micro-alignment-light-dpr-1.png), and [Dashboard Dark](./screenshots/components/dashboard-micro-alignment-dark-dpr-2.png).
+- Local verification: static production build **PASS** (29 routes); `npm run lint` **PASS**; `npm run typecheck` **PASS**; `npm run validate:messages` **PASS** (417 keys); full Playwright **PASS** (21 tests, 2.1 minutes), including the micro-alignment, component-geometry, and exhaustive overlay suites. Micro-alignment inventory total: 76 unique production component instances, rechecked across their applicable themes and interaction states. Skill validator **PASS** (31 files, 46 evaluation cases, 53-line entrypoint).
+- Skill change: mandatory inner-component geometry evidence, computed/inherited style checks, registered Playwright interior targets, and evaluation case `measure-inner-indicator-geometry` were added without expanding `SKILL.md`.
+- Skill revision used: `25019e6d7a42e3f3bfe1ac129882f2fa8216c747`. This commit is local in the skill workspace; that repository has no configured remote.
+- Production deployment and live verification: **PENDING**. Update this line after the final Daymark commit is deployed and the changed controls have been exercised on the production URL.
+- Not verified: non-Chromium rendering, real browser-chrome zoom, full WCAG conformance, and field Core Web Vitals.
+

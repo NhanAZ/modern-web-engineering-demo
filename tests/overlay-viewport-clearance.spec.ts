@@ -286,3 +286,79 @@ test("visual viewport at 125% scale: account popup stays clear of the visible ed
     await context.close();
   }
 });
+
+test("mobile task editor nested scroller: calendar stays anchored and clear at the lower boundary", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 560 });
+  await page.goto("tasks/");
+  await selectTheme(page, "Dark");
+  await page.getByRole("button", { name: "New task" }).click();
+
+  const editor = page.locator(".task-editor-dialog");
+  await expect(editor).toBeVisible();
+  const scroller = await editor.evaluate((node) => {
+    const element = node as HTMLElement;
+    element.scrollTop = element.scrollHeight;
+    return {
+      scrollTop: element.scrollTop,
+      scrollHeight: element.scrollHeight,
+      clientHeight: element.clientHeight,
+      overflowY: getComputedStyle(element).overflowY,
+    };
+  });
+  expect(scroller.overflowY).toMatch(/auto|scroll/);
+  expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+  expect(scroller.scrollTop).toBeGreaterThan(0);
+
+  const trigger = editor.locator('button[aria-label^="Due date:"]');
+  await trigger.scrollIntoViewIfNeeded();
+  await expect(trigger).toBeVisible();
+  await trigger.click();
+  const popup = page.locator('[data-slot="popover-content"]:visible').last();
+  await expect(popup).toBeVisible();
+  await waitForPositioning(popup);
+
+  const [triggerBox, popupBox, geometry] = await Promise.all([
+    trigger.boundingBox(),
+    popup.boundingBox(),
+    popup.evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      const visible = window.visualViewport;
+      const styles = getComputedStyle(node);
+      return {
+        left: rect.left - (visible?.offsetLeft ?? 0),
+        top: rect.top - (visible?.offsetTop ?? 0),
+        right: (visible?.offsetLeft ?? 0) + (visible?.width ?? window.innerWidth) - rect.right,
+        bottom: (visible?.offsetTop ?? 0) + (visible?.height ?? window.innerHeight) - rect.bottom,
+        side: node.getAttribute("data-side"),
+        shadow: styles.boxShadow,
+        border: styles.border,
+        overflow: styles.overflow,
+      };
+    }),
+  ]);
+  expect(triggerBox).not.toBeNull();
+  expect(popupBox).not.toBeNull();
+  expect(geometry.side).toMatch(/^(top|bottom|left|right)$/);
+  for (const [edge, clearance] of [["left", geometry.left], ["top", geometry.top], ["right", geometry.right], ["bottom", geometry.bottom]] as const) {
+    expect(clearance, `nested-scroller calendar must retain 12px ${edge} viewport clearance`).toBeGreaterThanOrEqual(MINIMUM_VIEWPORT_CLEARANCE - 0.01);
+  }
+
+  const anchorGap = geometry.side === "top"
+    ? triggerBox!.y - (popupBox!.y + popupBox!.height)
+    : geometry.side === "bottom"
+      ? popupBox!.y - (triggerBox!.y + triggerBox!.height)
+      : geometry.side === "left"
+        ? triggerBox!.x - (popupBox!.x + popupBox!.width)
+        : popupBox!.x - (triggerBox!.x + triggerBox!.width);
+  expect(anchorGap).toBeGreaterThanOrEqual(3);
+  expect(anchorGap).toBeLessThanOrEqual(5);
+  expect(geometry.shadow).not.toBe("none");
+  console.log(`[overlay-clearance:nested-scroll] scrollTop=${scroller.scrollTop}/${scroller.scrollHeight - scroller.clientHeight}; side=${geometry.side}; clearance=${geometry.left.toFixed(2)}/${geometry.top.toFixed(2)}/${geometry.right.toFixed(2)}/${geometry.bottom.toFixed(2)}px; anchorGap=${anchorGap.toFixed(2)}px`);
+  test.info().annotations.push({
+    type: "overlay-nested-scroll",
+    description: `Task editor scrollTop=${scroller.scrollTop}/${scroller.scrollHeight - scroller.clientHeight}; popup side=${geometry.side}; clearance=${geometry.left.toFixed(2)}/${geometry.top.toFixed(2)}/${geometry.right.toFixed(2)}/${geometry.bottom.toFixed(2)}px; anchor gap=${anchorGap.toFixed(2)}px; shadow=${geometry.shadow}; border=${geometry.border}; overflow=${geometry.overflow}`,
+  });
+  await page.screenshot({ path: "test-results/overlay-clearance/mobile-task-editor-calendar-nested-scroll-dark.png", animations: "disabled" });
+  await page.keyboard.press("Escape");
+  await expect(popup).toBeHidden();
+});

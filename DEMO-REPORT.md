@@ -57,4 +57,7 @@ The rebuilt product uses the existing shadcn/ui component system and its install
 
 ## Deployment status
 
-Deployment and production browser verification will be recorded here after the existing Pages workflow completes for the rebuild.
+- GitHub Actions deployment: **PASS** ([run 48368098738](https://github.com/NhanAZ/modern-web-engineering-demo/actions/runs/48368098738)) for rebuild commit `2714b026c843629d7da878f4d777f8e610e00116`.
+- Production browser verification: **PASS** at the live URL. Opened the English landing page, loaded `/vi/dashboard/` directly (`lang=vi-VN`), switched to Dark, opened the localized task dialog, and navigated client-side to `/vi/projects/` while preserving locale.
+- Previous frontend remains recoverable at tag `daymark-pre-rebuild-2026-12-10`.
+

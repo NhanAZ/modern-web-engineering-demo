@@ -155,11 +155,20 @@ for (const locale of locales) {
     expect(state.textarea.width).toBeLessThanOrEqual(state.body.width + 1);
     expect(await textarea.inputValue()).toBe(longText);
 
+    const beforeBodyScroll = state;
+    expect(beforeBodyScroll.header.top).toBeGreaterThanOrEqual(beforeBodyScroll.dialog.top - 1);
+    expect(beforeBodyScroll.header.top).toBeGreaterThanOrEqual(0);
+    expect(beforeBodyScroll.header.bottom).toBeLessThanOrEqual(beforeBodyScroll.body.top + 1);
+
     const dueDate = dialog.locator(".task-editor-body .field").last().getByRole("button");
     await dueDate.focus();
     await expect(dueDate).toBeFocused();
     state = await measureDialog(page);
     expect(state.body.scrollTop).toBeGreaterThan(0);
+    expect(Math.abs(state.header.top - beforeBodyScroll.header.top)).toBeLessThanOrEqual(1);
+    expect(Math.abs(state.header.bottom - beforeBodyScroll.header.bottom)).toBeLessThanOrEqual(1);
+    expect(Math.abs(state.footer.bottom - beforeBodyScroll.footer.bottom)).toBeLessThanOrEqual(1);
+    expect(state.header.top).toBeGreaterThanOrEqual(0);
     expect(state.footer.bottom).toBeLessThanOrEqual(state.dialog.bottom + 1);
     await page.screenshot({ path: `test-results/scroll-dialog/${locale.id}-${theme}-long-content.png`, animations: "disabled" });
 

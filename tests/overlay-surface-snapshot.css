@@ -1,0 +1,13 @@
+/* Keep surface baselines free of platform-specific text and icon raster noise. */
+[data-slot="dropdown-menu-radio-item"],
+[data-slot="dropdown-menu-radio-item"] *,
+[data-slot="select-item"],
+[data-slot="select-item"] * {
+  color: transparent !important;
+  text-shadow: none !important;
+}
+
+[data-slot="dropdown-menu-radio-item"] svg,
+[data-slot="select-item"] svg {
+  visibility: hidden !important;
+}

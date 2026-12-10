@@ -28,6 +28,8 @@ const contexts: VisualContext[] = [
   { name: "vi-dark-desktop", prefix: "vi/", languageName: "Tiếng Việt", colorScheme: "dark" },
 ];
 
+const surfaceSnapshotStylePath = "tests/overlay-surface-snapshot.css";
+
 async function measureSurfaceInset(popup: Locator, item: Locator): Promise<SurfaceGeometry> {
   const popupHandle = await popup.elementHandle();
   expect(popupHandle, "popup must have a rendered DOM boundary").not.toBeNull();
@@ -69,6 +71,7 @@ for (const context of contexts) {
     await expect(selectedLanguage).toBeVisible();
     await expect(selectedLanguage).toContainText(context.languageName);
     await selectedLanguage.hover();
+    await page.addStyleTag({ path: surfaceSnapshotStylePath });
     const languageSurface = await measureSurfaceInset(languagePopup, selectedLanguage);
     await expect(languagePopup).toHaveScreenshot(`${context.name}-language.png`, {
       animations: "disabled",

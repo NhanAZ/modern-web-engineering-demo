@@ -1,0 +1,10 @@
+[
+  { "label": "landing-en", "path": "/" },
+  { "label": "dashboard-en", "path": "/dashboard/" },
+  { "label": "projects-en", "path": "/projects/" },
+  { "label": "tasks-en", "path": "/tasks/" },
+  { "label": "settings-en", "path": "/settings/" },
+  { "label": "sign-in-en", "path": "/sign-in/" },
+  { "label": "projects-vi", "path": "/vi/projects/" },
+  { "label": "settings-en-gb", "path": "/en-gb/settings/" }
+]

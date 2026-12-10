@@ -1,7 +1,12 @@
-import { mkdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 mkdirSync("screenshots", { recursive: true });
+const canonicalMarkVersion = createHash("sha256")
+  .update(readFileSync("public/mark.svg"))
+  .digest("hex")
+  .slice(0, 12);
 const browserIssues = new WeakMap<object, string[]>();
 const browserOrigin = process.env.PLAYWRIGHT_BASE_URL ? new URL(process.env.PLAYWRIGHT_BASE_URL).origin : "http://127.0.0.1:4173";
 
@@ -15,6 +20,67 @@ test.beforeEach(({ page }) => {
 
 test.afterEach(({ page }) => {
   expect(browserIssues.get(page)).toEqual([]);
+});
+
+test("brand mark is canonical across the interface and nested-route favicon", async ({ page }) => {
+  for (const route of ["projects/", "vi/projects/"]) {
+    const locale = route.startsWith("vi/") ? "vi" : "en";
+    for (const theme of ["light", "dark"] as const) {
+      await page.goto(route);
+      await page.evaluate((value) => localStorage.setItem("daymark-theme", value), theme);
+      await page.reload();
+
+      const mark = page.locator("img.brand-mark").first();
+      await expect(mark).toBeVisible();
+      await expect(page.locator('link[rel~="icon"]')).toHaveCount(1);
+
+      const urls = await page.evaluate(() => ({
+        favicon: (document.querySelector('link[rel~="icon"]') as HTMLLinkElement).href,
+        brand: (document.querySelector("img.brand-mark") as HTMLImageElement).src,
+        path: location.pathname,
+        theme: document.documentElement.dataset.theme,
+      }));
+      const favicon = new URL(urls.favicon);
+      const routeSegments = urls.path.split("/").filter(Boolean);
+      const basePathSegment = routeSegments[0] === "vi" ? routeSegments[1] : routeSegments[0];
+      expect(favicon.pathname).toBe(`/${basePathSegment}/mark.svg`);
+      expect(favicon.searchParams.get("v")).toBe(canonicalMarkVersion);
+      expect(urls.brand).toBe(urls.favicon);
+      expect(urls.theme).toBe(theme);
+
+      const iconResponse = await page.request.get(urls.favicon);
+      expect(iconResponse.status()).toBe(200);
+      expect(iconResponse.headers()["content-type"]).toContain("image/svg+xml");
+      const svg = await iconResponse.text();
+      expect(svg).toContain('viewBox="0 0 64 64"');
+      expect(svg).toContain("rotate(-8 32 32)");
+
+      const paint = await mark.evaluate((element) => {
+        const image = element as HTMLImageElement;
+        const style = getComputedStyle(image);
+        return { loaded: image.complete && image.naturalWidth > 0, naturalWidth: image.naturalWidth, filter: style.filter };
+      });
+      expect(paint.loaded).toBe(true);
+      expect(paint.filter).toBe(theme === "dark" ? "invert(1)" : "none");
+
+      for (const size of [16, 32]) {
+        await mark.evaluate((element, dimension) => {
+          (element as HTMLImageElement).style.width = `${dimension}px`;
+          (element as HTMLImageElement).style.height = `${dimension}px`;
+          (element as HTMLImageElement).style.flexBasis = `${dimension}px`;
+        }, size);
+        const bounds = await mark.boundingBox();
+        expect(bounds?.width).toBe(size);
+        expect(bounds?.height).toBe(size);
+        await mark.screenshot({ path: test.info().outputPath(`brand-${locale}-${theme}-${size}.png`) });
+      }
+      await mark.evaluate((element) => {
+        (element as HTMLImageElement).style.removeProperty("width");
+        (element as HTMLImageElement).style.removeProperty("height");
+        (element as HTMLImageElement).style.removeProperty("flex-basis");
+      });
+    }
+  }
 });
 
 test("landing page introduces Daymark and adapts to a narrow screen", async ({ page }) => {

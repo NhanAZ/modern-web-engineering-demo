@@ -3,17 +3,16 @@ import { GeistSans } from "geist/font/sans";
 import { NextIntlClientProvider } from "next-intl";
 import { AppProviders } from "@/components/providers";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { brandMarkUrl } from "@/lib/brand-assets";
 import enMessages from "@/messages/en.json";
 import "./globals.css";
-
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://nhanaz.github.io/modern-web-engineering-demo/"),
   title: { default: "Daymark workspace", template: "%s | Daymark" },
   description: "Plan projects, assign tasks, and review upcoming work in Daymark.",
   applicationName: "Daymark",
-  icons: { icon: `${basePath}/mark.svg` },
+  icons: { icon: [{ url: brandMarkUrl, type: "image/svg+xml", sizes: "any" }] },
   openGraph: {
     title: "Daymark workspace",
     description: "Plan projects, assign tasks, and review upcoming work in Daymark.",

@@ -14,7 +14,9 @@ import { PersonAvatar } from "@/components/ui-kit";
 import { LocalizedLink } from "@/components/localized-link";
 import { ThemeMenu, LocaleSwitcher } from "@/components/theme-controls";
 import { useWorkspaceData } from "@/components/providers";
+import { brandMarkUrl } from "@/lib/brand-assets";
 import { localizePath, normalizePathname, type AppLocale } from "@/lib/locales";
+import Image from "next/image";
 
 const links = [
   { href: "/dashboard/", key: "dashboard" as const, icon: LayoutDashboard },
@@ -27,7 +29,7 @@ export function Brand({ href = "/" }: { href?: string }) {
   const t = useTranslations("common");
   return (
     <LocalizedLink href={href} className="brand-lockup" aria-label={t("brandHome")}>
-      <span className="brand-mark" aria-hidden="true"><span /></span>
+      <Image className="brand-mark" src={brandMarkUrl} alt="" aria-hidden="true" width={23} height={23} unoptimized />
       <span>Daymark</span>
     </LocalizedLink>
   );

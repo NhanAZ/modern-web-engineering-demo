@@ -201,8 +201,8 @@ button, input, textarea, select { font: inherit; }
 a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 
 .brand-lockup { display: inline-flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 640; letter-spacing: -0.045em; }
-.brand-mark { display: grid; width: 23px; height: 23px; place-items: center; border-radius: 7px; background: var(--primary); }
-.brand-mark span { width: 9px; height: 9px; border: 1.5px solid var(--primary-foreground); border-radius: 3px 3px 3px 1px; transform: rotate(-8deg); }
+.brand-mark { display: block; width: 23px; height: 23px; flex: 0 0 23px; }
+.dark .brand-mark { filter: invert(1); }
 .workspace-chip { color: var(--muted-foreground); font-size: 12px; }
 
 .app-frame { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100svh; }

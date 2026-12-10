@@ -65,6 +65,14 @@ Semantic state tokens use restrained success, warning, information, and danger h
 - Use status text rather than decorative badges. Use cards for task drag boundaries, not as wrappers around every dashboard section.
 - Mobile projects become readable rows with the same selection and actions. The Kanban board scrolls horizontally within its surface.
 
+## Scroll architecture
+
+- Keep native scrolling for the document and bounded panels. Use a neutral thumb over a transparent track: `--scrollbar-thumb` is `oklch(0.58 0 0)` in Light and `oklch(0.56 0 0)` in Dark. Preserve native wheel, touch, keyboard, and track behavior; forced-colors mode returns to system scrollbar colors.
+- The document uses a stable scrollbar gutter to avoid width shifts when modal scroll locking toggles. Scroll containers inherit the same theme-aware colors. Do not hide scrollbars or replace all native scrolling with ScrollArea.
+- Projects and task table wrappers delegate horizontal overflow to shadcn `Table`'s `[data-slot="table-container"]`; wrappers must not add a second scroll owner. The Kanban viewport owns horizontal board scrolling; settings tabs own horizontal overflow only at narrow widths. The document owns ordinary page scrolling.
+- Bounded form dialogs and task detail sheets keep their header and action footer visible while `DialogBody` or `SheetBody` owns vertical scrolling. The mobile navigation Sheet scrolls as a single surface when its controls do not fit. Flex/grid scroll children must have a zero minimum block size. Allow at most one vertical scroll owner per nested surface unless a documented child control needs its own scroll area.
+- Textareas remain vertically resizable. Content sizing is capped at `--textarea-max-block-size: min(40dvh, 24rem)` and scrolls inside the control after reaching that limit.
+
 ## Responsive behavior
 
 - Wide: 232px navigation rail beside the work surface. Maximum content width is 1440px.

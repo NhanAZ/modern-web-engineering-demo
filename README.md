@@ -52,6 +52,7 @@ Install the Chromium browser once with `npx playwright install chromium`. Build 
 ```bash
 $env:NEXT_PUBLIC_BASE_PATH="/modern-web-engineering-demo"
 npm run validate:messages
+npm run test:foundation
 npm run build
 npm run test:e2e
 ```

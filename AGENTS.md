@@ -20,6 +20,7 @@
 
 - Run `npm run lint`, `npm run typecheck`, and `npm run build` after implementation changes.
 - Run `npm run test:e2e` against the exported build with the repository base path. Review the Playwright screenshots in `screenshots/` rather than treating capture as visual review.
+- Run `npm run test:foundation` against the development-only `/dev/ui/` lab before changing shared shadcn foundations. It exercises the actual production components and compositions; the lab route remains unavailable in production.
 - Keep GitHub Actions permissions minimal and pin every action to a reviewed full commit SHA.
 
 <!-- BEGIN:nextjs-agent-rules -->

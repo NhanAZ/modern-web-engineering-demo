@@ -5,6 +5,7 @@ const baseURL = process.env.PLAYWRIGHT_BASE_URL || `http://127.0.0.1:4173${baseP
 
 export default defineConfig({
   testDir: "./tests",
+  testIgnore: ["tests/component-foundation.spec.ts"],
   snapshotPathTemplate: "{testDir}/{testFileName}-snapshots/{arg}-{projectName}{ext}",
   projects: [{ name: "chromium" }],
   fullyParallel: false,

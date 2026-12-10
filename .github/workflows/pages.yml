@@ -45,6 +45,9 @@ jobs:
           npm run lint
           npm run typecheck
 
+      - name: Verify shared component foundation in the development lab
+        run: npm run test:foundation
+
       - name: Build and verify static export
         run: npm run build
 

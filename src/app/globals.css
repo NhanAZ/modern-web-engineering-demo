@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -593,7 +594,7 @@ a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ring); 
   .auth-page { padding: 22px 18px; }
   .auth-topline { margin-bottom: 28px; }
   .auth-card h1 { font-size: 28px; }
-  .showcase-grid { grid-template-columns: 1fr; }
+  .showcase-grid { grid-template-columns: minmax(0, 1fr); }
   :root { --surface-content-inset: 16px; }
 }
 

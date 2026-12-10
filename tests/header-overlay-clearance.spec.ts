@@ -24,6 +24,7 @@ async function selectTheme(page: Page, locale: Locale, theme: Theme) {
   await page.getByRole("menuitemradio", { name: theme === "Light" ? labels.light : labels.dark }).click();
   if (theme === "Dark") await expect(page.locator("html")).toHaveClass(/dark/);
   else await expect(page.locator("html")).not.toHaveClass(/dark/);
+  await expect(page.locator('[data-slot="dropdown-menu-content"]')).toHaveCount(0);
 }
 
 async function waitForPopupPosition(popup: Locator) {
@@ -86,7 +87,7 @@ test("Header popup and toolbar controls keep shared clearance and separator trea
       const triggerHandle = await candidate.trigger.elementHandle();
       expect(triggerHandle, context + " " + candidate.kind + " trigger must exist before opening").not.toBeNull();
       await candidate.trigger.click();
-      const popup = page.locator('[data-slot="dropdown-menu-content"]');
+      const popup = page.locator('[data-slot="dropdown-menu-content"][data-state="open"]');
       await expect(popup).toBeVisible();
       await waitForPopupPosition(popup);
       const geometry = await popup.evaluate((element, triggerNode) => {
@@ -146,6 +147,7 @@ test("Header popup and toolbar controls keep shared clearance and separator trea
       }
       await page.keyboard.press("Escape");
       await expect(popup).toBeHidden();
+      await expect(page.locator('[data-slot="dropdown-menu-content"]')).toHaveCount(0);
     }
   }
 

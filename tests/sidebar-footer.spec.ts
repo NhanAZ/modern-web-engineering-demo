@@ -129,6 +129,9 @@ test("mobile navigation keeps a full-width account footer and functional account
   const sheet = page.locator(".mobile-nav-sheet");
   const account = sheet.getByRole("button", { name: copy.en.account });
   await expect(account).toBeVisible();
+  await sheet.evaluate(async (element) => {
+    await Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => undefined)));
+  });
   const [sheetBox, accountBox] = await Promise.all([sheet.boundingBox(), account.boundingBox()]);
   expect(sheetBox).not.toBeNull();
   expect(accountBox).not.toBeNull();

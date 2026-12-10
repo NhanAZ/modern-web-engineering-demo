@@ -38,7 +38,7 @@ export function ThemeMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t("chooseTheme")}>
+        <Button variant="ghost" size="icon-lg" aria-label={t("chooseTheme")}>
           {theme === "system" ? <Monitor aria-hidden="true" /> : theme === "dark" ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
         </Button>
       </DropdownMenuTrigger>

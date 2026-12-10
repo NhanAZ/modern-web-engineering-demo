@@ -103,10 +103,11 @@ function NotificationsMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t("notifications")}><Bell aria-hidden="true" /></Button>
+        <Button variant="ghost" size="icon-lg" aria-label={t("notifications")}><Bell aria-hidden="true" /></Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72 p-0">
-        <DropdownMenuLabel className="border-b px-4 py-3 font-medium">{t("notificationSummary")}</DropdownMenuLabel>
+        <DropdownMenuLabel className="px-4 py-3 font-medium">{t("notificationSummary")}</DropdownMenuLabel>
+        <DropdownMenuSeparator className="mx-4" />
         <div className="notification-summary-row">
           <span className="notification-icon-frame" aria-hidden="true"><Bell className="size-4" /></span>
           <div className="min-w-0"><p className="text-sm font-medium">{s("notificationTitle")}</p><p className="mt-1 text-sm text-muted-foreground">{s("notificationBody")}</p></div>
@@ -127,7 +128,7 @@ function AccountMenu({ layout = "compact" }: { layout?: "compact" | "sidebar" })
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size={showIdentity ? "default" : "icon"}
+          size={showIdentity ? "default" : "icon-lg"}
           className={showIdentity ? "account-trigger account-trigger-rail" : "account-trigger"}
           aria-label={showIdentity ? `${t("account")}: ${profile.name}` : t("account")}
         >
@@ -195,7 +196,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <header className="workspace-topbar">
           <div className="topbar-leading">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-              <SheetTrigger asChild><Button variant="ghost" size="icon" className="mobile-nav-trigger" aria-label={s("openNavigation")}><Menu aria-hidden="true" /></Button></SheetTrigger>
+              <SheetTrigger asChild><Button variant="ghost" size="icon-lg" className="mobile-nav-trigger" aria-label={s("openNavigation")}><Menu aria-hidden="true" /></Button></SheetTrigger>
               <SheetContent side="left" className="mobile-nav-sheet">
                 <SheetHeader><SheetTitle><Brand href="/dashboard/" /></SheetTitle></SheetHeader>
                 <Navigation onNavigate={() => setMobileOpen(false)} ariaLabel={s("mobileNavigation")} />
@@ -206,10 +207,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="topbar-context">{t("workspace")}<span aria-hidden="true">/</span><strong>{t(titleKey)}</strong></span>
           </div>
           <div className="topbar-actions">
-            <Button variant="outline" size="sm" className="command-button" onClick={() => setSearchOpen(true)} aria-label={s("searchWorkspace")}>
+            <Button variant="outline" size="lg" className="command-button" onClick={() => setSearchOpen(true)} aria-label={s("searchWorkspace")}>
               <Search aria-hidden="true" /><span>{t("search")}</span><kbd>⌘ K</kbd>
             </Button>
-            <Button variant="default" size="sm" className="create-button" onClick={() => setCreateOpen(true)}><Plus aria-hidden="true" /><span>{t("createTask")}</span></Button>
+            <Button variant="default" size="lg" className="create-button" onClick={() => setCreateOpen(true)}><Plus aria-hidden="true" /><span>{t("createTask")}</span></Button>
             <LocaleSwitcher />
             <ThemeMenu />
             <NotificationsMenu />

@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 
 mkdirSync("screenshots", { recursive: true });
 const canonicalMarkVersion = createHash("sha256")
-  .update(readFileSync("public/mark.svg"))
+  .update(readFileSync("public/mark.svg", "utf8").replace(/\r\n/g, "\n"))
   .digest("hex")
   .slice(0, 12);
 const browserIssues = new WeakMap<object, string[]>();

@@ -51,6 +51,9 @@ jobs:
       - name: Build and verify static export
         run: npm run build
 
+      - name: Verify modal scroll-lock viewport stability
+        run: xvfb-run -a npm run test:scroll-lock
+
       - name: Run browser tests against the export
         run: npm run test:e2e
 

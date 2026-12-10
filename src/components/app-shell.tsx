@@ -163,6 +163,39 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const titleKey = links.find((link) => normalizedPath.startsWith(link.href.replace(/\/$/, "")))?.key ?? "dashboard";
 
   useEffect(() => {
+    const root = document.documentElement;
+    const body = document.body;
+    const pixels = (value: string) => Number.parseFloat(value) || 0;
+    const readBodyInsets = () => {
+      const style = getComputedStyle(body);
+      return { margin: pixels(style.marginRight), padding: pixels(style.paddingRight) };
+    };
+    let baseline = readBodyInsets();
+
+    const syncScrollbarCompensation = () => {
+      if (!body.hasAttribute("data-scroll-locked")) {
+        root.removeAttribute("data-scroll-lock-compensated");
+        baseline = readBodyInsets();
+        return;
+      }
+
+      const style = getComputedStyle(body);
+      const librarySize = pixels(style.getPropertyValue("--removed-body-scroll-bar-size"));
+      const marginDelta = Math.abs(pixels(style.marginRight) - baseline.margin);
+      const paddingDelta = Math.abs(pixels(style.paddingRight) - baseline.padding);
+      root.toggleAttribute("data-scroll-lock-compensated", Math.max(librarySize, marginDelta, paddingDelta) > 1);
+    };
+
+    const observer = new MutationObserver(syncScrollbarCompensation);
+    observer.observe(body, { attributes: true, attributeFilter: ["data-scroll-locked", "style"] });
+    syncScrollbarCompensation();
+    return () => {
+      observer.disconnect();
+      root.removeAttribute("data-scroll-lock-compensated");
+    };
+  }, []);
+
+  useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       const isEditing = target?.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName ?? "");

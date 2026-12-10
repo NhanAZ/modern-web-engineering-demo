@@ -11,6 +11,7 @@
     "validate:messages": "node scripts/validate-messages.mjs",
     "test:e2e": "playwright test",
     "test:foundation": "playwright test --config=playwright.foundation.config.ts",
+    "test:scroll-lock": "playwright test --config=playwright.scroll-lock.config.ts",
     "preview": "node scripts/serve-static.mjs"
   },
   "dependencies": {

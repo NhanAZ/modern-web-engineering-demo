@@ -165,6 +165,8 @@ html {
   scrollbar-width: thin;
   scrollbar-gutter: stable;
 }
+/* Yield the root gutter only while the active modal primitive applies measured body compensation. */
+html[data-scroll-lock-compensated] { scrollbar-gutter: auto; }
 :where([data-scroll-owner], [data-slot="command-list"], [data-slot="select-content"], [data-slot="dropdown-menu-content"], [data-slot="sidebar-content"], [data-slot="table-container"], [data-slot="dialog-body"], [data-slot="sheet-body"], .mobile-nav-sheet, .task-editor-body, .kanban-viewport, .settings-tabs) {
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   scrollbar-width: thin;

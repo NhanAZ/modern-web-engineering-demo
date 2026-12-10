@@ -34,7 +34,8 @@ async function waitForPopupPosition(popup: Locator) {
 
 test("Header popup and toolbar controls keep shared clearance and separator treatment", async ({ page }) => {
   test.setTimeout(120_000);
-  const triggerHeights: { context: string; label: string; height: number }[] = [];
+  const triggerHeights: { context: string; label: string; height: number; size: string | null }[] = [];
+  const labeledPeerVariants: { context: string; control: string; height: number; size: string | null }[] = [];
   const popupGaps: { context: string; kind: string; ownTriggerGap: number; adjacentClearance: number | null; adjacentLabel: string | null }[] = [];
   const separatorStyles: { context: string; kind: string; count: number; height: number | null; background: string | null; token: string; marginBlock: string | null }[] = [];
 
@@ -49,10 +50,28 @@ test("Header popup and toolbar controls keep shared clearance and separator trea
       nodes.map((node) => {
         const element = node as HTMLElement;
         const bounds = element.getBoundingClientRect();
-        return { label: element.getAttribute("aria-label") ?? element.textContent?.trim() ?? "", height: bounds.height };
+        return {
+          label: element.getAttribute("aria-label") ?? element.textContent?.trim() ?? "",
+          height: bounds.height,
+          size: element.dataset.size ?? null,
+        };
       }),
     );
     triggerHeights.push(...buttonMetrics.map((item) => ({ context, ...item })));
+
+    const labeledPeerControls = [
+      { control: "search", locator: toolbar.locator(".command-button") },
+      { control: "create task", locator: toolbar.locator(".create-button") },
+      { control: "language", locator: toolbar.locator(".locale-menu-trigger") },
+    ];
+    for (const item of labeledPeerControls) {
+      if (item.control === "language" && variant.width <= 820) continue;
+      const metrics = await item.locator.evaluate((element) => {
+        const button = element as HTMLElement;
+        return { height: button.getBoundingClientRect().height, size: button.dataset.size ?? null };
+      });
+      labeledPeerVariants.push({ context, control: item.control, ...metrics });
+    }
 
     const labels = copy[variant.locale];
     const candidates: { kind: string; trigger: Locator; available: boolean }[] = [
@@ -134,11 +153,16 @@ test("Header popup and toolbar controls keep shared clearance and separator trea
   const minimumAnchorGap = Math.min(...popupGaps.map((item) => item.ownTriggerGap));
   const minimumAdjacentClearance = Math.min(...popupGaps.flatMap((item) => item.adjacentClearance === null ? [] : [item.adjacentClearance]));
   console.log("Header geometry: " + triggerHeights.length + " controls, observed heights " + observedHeights.join(", ") + "px.");
+  console.log("Labeled toolbar peers: " + labeledPeerVariants.length + " measured with the official lg size variant.");
   console.log("Popup clearance: " + popupGaps.length + " open states, minimum anchor gap " + minimumAnchorGap + "px, minimum adjacent-control clearance " + minimumAdjacentClearance + "px.");
   console.log("Notification separators: " + separatorStyles.filter((item) => item.kind === "notification").length + " checked against their theme token and a peer popup.");
 
   for (const item of triggerHeights) {
     expect(item.height, item.context + " " + item.label + " control height").toBe(36);
+  }
+  for (const item of labeledPeerVariants) {
+    expect(item.size, item.context + " " + item.control + " shadcn size variant").toBe("lg");
+    expect(item.height, item.context + " " + item.control + " rendered peer height").toBe(36);
   }
   for (const item of popupGaps) {
     expect(item.ownTriggerGap, item.context + " " + item.kind + ": trigger anchor gap").toBeGreaterThanOrEqual(3);

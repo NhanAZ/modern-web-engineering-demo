@@ -75,7 +75,7 @@ export function LocaleSwitcher({ className, onLocaleChange }: { className?: stri
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="default" aria-label={`${t("language")}: ${languageName}`} className={`locale-menu-trigger h-9 ${className ?? ""}`}>
+        <Button variant="outline" size="lg" aria-label={`${t("language")}: ${languageName}`} className={`locale-menu-trigger ${className ?? ""}`}>
           <span>{languageName}</span><ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>

@@ -163,7 +163,7 @@ function TasksContent() {
         </div>
         <div className="border-t border-border px-4 py-3">
           <div className="tasks-toolbar">
-            {selected.length > 0 && <Button variant="destructive" size="sm" onClick={() => setDeleteIds(selected)}><Trash2 aria-hidden="true" />{t("deleteSelected", { count: selected.length })}</Button>}
+            {selected.length > 0 && <Button variant="destructive" onClick={() => setDeleteIds(selected)}><Trash2 aria-hidden="true" />{t("deleteSelected", { count: selected.length })}</Button>}
             <div className="toolbar-search"><Search aria-hidden="true" /><Input value={query} onChange={(event) => changeQuery(event.target.value)} placeholder={t("search")} aria-label={t("search")} /></div>
             <Select value={statusFilter} onValueChange={(value) => { setStatusFilter(value); setPage(1); }}><SelectTrigger className="w-[155px]" aria-label={t("filterStatus")}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">{c("allStatuses")}</SelectItem>{columns.map((status) => <SelectItem key={status} value={status}>{c(statusKey[status])}</SelectItem>)}</SelectContent></Select>
             <Select value={priorityFilter} onValueChange={(value) => { setPriorityFilter(value); setPage(1); }}><SelectTrigger className="w-[155px]" aria-label={t("filterPriority")}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">{c("allPriorities")}</SelectItem>{priorityOrder.map((priority) => <SelectItem key={priority} value={priority}>{c(priority.toLowerCase() as "low" | "medium" | "high")}</SelectItem>)}</SelectContent></Select>

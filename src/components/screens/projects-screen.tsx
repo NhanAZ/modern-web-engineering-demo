@@ -120,7 +120,7 @@ function ProjectsContent() {
         <div className="surface-heading flex-wrap">
           <div><h2>{t("allProjects")} <span className="ml-1 text-xs font-normal text-muted-foreground">{projects.length}</span></h2></div>
           <div className="projects-toolbar">
-            {selected.length > 0 && <Button size="sm" variant="destructive" onClick={() => setDeleteIds(selected)}><Trash2 aria-hidden="true" />{t("deleteSelected", { count: selected.length })}</Button>}
+            {selected.length > 0 && <Button variant="destructive" onClick={() => setDeleteIds(selected)}><Trash2 aria-hidden="true" />{t("deleteSelected", { count: selected.length })}</Button>}
             <div className="toolbar-search"><Search aria-hidden="true" /><Input value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder={t("search")} aria-label={t("search")} /></div>
             <Select value={status} onValueChange={(value) => { setStatus(value); setPage(1); }}><SelectTrigger className="w-[158px]" aria-label={t("filterStatus")}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">{c("allStatuses")}</SelectItem><SelectItem value="On track">{c("onTrack")}</SelectItem><SelectItem value="At risk">{c("atRisk")}</SelectItem><SelectItem value="Complete">{c("complete")}</SelectItem></SelectContent></Select>
             <Select value={sort} onValueChange={setSort}><SelectTrigger className="w-[145px]" aria-label={t("sort")}><ArrowDownUp aria-hidden="true" /><SelectValue /></SelectTrigger><SelectContent><SelectItem value="dueDate">{t("sortDue")}</SelectItem><SelectItem value="name">{t("sortName")}</SelectItem><SelectItem value="progress">{t("sortProgress")}</SelectItem></SelectContent></Select>

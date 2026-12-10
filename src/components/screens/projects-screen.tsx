@@ -129,7 +129,7 @@ function ProjectsContent() {
 
         {visible.length === 0 ? <div className="empty-state"><div><FolderKanban className="mx-auto mb-3 size-5" aria-hidden="true" /><h3>{query || status !== "all" ? t("noMatch") : t("noneYet")}</h3><p>{t("emptyDescription")}</p>{(query || status !== "all") && <Button variant="outline" size="sm" className="mt-4" onClick={() => { setQuery(""); setStatus("all"); setPage(1); }}>{c("clearFilters")}</Button>}</div></div> : <>
           <div className="project-table-wrap">
-            <Table>
+            <Table edgeInset="surface">
               <TableHeader><TableRow><TableHead className="w-12"><Checkbox aria-label={c("selectAll")} checked={allVisible} onCheckedChange={(checked) => toggleAll(checked === true)} /></TableHead><TableHead>{t("title")}</TableHead><TableHead>{t("lead")}</TableHead><TableHead>{c("status")}</TableHead><TableHead>{t("progress")}</TableHead><TableHead>{c("dueDate")}</TableHead><TableHead><span className="sr-only">{c("actions")}</span></TableHead></TableRow></TableHeader>
               <TableBody>{visible.map((project) => (
                 <TableRow key={project.id} id={project.id}>

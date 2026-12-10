@@ -3,7 +3,11 @@
 import * as React from "react"
 import { cn } from "cn"
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+type TableProps = React.ComponentProps<"table"> & {
+  edgeInset?: "surface";
+};
+
+function Table({ className, edgeInset, ...props }: TableProps) {
   return (
     <div
       data-slot="table-container"
@@ -11,6 +15,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
     >
       <table
         data-slot="table"
+        data-edge-inset={edgeInset}
         className={cn("w-full caption-bottom text-sm", className)}
         {...props}
       />

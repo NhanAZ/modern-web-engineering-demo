@@ -161,7 +161,7 @@ function TasksContent() {
           <div><h2>{t("allTasks")} <span className="ml-1 text-xs font-normal text-muted-foreground">{filtered.length}</span></h2><p>{t("dragInstructions")}</p></div>
           <Tabs value={view} onValueChange={setView} className="task-view-tabs"><TabsList><TabsTrigger value="list"><List aria-hidden="true" />{t("viewList")}</TabsTrigger><TabsTrigger value="board"><Workflow aria-hidden="true" />{t("viewBoard")}</TabsTrigger></TabsList></Tabs>
         </div>
-        <div className="border-t border-border px-4 py-3">
+        <div className="border-t border-border px-[var(--surface-content-inset)] py-3">
           <div className="tasks-toolbar">
             {selected.length > 0 && <Button variant="destructive" onClick={() => setDeleteIds(selected)}><Trash2 aria-hidden="true" />{t("deleteSelected", { count: selected.length })}</Button>}
             <div className="toolbar-search"><Search aria-hidden="true" /><Input value={query} onChange={(event) => changeQuery(event.target.value)} placeholder={t("search")} aria-label={t("search")} /></div>
@@ -172,7 +172,7 @@ function TasksContent() {
         </div>
         {filtered.length === 0 ? <div className="empty-state"><div><Search className="mx-auto mb-3 size-5" aria-hidden="true" /><h3>{t("noTasks")}</h3><p>{t("emptyDescription")}</p><Button className="mt-4" variant="outline" size="sm" onClick={() => { setQuery(""); setStatusFilter("all"); setPriorityFilter("all"); }}>{c("clearFilters")}</Button></div></div> : view === "board" ? <div className="border-t border-border p-4"><KanbanBoard tasks={filtered} onOpen={setDetails} onMove={setStatus} /></div> : <>
           <div className="task-table-wrap border-t border-border">
-            <Table>
+            <Table edgeInset="surface">
               <TableHeader><TableRow><TableHead className="w-12"><Checkbox aria-label={c("selectAll")} checked={allSelected} onCheckedChange={(checked) => toggleAll(checked === true)} /></TableHead><TableHead>{t("task")}</TableHead><TableHead>{t("project")}</TableHead><TableHead>{t("priority")}</TableHead><TableHead>{c("status")}</TableHead><TableHead>{c("assignee")}</TableHead><TableHead>{c("dueDate")}</TableHead><TableHead><span className="sr-only">{c("actions")}</span></TableHead></TableRow></TableHeader>
               <TableBody>{visible.map((task) => (
                 <TableRow key={task.id}>

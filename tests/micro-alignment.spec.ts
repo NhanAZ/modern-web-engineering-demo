@@ -362,6 +362,12 @@ test("Button icons, Badge labels, and Avatar fallbacks stay aligned across theme
       }
       for (let index = 0; index < await avatars.count(); index++) {
         const avatar = avatars.nth(index);
+        const size = await avatar.getAttribute("data-size");
+        const compactAccountAvatar = await avatar.evaluate((element) => Boolean(element.closest(".account-trigger")));
+        const expectedSize = compactAccountAvatar ? 30 : ({ sm: 24, default: 32, lg: 40, xl: 48 } as const)[size as "sm" | "default" | "lg" | "xl"];
+        const avatarBounds = await avatar.boundingBox();
+        expect(avatarBounds?.width, `${item.theme} ${route} Avatar ${index} ${size} width`).toBe(expectedSize);
+        expect(avatarBounds?.height, `${item.theme} ${route} Avatar ${index} ${size} height`).toBe(expectedSize);
         const fallback = avatar.locator('[data-slot="avatar-fallback"]');
         const delta = await centerDelta(avatar, fallback);
         expect(delta.x, `${item.theme} ${route} Avatar ${index} fallback horizontal alignment`).toBeLessThanOrEqual(1);

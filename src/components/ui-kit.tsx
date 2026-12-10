@@ -18,9 +18,8 @@ const statusKeys: Record<ProjectStatus | TaskStatus, string> = {
 
 export function PersonAvatar({ initials, name, size = "default" }: { initials: string; name?: string; size?: "default" | "large" }) {
   return (
-    <Avatar className={size === "large" ? "size-12" : "size-8"}>
-      {name && <AvatarFallback aria-label={name}>{initials}</AvatarFallback>}
-      {!name && <AvatarFallback>{initials}</AvatarFallback>}
+    <Avatar size={size === "large" ? "xl" : "default"}>
+      <AvatarFallback aria-label={name}>{initials}</AvatarFallback>
     </Avatar>
   );
 }

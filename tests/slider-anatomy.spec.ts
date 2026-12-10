@@ -50,6 +50,7 @@ async function getScaleCenters(page: Page) {
 }
 
 test("Slider anatomy, paint contrast, and scale-label anchors hold across themes, locales, and viewports", async ({ browser }) => {
+  test.setTimeout(90_000);
   const viewports = [
     { name: "desktop", width: 1440, height: 1000, dpr: 1 },
     { name: "tablet", width: 768, height: 900, dpr: 1 },
@@ -176,7 +177,7 @@ test("Slider anatomy, paint contrast, and scale-label anchors hold across themes
         expect(anatomy.thumb.width, `${locale}/${theme}/${viewport.name}: thumb diameter`).toBe(16);
         expect(anatomy.thumb.height, `${locale}/${theme}/${viewport.name}: thumb diameter`).toBe(16);
         expect(anatomy.centered, `${locale}/${theme}/${viewport.name}: thumb is centered on track`).toBeLessThanOrEqual(1);
-        expect(anatomy.trackContrast, `${locale}/${theme}/${viewport.name}: track contrast`).toBeGreaterThanOrEqual(3);
+        expect(anatomy.trackContrast, `${locale}/${theme}/${viewport.name}: track contrast`).toBeGreaterThanOrEqual(4.5);
         expect(anatomy.rangeContrast, `${locale}/${theme}/${viewport.name}: selected range contrast`).toBeGreaterThanOrEqual(3);
         expect(anatomy.thumbTrackContrast, `${locale}/${theme}/${viewport.name}: thumb contrast on track`).toBeGreaterThanOrEqual(3);
         expect(anatomy.thumbRangeContrast, `${locale}/${theme}/${viewport.name}: thumb contrast on range`).toBeGreaterThanOrEqual(3);
@@ -338,7 +339,7 @@ test("Progress tracks and indicators remain complete, measurable, and contrasted
           expect(item.indicator!.display).not.toBe("none");
           expect(item.indicator!.visibility).toBe("visible");
           expect(item.indicator!.opacity).toBeGreaterThan(0);
-          expect(item.trackContrast, `${locale}/${theme}/${variant.name} Progress ${index}: track contrast`).toBeGreaterThanOrEqual(3);
+          expect(item.trackContrast, `${locale}/${theme}/${variant.name} Progress ${index}: track contrast`).toBeGreaterThanOrEqual(4.5);
           expect(item.indicatorContrast, `${locale}/${theme}/${variant.name} Progress ${index}: indicator contrast`).toBeGreaterThanOrEqual(3);
           expect(Math.abs(item.visibleFillRatio - item.value / 100), `${locale}/${theme}/${variant.name} Progress ${index}: rendered percentage`).toBeLessThanOrEqual(0.025);
         }

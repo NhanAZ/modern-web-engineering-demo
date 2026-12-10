@@ -24,6 +24,17 @@ async function waitForColorTokens(locator: Locator, backgroundToken: string, for
   }, { background: backgroundToken, foreground: foregroundToken })).toBe(true);
 }
 
+async function waitForBackgroundToken(locator: Locator, token: string) {
+  await expect.poll(() => locator.evaluate((element, backgroundToken) => {
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = `var(${backgroundToken})`;
+    document.body.append(probe);
+    const expected = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return getComputedStyle(element).backgroundColor === expected;
+  }, token)).toBe(true);
+}
+
 async function contrastRatio(background: Locator, foreground: Locator, foregroundProperty: "backgroundColor" | "color" = "backgroundColor") {
   const foregroundColor = await foreground.evaluate((element, property) => getComputedStyle(element)[property], foregroundProperty);
   return background.evaluate((element, foregroundColor) => {
@@ -222,7 +233,14 @@ test("Checkbox, Switch, and Slider internals meet state and centering contracts"
             topDelta: Math.abs(track.top + track.height / 2 - (knob.top + knob.height / 2)),
             endInset: checked ? track.right - knob.right : knob.left - track.left,
             thumbCenterX: knob.left + knob.width / 2,
+            trackWidth: track.width,
+            trackHeight: track.height,
+            thumbWidth: knob.width,
+            thumbHeight: knob.height,
             trackColor: style.backgroundColor,
+            trackDisplay: style.display,
+            trackVisibility: style.visibility,
+            trackOpacity: Number(style.opacity),
             transform: getComputedStyle(thumb).transform,
             thumbMarginTop: getComputedStyle(thumb).marginTop,
             track: { x: track.x, y: track.y, width: track.width, height: track.height, state: root.getAttribute("data-state"), attributes: Array.from(root.attributes).map(({ name, value }) => [name, value]) },
@@ -230,16 +248,34 @@ test("Checkbox, Switch, and Slider internals meet state and centering contracts"
           };
         }, checked);
         expect(placement.topDelta, `${theme} Switch ${index} ${checked ? "checked" : "unchecked"} thumb vertical centering`).toBeLessThanOrEqual(1);
+        expect(placement.trackWidth, `${theme} Switch ${index} track width`).toBe(32);
+        expect(placement.trackHeight, `${theme} Switch ${index} track height`).toBeCloseTo(18.4, 1);
+        expect(placement.thumbWidth, `${theme} Switch ${index} thumb width`).toBe(16);
+        expect(placement.thumbHeight, `${theme} Switch ${index} thumb height`).toBe(16);
+        expect(placement.trackDisplay).not.toBe("none");
+        expect(placement.trackVisibility).toBe("visible");
+        expect(placement.trackOpacity).toBeGreaterThan(0);
         expect(placement.thumbMarginTop, `${theme} Switch ${index} thumb must not inherit row-copy spacing`).toBe("0px");
         expect(placement.endInset, `${theme} Switch ${index} ${checked ? "checked" : "unchecked"} thumb endpoint`).toBeLessThanOrEqual(1.5);
         expect(placement.trackColor, `${theme} Switch ${index} ${checked ? "checked" : "unchecked"} track token`).not.toBe("rgba(0, 0, 0, 0)");
+        await waitForBackgroundToken(control, checked ? "--primary" : "--control-track");
+        const trackSurfaceContrast = await contrastRatio(control.locator("xpath=.."), control);
+        expect(trackSurfaceContrast.ratio, `${theme} Switch ${index} ${checked ? "checked" : "unchecked"} track versus adjacent surface`).toBeGreaterThanOrEqual(4.5);
         const switchContrast = await contrastRatio(control, thumb);
         expect(switchContrast.ratio, `${theme} Switch ${index} thumb contrast`).toBeGreaterThanOrEqual(3);
         if (checked) checkedPosition = placement.thumbCenterX;
         else uncheckedPosition = placement.thumbCenterX;
         if (index === 0 && checked) {
           await control.screenshot({ path: `screenshots/components/switch-checked-${theme.toLowerCase()}-1440.png` });
+          await control.hover();
+          await waitForBackgroundToken(control, "--primary");
           await control.focus();
+          await page.keyboard.press("Space");
+          await expect(control).toHaveAttribute("aria-checked", "false");
+          const focusRing = await control.evaluate((root) => getComputedStyle(root).boxShadow);
+          expect(focusRing, `${theme} Switch keyboard focus ring`).not.toBe("none");
+          await page.keyboard.press("Space");
+          await expect(control).toHaveAttribute("aria-checked", "true");
         }
         if (index === 0 && !checked) {
           await control.screenshot({ path: `screenshots/components/switch-unchecked-${theme.toLowerCase()}-1440.png` });

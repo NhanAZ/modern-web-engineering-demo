@@ -28,8 +28,7 @@ All values are expressed in OKLCH and exposed as semantic variables.
 | `accent` | `oklch(0.95 0 0)` | `oklch(0.28 0 0)` | Hover and selection |
 | `border` | `oklch(0.89 0 0)` | `oklch(1 0 0 / 11%)` | Boundaries and dividers |
 | `ring` | `oklch(0.48 0 0)` | `oklch(0.68 0 0)` | Keyboard focus |
-| `control-track` | `color-mix(in oklab, foreground 50%, background)` | `color-mix(in oklab, foreground 50%, background)` | Slider and Progress track; at least 3:1 contrast against adjacent surface |
-| `switch-off` | `oklch(0.55 0 0)` | `oklch(0.5 0 0)` | Unchecked switch track; preserves clear thumb separation in both themes |
+| `control-track` | `color-mix(in oklab, foreground 56%, background)` | `color-mix(in oklab, foreground 56%, background)` | Slider, Progress, and unchecked Switch tracks; at least 4.5:1 contrast against adjacent surface |
 
 Semantic state tokens use restrained success, warning, information, and danger hues. Status badges always include text. Color is supplemental. Chart values use a neutral five-step ramp because the dashboard communicates counts rather than unrelated branded categories. Avoid assigning color based on project fixture metadata.
 
@@ -53,7 +52,7 @@ Semantic state tokens use restrained success, warning, information, and danger h
 - Comparable list popups such as language radio menus and data Selects use a single 4px content inset (`p-1`). Choice rows share 28px height, 4px block padding, 6px leading padding, 32px trailing indicator space, and an 8px row radius inside the 10px popup radius. Put the inset at one shared composition layer; group padding must not add a second inset. The existing stable native scrollbar gutter can add a 10px trailing clearance in Chromium; measure this separately from logical 4px padding and retain it only where it prevents scroll-induced layout shifts.
 - Desktop workspace rail: 232px. Page content is capped at 1440px with 20-48px responsive gutters.
 - Utility bar: at least 62px high. Standard controls are 36px and compact controls are 32px. Use a 40px hit area for icon-only actions when practical.
-- Slider and Progress tracks are 6px high and use `control-track`. Slider thumbs are 16px with theme-aware fill and a semantic border; 12px preference scale labels center on the actual minimum, midpoint, and maximum anchors with 40px endpoint clearance.
+- Slider and Progress tracks are 6px high and use `control-track`. Slider thumbs are 16px with theme-aware fill and a semantic border; 12px preference scale labels center on the actual minimum, midpoint, and maximum anchors with 40px endpoint clearance. Switch tracks use the same theme-aware token; the thumb is 16px (12px in the small variant) and travels within the track endpoints.
 - Keep dashboard metrics as one ruled strip. Do not wrap every number in a card.
 - Use a border surface when it groups a real table, form, menu, preview, or interaction. Keep page sections and simple lists unboxed.
 - Default density is balanced. Compact density reduces row spacing only. It does not shrink type or hit targets.

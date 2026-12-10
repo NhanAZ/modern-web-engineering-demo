@@ -424,6 +424,7 @@
     "selection": "Selection and range",
     "checkbox": "Include archived tasks",
     "switch": "Weekly summary",
+    "disabledSwitch": "Disabled switch",
     "capacity": "Workspace capacity",
     "states": "Loading and empty states",
     "nothingHere": "Nothing here yet.",

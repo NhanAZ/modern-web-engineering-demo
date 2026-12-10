@@ -17,6 +17,7 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-control-track: var(--control-track);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -37,6 +38,7 @@
 :root {
   color-scheme: light;
   --radius: 0.625rem;
+  --slider-thumb-size: 16px;
   --surface-content-inset: 20px;
   --scrollbar-thumb: oklch(0.58 0 0);
   --scrollbar-track: transparent;
@@ -53,6 +55,7 @@
   --secondary-foreground: oklch(0.23 0 0);
   --muted: oklch(0.965 0 0);
   --muted-foreground: oklch(0.49 0 0);
+  --control-track: color-mix(in oklab, var(--foreground) 50%, var(--background));
   --accent: oklch(0.95 0 0);
   --accent-foreground: oklch(0.2 0 0);
   --destructive: oklch(0.55 0.2 27);
@@ -93,6 +96,7 @@
   --secondary-foreground: oklch(0.93 0 0);
   --muted: oklch(0.245 0 0);
   --muted-foreground: oklch(0.69 0 0);
+  --control-track: color-mix(in oklab, var(--foreground) 50%, var(--background));
   --accent: oklch(0.28 0 0);
   --accent-foreground: oklch(0.93 0 0);
   --destructive: oklch(0.68 0.17 25);
@@ -272,7 +276,7 @@ a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ring); 
 .priority-medium { color: var(--warning); }
 .priority-medium > span { background: color-mix(in oklch, var(--warning) 45%, transparent); }
 .priority-low { color: var(--muted-foreground); }
-.progress-line { height: 5px; background: var(--muted); }
+.progress-line { height: 6px; background: var(--control-track); }
 .progress-line [data-slot="progress-indicator"] { background: var(--foreground); }
 .progress-value { color: var(--muted-foreground); font-size: 11px; font-variant-numeric: tabular-nums; }
 .empty-state { display: grid; min-height: 210px; place-items: center; padding: 28px; text-align: center; }
@@ -352,7 +356,12 @@ a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ring); 
 .switch-row > div > span { display: block; max-width: 520px; margin-top: 3px; color: var(--muted-foreground); font-size: 12px; line-height: 1.5; }
 .settings-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 .density-control { display: grid; gap: 12px; }
-.density-labels { display: flex; justify-content: space-between; color: var(--muted-foreground); font-size: 11px; }
+.density-scale { display: grid; gap: 12px; padding-inline: 40px; }
+.density-labels { position: relative; height: 18px; color: var(--muted-foreground); font-size: 12px; line-height: 18px; }
+.density-labels > span { position: absolute; top: 0; width: max-content; max-width: 80px; transform: translateX(-50%); text-align: center; }
+.density-labels > span:first-child { left: calc(var(--slider-thumb-size) / 2); }
+.density-labels > span:nth-child(2) { left: 50%; }
+.density-labels > span:last-child { left: calc(100% - var(--slider-thumb-size) / 2); }
 
 .public-page { min-height: 100svh; }
 .public-header { display: flex; min-height: 72px; align-items: center; gap: 30px; border-bottom: 1px solid var(--border); padding: 0 clamp(20px, 5vw, 80px); }

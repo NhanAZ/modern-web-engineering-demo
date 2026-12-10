@@ -270,10 +270,10 @@ test("Checkbox, Switch, and Slider internals meet state and centering contracts"
       };
     });
     expect(sliderParts.orientation).toBe("horizontal");
-    expect(sliderParts.trackHeight, `${theme} Slider track height`).toBe(4);
+    expect(sliderParts.trackHeight, `${theme} Slider track height`).toBe(6);
     expect(sliderParts.thumbCenterDelta, `${theme} Slider thumb vertical centering`).toBeLessThanOrEqual(1);
     expect(sliderParts.thumbWithinTrack, `${theme} Slider thumb must stay within the track`).toBe(true);
-    expect(sliderParts.rangeHeight, `${theme} Slider fill must align to the track`).toBe(4);
+    expect(sliderParts.rangeHeight, `${theme} Slider fill must align to the track`).toBe(6);
     const sliderRoot = page.locator('[data-slot="slider"]');
     const sliderBounds = await sliderRoot.boundingBox();
     expect(sliderBounds).not.toBeNull();

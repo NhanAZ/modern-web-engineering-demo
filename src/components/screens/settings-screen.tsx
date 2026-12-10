@@ -159,7 +159,7 @@ function SettingsContent() {
               <div className="grid gap-6 sm:grid-cols-2">
                 <div className="field"><Label>{t("defaultTaskView")}</Label><RadioGroup orientation="horizontal" value={preferences.defaultView} onValueChange={(value) => updatePreference("defaultView", value as Preferences["defaultView"])} className="flex flex-wrap gap-5">{(["list", "board"] as const).map((value) => <label htmlFor={`view-${value}`} className="flex items-center gap-2 text-sm" key={value}><RadioGroupItem id={`view-${value}`} value={value} />{t(value)}</label>)}</RadioGroup></div>
                 <div className="field"><Label>{c("language")}</Label><LocaleSwitcher className="w-full" /><p className="field-help">{t("languageNote")}</p></div>
-                <div className="field sm:col-span-2"><Label>{t("density")}</Label><div className="density-control"><Slider value={[preferences.density]} onValueChange={(value) => updatePreference("density", value[0] ?? 50)} min={30} max={70} step={1} aria-label={t("density")} /><div className="density-labels"><span>{t("comfortable")}</span><span>{t("balanced")}</span><span>{t("compact")}</span></div></div></div>
+                <div className="field sm:col-span-2"><Label>{t("density")}</Label><div className="density-control"><div className="density-scale"><Slider value={[preferences.density]} onValueChange={(value) => updatePreference("density", value[0] ?? 50)} min={30} max={70} step={1} aria-label={t("density")} aria-describedby="density-scale-labels" /><div className="density-labels" id="density-scale-labels"><span>{t("comfortable")}</span><span>{t("balanced")}</span><span>{t("compact")}</span></div></div></div></div>
               </div>
             </section>
           </TabsContent>

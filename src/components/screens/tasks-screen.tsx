@@ -15,7 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import type { Priority, Task, TaskStatus } from "@/lib/data";
@@ -157,11 +157,12 @@ function TasksContent() {
     <AppPage>
       <PageHeading title={t("title")} description={t("description")} action={<Button size="sm" onClick={() => window.dispatchEvent(new Event("daymark:new-task"))}><Plus aria-hidden="true" />{c("newTask")}</Button>} />
       <section className="surface overflow-hidden" aria-label={t("allTasks")}>
-        <div className="surface-heading flex-wrap">
-          <div><h2>{t("allTasks")} <span className="ml-1 text-xs font-normal text-muted-foreground">{filtered.length}</span></h2><p>{t("dragInstructions")}</p></div>
-          <Tabs value={view} onValueChange={setView} className="task-view-tabs"><TabsList><TabsTrigger value="list"><List aria-hidden="true" />{t("viewList")}</TabsTrigger><TabsTrigger value="board"><Workflow aria-hidden="true" />{t("viewBoard")}</TabsTrigger></TabsList></Tabs>
-        </div>
-        <div className="border-t border-border px-[var(--surface-content-inset)] py-3">
+        <Tabs value={view} onValueChange={setView} className="task-view-tabs">
+          <div className="surface-heading flex-wrap">
+            <div><h2>{t("allTasks")} <span className="ml-1 text-xs font-normal text-muted-foreground">{filtered.length}</span></h2><p>{t("dragInstructions")}</p></div>
+            <TabsList><TabsTrigger value="list"><List aria-hidden="true" />{t("viewList")}</TabsTrigger><TabsTrigger value="board"><Workflow aria-hidden="true" />{t("viewBoard")}</TabsTrigger></TabsList>
+          </div>
+          <div className="border-t border-border px-[var(--surface-content-inset)] py-3">
           <div className="tasks-toolbar">
             {selected.length > 0 && <Button variant="destructive" onClick={() => setDeleteIds(selected)}><Trash2 aria-hidden="true" />{t("deleteSelected", { count: selected.length })}</Button>}
             <div className="toolbar-search"><Search aria-hidden="true" /><Input value={query} onChange={(event) => changeQuery(event.target.value)} placeholder={t("search")} aria-label={t("search")} /></div>
@@ -170,8 +171,9 @@ function TasksContent() {
             <Select value={sortBy} onValueChange={setSortBy}><SelectTrigger className="w-[145px]" aria-label={t("sort")}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="dueDate">{t("sortDue")}</SelectItem><SelectItem value="title">{t("sortTitle")}</SelectItem><SelectItem value="priority">{t("sortPriority")}</SelectItem></SelectContent></Select>
           </div>
         </div>
-        {filtered.length === 0 ? <div className="empty-state"><div><Search className="mx-auto mb-3 size-5" aria-hidden="true" /><h3>{t("noTasks")}</h3><p>{t("emptyDescription")}</p><Button className="mt-4" variant="outline" size="sm" onClick={() => { setQuery(""); setStatusFilter("all"); setPriorityFilter("all"); }}>{c("clearFilters")}</Button></div></div> : view === "board" ? <div className="border-t border-border p-4"><KanbanBoard tasks={filtered} onOpen={setDetails} onMove={setStatus} /></div> : <>
-          <div className="task-table-wrap border-t border-border">
+          <TabsContent value="list">
+            {filtered.length === 0 ? <div className="empty-state"><div><Search className="mx-auto mb-3 size-5" aria-hidden="true" /><h3>{t("noTasks")}</h3><p>{t("emptyDescription")}</p><Button className="mt-4" variant="outline" size="sm" onClick={() => { setQuery(""); setStatusFilter("all"); setPriorityFilter("all"); }}>{c("clearFilters")}</Button></div></div> : <>
+              <div className="task-table-wrap border-t border-border">
             <Table edgeInset="surface">
               <TableHeader><TableRow><TableHead className="w-12"><Checkbox aria-label={c("selectAll")} checked={allSelected} onCheckedChange={(checked) => toggleAll(checked === true)} /></TableHead><TableHead>{t("task")}</TableHead><TableHead>{t("project")}</TableHead><TableHead>{t("priority")}</TableHead><TableHead>{c("status")}</TableHead><TableHead>{c("assignee")}</TableHead><TableHead>{c("dueDate")}</TableHead><TableHead><span className="sr-only">{c("actions")}</span></TableHead></TableRow></TableHeader>
               <TableBody>{visible.map((task) => (
@@ -188,8 +190,13 @@ function TasksContent() {
               ))}</TableBody>
             </Table>
           </div>
-          <div className="table-footer"><span>{c("showing", { from: (page - 1) * pageSize + 1, to: Math.min(page * pageSize, filtered.length), total: filtered.length })}</span><div className="pagination-controls"><span>{c("pageOf", { page, pages: pageCount })}</span><Button variant="outline" size="icon" aria-label={c("previousPage")} disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}><ChevronLeft aria-hidden="true" /></Button><Button variant="outline" size="icon" aria-label={c("nextPage")} disabled={page >= pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))}><ChevronRight aria-hidden="true" /></Button></div></div>
-        </>}
+              <div className="table-footer"><span>{c("showing", { from: (page - 1) * pageSize + 1, to: Math.min(page * pageSize, filtered.length), total: filtered.length })}</span><div className="pagination-controls"><span>{c("pageOf", { page, pages: pageCount })}</span><Button variant="outline" size="icon" aria-label={c("previousPage")} disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}><ChevronLeft aria-hidden="true" /></Button><Button variant="outline" size="icon" aria-label={c("nextPage")} disabled={page >= pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))}><ChevronRight aria-hidden="true" /></Button></div></div>
+            </>}
+          </TabsContent>
+          <TabsContent value="board" className="border-t border-border p-4">
+            {filtered.length === 0 ? <div className="empty-state"><div><Search className="mx-auto mb-3 size-5" aria-hidden="true" /><h3>{t("noTasks")}</h3><p>{t("emptyDescription")}</p><Button className="mt-4" variant="outline" size="sm" onClick={() => { setQuery(""); setStatusFilter("all"); setPriorityFilter("all"); }}>{c("clearFilters")}</Button></div></div> : <KanbanBoard tasks={filtered} onOpen={setDetails} onMove={setStatus} />}
+          </TabsContent>
+        </Tabs>
       </section>
 
       <TaskDetailsSheet task={details} onClose={() => setDetails(null)} onEdit={(task) => { setDetails(null); setEditTask(task); }} onDelete={(task) => setDeleteIds([task.id])} onMove={setStatus} />

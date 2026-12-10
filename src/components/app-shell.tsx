@@ -245,7 +245,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Button variant="outline" size="lg" className="command-button" onClick={() => setSearchOpen(true)} aria-label={s("searchWorkspace")}>
               <Search aria-hidden="true" /><span>{t("search")}</span><kbd>⌘ K</kbd>
             </Button>
-            <Button variant="default" size="lg" className="create-button" onClick={() => setCreateOpen(true)}><Plus aria-hidden="true" /><span>{t("createTask")}</span></Button>
+            <Button variant="default" size="lg" className="create-button" onClick={() => setCreateOpen(true)} aria-label={t("createTask")}><Plus aria-hidden="true" /><span>{t("createTask")}</span></Button>
             <LocaleSwitcher />
             <ThemeMenu />
             <NotificationsMenu />

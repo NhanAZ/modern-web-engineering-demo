@@ -254,6 +254,29 @@ test("tasks support create, details, edit, filters, and board movement", async (
   await expect(page.getByRole("button", { name: /open task Review responsive handoff/i })).toHaveCount(0);
 });
 
+test("mobile task actions have accessible names and task tabs control real panels", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("dashboard/");
+
+  const createTask = page.getByRole("button", { name: "Create task", exact: true });
+  await expect(createTask).toBeVisible();
+  await createTask.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.goto("tasks/");
+  for (const value of ["list", "board"] as const) {
+    const tab = page.getByRole("tab", { name: value === "list" ? "List" : "Board" });
+    await tab.click();
+    const panelId = await tab.getAttribute("aria-controls");
+    expect(panelId).toBeTruthy();
+    const panel = page.locator(`#${panelId}`);
+    await expect(panel).toHaveAttribute("role", "tabpanel");
+    await expect(panel).toBeVisible();
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+  }
+});
+
 test("settings save themes and reset preferences", async ({ page }) => {
   await page.goto("settings/");
   await expect(page.getByRole("tab", { name: "Profile" })).toBeVisible();

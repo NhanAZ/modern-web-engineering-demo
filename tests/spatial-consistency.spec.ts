@@ -243,7 +243,8 @@ async function inspectFormControlInsets(page: import("@playwright/test").Page, l
 }
 
 test("Daymark content containers retain clear insets without clipping across routes and presentation variants", async ({ page }) => {
-  test.setTimeout(180_000);
+  // This full route/locale/theme/viewport matrix exceeds three minutes on hosted Linux CI.
+  test.setTimeout(360_000);
   const routeCases = [
     { id: "landing", path: "", screenshot: ".pricing-panel" },
     { id: "dashboard", path: "dashboard/", screenshot: ".status-counts" },

@@ -24,6 +24,23 @@ export default defineConfig({
         launchOptions: { headless: false, args: ["--disable-features=OverlayScrollbar"] },
       },
     },
+    {
+      name: "chromium-overlay-scrollbars",
+      use: {
+        ...devices["Desktop Chrome"],
+        browserName: "chromium",
+        launchOptions: { args: ["--enable-features=OverlayScrollbar"] },
+      },
+    },
+    {
+      name: "chromium-overlay-scrollbars-headed",
+      grep: /ordinary DropdownMenus preserve native scrollbar|non-modal DropdownMenu inside the mobile Sheet|nested Select and non-modal Popover preserve a parent Dialog lock/,
+      use: {
+        ...devices["Desktop Chrome"],
+        browserName: "chromium",
+        launchOptions: { headless: false, args: ["--enable-features=OverlayScrollbar"] },
+      },
+    },
   ],
   use: {
     baseURL,

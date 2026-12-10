@@ -73,6 +73,45 @@ function expectRemoveScrollOwnsCompensation(before: Geometry, locked: Geometry, 
   }
 }
 
+async function readDocumentScrollState(page: Page) {
+  return page.evaluate(() => {
+    const root = document.scrollingElement as HTMLElement;
+    const bodyStyle = getComputedStyle(document.body);
+    const rootStyle = getComputedStyle(document.documentElement);
+    const nativeScrollbarStyle = getComputedStyle(root, "::-webkit-scrollbar");
+    return {
+      scrollY: root.scrollTop,
+      scrollHeight: root.scrollHeight,
+      clientHeight: root.clientHeight,
+      scrollbarGutterWidth: window.innerWidth - document.documentElement.clientWidth,
+      scrollbarGutter: rootStyle.scrollbarGutter,
+      scrollbarWidthPolicy: rootStyle.scrollbarWidth,
+      nativeScrollbarDisplay: nativeScrollbarStyle.display,
+      nativeScrollbarPaintWidth: nativeScrollbarStyle.width,
+      rootOverflowY: rootStyle.overflowY,
+      bodyOverflowY: bodyStyle.overflowY,
+      bodyMarginRight: bodyStyle.marginRight,
+      bodyPaddingRight: bodyStyle.paddingRight,
+      bodyLock: document.body.getAttribute("data-scroll-locked"),
+      rootCompensated: document.documentElement.hasAttribute("data-scroll-lock-compensated"),
+    };
+  });
+}
+
+function expectDocumentScrollingUnchanged(before: Awaited<ReturnType<typeof readDocumentScrollState>>, current: Awaited<ReturnType<typeof readDocumentScrollState>>, label: string) {
+  expect(current.bodyLock, `${label}: ordinary menus must not acquire modal body scroll lock`).toBeNull();
+  expect(current.bodyOverflowY, `${label}: body overflow must not be hidden by an ordinary menu`).not.toBe("hidden");
+  expect(current.scrollbarWidthPolicy, `${label}: native scrollbar must not be authored as hidden`).not.toBe("none");
+  expect(current.nativeScrollbarDisplay, `${label}: native scrollbar pseudo-element must not be hidden`).not.toBe("none");
+  expect(Number.parseFloat(current.nativeScrollbarPaintWidth), `${label}: native scrollbar must retain a visible CSS width`).toBeGreaterThan(0);
+  expect(current.rootCompensated, `${label}: modal scrollbar compensation must stay inactive`).toBe(false);
+  expect(current.scrollHeight, `${label}: page must remain vertically scrollable`).toBeGreaterThan(current.clientHeight);
+  expect(current.scrollbarGutterWidth, `${label}: native scrollbar width must remain unchanged`).toBe(before.scrollbarGutterWidth);
+  expect(current.scrollbarGutter, `${label}: root gutter policy must remain unchanged`).toBe(before.scrollbarGutter);
+  expect(current.bodyMarginRight, `${label}: menu must not change body margin compensation`).toBe(before.bodyMarginRight);
+  expect(current.bodyPaddingRight, `${label}: menu must not change body padding compensation`).toBe(before.bodyPaddingRight);
+}
+
 async function openOverflowingProjects(page: Page, width = 1440, height = 700) {
   await page.setViewportSize({ width, height });
   await page.goto("projects/");
@@ -114,23 +153,128 @@ test("Projects Select lock preserves root, rail, topbar, main, and table geometr
   expectLandmarksStable(before, after, "Projects Select closed");
 });
 
-test("modal DropdownMenu uses the same viewport compensation policy", async ({ page }) => {
+test("ordinary DropdownMenus preserve native scrollbar visibility and document scrolling through open and close", async ({ page }, testInfo) => {
   await openOverflowingProjects(page);
-  const before = await readViewportGeometry(page);
-  const trigger = page.getByRole("button", { name: "Notifications" });
-  await trigger.click();
-  const popup = page.getByRole("menu").last();
-  await expect(popup).toBeVisible();
-  const locked = await readViewportGeometry(page);
-  expectRemoveScrollOwnsCompensation(before, locked, "Notifications DropdownMenu");
-  expectLandmarksStable(before, locked, "Notifications DropdownMenu open");
+  await page.evaluate(() => {
+    const trackedWindow = window as typeof window & { __dropdownLifecycle?: string[]; __scrollLockChanges?: string[] };
+    trackedWindow.__dropdownLifecycle = [];
+    trackedWindow.__scrollLockChanges = [];
+    const recordMenuState = (node: Node) => {
+      if (!(node instanceof Element)) return;
+      const menu = node.matches('[data-slot="dropdown-menu-content"]')
+        ? node
+        : node.querySelector('[data-slot="dropdown-menu-content"]');
+      if (menu) trackedWindow.__dropdownLifecycle?.push(menu.getAttribute("data-state") ?? "mounted");
+    };
+    new MutationObserver((records) => {
+      for (const record of records) {
+        if (record.type === "attributes" && record.attributeName === "data-state" && record.target instanceof Element && record.target.matches('[data-slot="dropdown-menu-content"]')) {
+          trackedWindow.__dropdownLifecycle?.push(record.target.getAttribute("data-state") ?? "removed");
+        }
+        if (record.type === "childList") record.addedNodes.forEach(recordMenuState);
+        if (record.type === "attributes" && record.attributeName === "data-scroll-locked") {
+          trackedWindow.__scrollLockChanges?.push(document.body.getAttribute("data-scroll-locked") ?? "released");
+        }
+      }
+    }).observe(document.body, { attributes: true, attributeFilter: ["data-state", "data-scroll-locked"], childList: true, subtree: true });
+  });
+
+  const triggers = [
+    { label: "Notifications", trigger: page.getByRole("button", { name: "Notifications", exact: true }) },
+    { label: "Account", trigger: page.getByRole("button", { name: "Account", exact: true }) },
+    { label: "ThemeMenu", trigger: page.getByRole("button", { name: "Choose color theme" }) },
+    { label: "LocaleSwitcher", trigger: page.getByRole("button", { name: /^Language:/ }) },
+  ];
+
+  for (const { label, trigger } of triggers) {
+    await expect(trigger, `${label}: trigger must be available`).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 40));
+    const before = await readDocumentScrollState(page);
+    expect(before.scrollHeight, `${label}: page needs a real document scroll range`).toBeGreaterThan(before.clientHeight);
+    if (testInfo.project.name.includes("classic")) {
+      expect(before.scrollbarGutterWidth, `${label}: classic-scrollbar project must show a native scrollbar gutter`).toBeGreaterThan(1);
+    }
+    if (testInfo.project.name.includes("overlay")) {
+      expect(before.scrollbarGutterWidth, `${label}: overlay-scrollbar project must use a zero-width native gutter`).toBeLessThanOrEqual(1);
+    }
+    testInfo.annotations.push({ type: "native-scrollbar", description: `${label}: ${before.scrollbarGutterWidth > 1 ? `classic (${before.scrollbarGutterWidth}px)` : "overlay/no-width"} scrollbar; document scroll range ${before.scrollHeight - before.clientHeight}px.` });
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    const triggerElement = await trigger.elementHandle();
+    expect(triggerElement, `${label}: trigger DOM node must be available`).not.toBeNull();
+    const lifecycleStart = await page.evaluate(() => (window as typeof window & { __dropdownLifecycle?: string[] }).__dropdownLifecycle?.length ?? 0);
+
+    await trigger.click();
+    await expect.poll(() => triggerElement!.getAttribute("aria-expanded"), `${label}: opening state must be reflected on the trigger`).toBe("true");
+    const popup = page.getByRole("menu").last();
+    await expect(popup, `${label}: popup must reach its open state`).toBeVisible();
+    await expect(popup).toHaveAttribute("data-state", "open");
+    const opened = await readDocumentScrollState(page);
+    expectDocumentScrollingUnchanged(before, opened, `${label} open`);
+    expect(Math.abs(opened.scrollY - before.scrollY), `${label}: opening must preserve the current scroll position`).toBeLessThanOrEqual(1);
+
+    const viewport = page.viewportSize();
+    expect(viewport, `${label}: browser viewport must be configured`).not.toBeNull();
+    const pointer = { x: Math.max(2, (viewport?.width ?? 1440) - 2), y: Math.floor((viewport?.height ?? 700) / 2) };
+    await page.mouse.move(pointer.x, pointer.y);
+    await page.mouse.wheel(0, 160);
+    await expect.poll(() => page.evaluate(() => document.scrollingElement!.scrollTop), `${label}: wheel input must scroll the page while the menu stays open`).toBeGreaterThan(opened.scrollY);
+    await expect(popup, `${label}: wheel scrolling outside the menu must not dismiss the overlay`).toBeVisible();
+    const scrollingOpen = await readDocumentScrollState(page);
+    expectDocumentScrollingUnchanged(before, scrollingOpen, `${label} scrolling while open`);
+    console.log(`[dropdown-scroll:${testInfo.project.name}] ${label}: scrollbar gutter ${before.scrollbarGutterWidth}px -> ${opened.scrollbarGutterWidth}px; scrollY ${before.scrollY}px -> ${scrollingOpen.scrollY}px while open.`);
+    await page.screenshot({ path: testInfo.outputPath(`ordinary-menu-${label.toLowerCase()}-${testInfo.project.name}-open.png`) });
+
+    await page.keyboard.press("Escape");
+    await expect.poll(() => triggerElement!.getAttribute("aria-expanded"), `${label}: closing state must restore the trigger`).toBe("false");
+    await expect(popup, `${label}: popup must finish closing`).toBeHidden();
+    const after = await readDocumentScrollState(page);
+    expectDocumentScrollingUnchanged(before, after, `${label} closed again`);
+    expect(Math.abs(after.scrollY - scrollingOpen.scrollY), `${label}: dismissal must preserve the user's new scroll position`).toBeLessThanOrEqual(1);
+    const transitions = await page.evaluate((start) => (window as typeof window & { __dropdownLifecycle?: string[] }).__dropdownLifecycle?.slice(start) ?? [], lifecycleStart);
+    expect(transitions, `${label}: opening and closing phases must both be observed`).toContain("open");
+    expect(transitions, `${label}: closing phase must be observed before the content is removed`).toContain("closed");
+    const lockChanges = await page.evaluate(() => (window as typeof window & { __scrollLockChanges?: string[] }).__scrollLockChanges ?? []);
+    expect(lockChanges, `${label}: DropdownMenu must never acquire or release document scroll lock`).toEqual([]);
+
+    await page.mouse.wheel(0, -80);
+    await expect.poll(() => page.evaluate(() => document.scrollingElement!.scrollTop), `${label}: reverse page scrolling must remain available after dismissal`).toBeLessThan(after.scrollY);
+  }
+});
+
+test("non-modal DropdownMenu inside the mobile Sheet preserves the Sheet scroll lock", async ({ page }) => {
+  await openOverflowingProjects(page, 390, 700);
+  const before = await readDocumentScrollState(page);
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  const sheet = page.locator('[data-slot="sheet-content"]');
+  await expect(sheet).toBeVisible();
+  const sheetOpen = await readDocumentScrollState(page);
+  expect(sheetOpen.bodyLock, "the genuine modal Sheet must own the page scroll lock").not.toBeNull();
+  expect(sheetOpen.bodyOverflowY).toBe("hidden");
+
+  const localeTrigger = sheet.getByRole("button", { name: /^Language:/ });
+  const localeTriggerElement = await localeTrigger.elementHandle();
+  expect(localeTriggerElement).not.toBeNull();
+  await localeTrigger.click();
+  const menu = page.getByRole("menu").last();
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole("menuitemradio", { name: "English" })).toBeVisible();
+  const menuOpen = await readDocumentScrollState(page);
+  expect(menuOpen.bodyLock, "the nested non-modal menu must preserve its parent Sheet lock").toBe(sheetOpen.bodyLock);
+  expect(menuOpen.bodyMarginRight).toBe(sheetOpen.bodyMarginRight);
+  expect(menuOpen.bodyPaddingRight).toBe(sheetOpen.bodyPaddingRight);
+  expect(menuOpen.rootCompensated).toBe(sheetOpen.rootCompensated);
+
   await page.keyboard.press("Escape");
-  await expect(popup).toBeHidden();
-  const after = await readViewportGeometry(page);
-  expect(after.bodyScrollLock).toBeNull();
-  expect(after.rootGutter).toBe(before.rootGutter);
-  expect(after.rootLockCompensation).toBe(false);
-  expectLandmarksStable(before, after, "Notifications DropdownMenu closed");
+  await expect(menu).toBeHidden();
+  await expect.poll(() => localeTriggerElement!.getAttribute("aria-expanded")).toBe("false");
+  const menuClosed = await readDocumentScrollState(page);
+  expect(menuClosed.bodyLock, "closing the menu must not release the Sheet's lock").toBe(sheetOpen.bodyLock);
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  const after = await readDocumentScrollState(page);
+  expect(after.bodyLock).toBeNull();
+  expect(after.rootCompensated).toBe(false);
+  expect(after.scrollY).toBe(before.scrollY);
 });
 
 test("nested Select and non-modal Popover preserve a parent Dialog lock", async ({ page }) => {

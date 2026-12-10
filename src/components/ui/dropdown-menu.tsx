@@ -7,9 +7,10 @@ import { CheckIcon, ChevronRightIcon } from "lucide-react"
 import { DEFAULT_OVERLAY_ALIGN_OFFSET, DEFAULT_OVERLAY_COLLISION_PADDING, DEFAULT_OVERLAY_COLLISION_PROPS, DEFAULT_OVERLAY_SIDE_OFFSET } from "@/lib/overlay-positioning"
 
 function DropdownMenu({
+  modal = false,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
+  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" modal={modal} {...props} />
 }
 
 function DropdownMenuPortal({

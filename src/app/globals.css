@@ -326,9 +326,7 @@ a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ring); 
 .task-detail-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 20px; }
 
 .settings-layout { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 32px; align-items: start; }
-.settings-tabs { display: grid; width: 100%; height: auto; justify-items: stretch; background: transparent; padding: 0; }
-.settings-tabs [role="tab"] { justify-content: flex-start; }
-.settings-tabs [role="tab"] > svg { display: block; flex: 0 0 16px; }
+.settings-tabs { width: 100%; }
 .settings-content { display: grid; gap: 20px; min-width: 0; }
 .settings-section + .settings-section { margin-top: 16px; }
 .settings-section-heading { margin-bottom: 19px; }
@@ -454,8 +452,6 @@ a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ring); 
   .mobile-nav-sheet > nav { margin-top: 10px; }
   .page-content { padding: 26px 20px 42px; }
   .settings-layout { grid-template-columns: 1fr; gap: 18px; }
-  .settings-tabs { display: flex; width: max-content; max-width: 100%; overflow-x: auto; }
-  .settings-tabs [role="tab"] { white-space: nowrap; }
   .landing-hero { min-height: 0; grid-template-columns: 1fr; padding-top: 56px; padding-bottom: 54px; }
   .hero-copy { max-width: 660px; }
   .hero-copy h1 { font-size: clamp(44px, 8vw, 62px); }

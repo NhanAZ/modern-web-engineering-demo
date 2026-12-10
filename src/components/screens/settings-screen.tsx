@@ -122,8 +122,8 @@ function SettingsContent() {
   return (
     <AppPage>
       <PageHeading title={t("title")} description={t("description")} action={<><Button variant="outline" size="sm" onClick={() => setResetOpen(true)}><RotateCcw aria-hidden="true" />{c("reset")}</Button><Button size="sm" onClick={save}><Save aria-hidden="true" />{c("saveChanges")}</Button></>} />
-      <Tabs defaultValue="profile" className="settings-layout">
-        <TabsList className="settings-tabs">
+      <Tabs defaultValue="profile" orientation="vertical" className="settings-layout">
+        <TabsList variant="navigation" className="settings-tabs">
           <TabsTrigger value="profile"><UserRound aria-hidden="true" />{t("profileTab")}</TabsTrigger>
           <TabsTrigger value="preferences"><Settings2 aria-hidden="true" />{t("preferencesTab")}</TabsTrigger>
           <TabsTrigger value="notifications"><Bell className="size-4" aria-hidden="true" />{t("notificationsTab")}</TabsTrigger>

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const locales = [
   { id: "en", prefix: "", themeButton: "Choose color theme", light: "Light", dark: "Dark" },
@@ -10,6 +10,10 @@ async function selectTheme(page: Page, locale: (typeof locales)[number], theme: 
   await page.getByRole("menuitemradio", { name: locale[theme] }).click();
   if (theme === "dark") await expect(page.locator("html")).toHaveClass(/dark/);
   else await expect(page.locator("html")).not.toHaveClass(/dark/);
+}
+
+async function expectAutomaticGutter(locator: Locator, owner: string) {
+  await expect.poll(() => locator.evaluate((element) => getComputedStyle(element).scrollbarGutter), owner).toBe("auto");
 }
 
 for (const locale of locales) {
@@ -120,7 +124,7 @@ for (const locale of locales) {
     expect(selectState.width === "thin" || selectState.width === "none" && widthSuppressedByEngine).toBe(true);
     expect(selectState.supportsScrollbarColor ? selectState.color : selectState.pseudoThumbColor).not.toBe("");
     if (selectState.supportsScrollbarColor) expect(selectState.color).not.toBe("auto");
-    expect(selectState.gutter).toBe("stable");
+    expect(selectState.gutter).toBe("auto");
     expect(selectState.overflowY).toBe("auto");
     await page.keyboard.press("Escape");
 
@@ -143,7 +147,7 @@ for (const locale of locales) {
     expect(menuState.width === "thin" || menuState.width === "none" && widthSuppressedByEngine).toBe(true);
     expect(menuState.supportsScrollbarColor ? menuState.color : menuState.pseudoThumbColor).not.toBe("");
     if (menuState.supportsScrollbarColor) expect(menuState.color).not.toBe("auto");
-    expect(menuState.gutter).toBe("stable");
+    expect(menuState.gutter).toBe("auto");
     expect(menuState.overflowY).toBe("auto");
     await page.keyboard.press("Escape");
 
@@ -163,6 +167,7 @@ for (const locale of locales) {
         pseudoThumbColor: getComputedStyle(node, "::-webkit-scrollbar-thumb").backgroundColor,
         supportsScrollbarColor: CSS.supports("scrollbar-color: red blue"),
         overflowY: style.overflowY,
+        gutter: style.scrollbarGutter,
         scrollHeight: node.scrollHeight,
         clientHeight: node.clientHeight,
         hiddenUtility: node.classList.contains("no-scrollbar"),
@@ -172,6 +177,7 @@ for (const locale of locales) {
     expect(commandState.supportsScrollbarColor ? commandState.color : commandState.pseudoThumbColor).not.toBe("");
     if (commandState.supportsScrollbarColor) expect(commandState.color).not.toBe("auto");
     expect(commandState.overflowY).toBe("auto");
+    expect(commandState.gutter).toBe("auto");
     expect(commandState.scrollHeight).toBeGreaterThan(commandState.clientHeight);
     expect(commandState.hiddenUtility).toBe(false);
     await commandList.evaluate((element) => { (element as HTMLElement).scrollTop = (element as HTMLElement).scrollHeight; });
@@ -209,6 +215,44 @@ test("document scrolling remains available to wheel, keyboard, and native scroll
   } else {
     test.info().annotations.push({ type: "native-scrollbar-drag", description: "Overlay scrollbar engine; no separate classic track or thumb is exposed for pointer-drag verification." });
   }
+});
+
+test("nested app scroll owners keep auto gutters while the document owns modal stability", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("projects/");
+  await expectAutomaticGutter(page.locator(".project-table-wrap [data-slot='table-container']"), "project table");
+
+  await page.locator('[data-slot="select-trigger"]').first().click();
+  await expectAutomaticGutter(page.locator('[data-slot="select-content"]:visible').last(), "Select popup surface");
+  await expectAutomaticGutter(page.locator("[data-radix-select-viewport]"), "Select choice viewport");
+  await page.keyboard.press("Escape");
+
+  await page.locator('.project-table-wrap button[aria-haspopup="menu"]').first().click();
+  await expectAutomaticGutter(page.locator('[data-slot="dropdown-menu-content"]:visible').last(), "project action menu");
+  await page.keyboard.press("Escape");
+
+  await page.keyboard.press("Control+k");
+  await expectAutomaticGutter(page.locator('[data-slot="command-list"]'), "Command list");
+  await page.keyboard.press("Escape");
+
+  await page.goto("tasks/");
+  await page.getByRole("button", { name: "New task" }).click();
+  await expectAutomaticGutter(page.locator('[data-slot="dialog-body"]'), "task editor body");
+  await expectAutomaticGutter(page.locator("#task-description"), "task description control");
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: /^Open task / }).first().click();
+  await expectAutomaticGutter(page.locator(".task-details-body"), "task detail Sheet body");
+  await page.keyboard.press("Escape");
+
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.goto("projects/");
+  await page.locator(".mobile-nav-trigger").click();
+  await expectAutomaticGutter(page.locator(".mobile-nav-sheet"), "mobile navigation Sheet content");
+  await expectAutomaticGutter(page.locator('[data-slot="sheet-content"]:visible').last(), "mobile navigation Sheet surface");
+
+  const rootGutter = await page.locator("html").evaluate((element) => getComputedStyle(element).scrollbarGutter);
+  expect(rootGutter).toBe("stable");
 });
 
 test("touch scrolling remains available at mobile DPR 2", async ({ browser }) => {

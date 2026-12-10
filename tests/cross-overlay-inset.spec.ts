@@ -105,7 +105,7 @@ for (const context of contexts) {
       expect(surface.top, `${component}: painted row must clear the popup's top boundary`).toBeGreaterThanOrEqual(3.5);
       expect(surface.bottom, `${component}: painted row must clear the popup's bottom boundary`).toBeGreaterThanOrEqual(3.5);
       expect(surface.popupPadding, `${component}: popup uses the shared 4px content inset`).toBe("4px");
-      expect(surface.scrollbarGutter, `${component}: popup preserves its stable native scrollbar gutter`).toBe("stable");
+      expect(surface.scrollbarGutter, `${component}: short popups do not reserve unused scrollbar space`).toBe("auto");
     }
 
     expect(statusSurface.left).toBeCloseTo(languageSurface.left, 0);

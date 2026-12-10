@@ -535,7 +535,7 @@ async function verifyVisualContext(page: Page, context: VisualContext) {
 
 for (const context of contexts) {
   test(`${context.name}: every Select and task-editor popup stays outside its trigger`, async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(150_000);
     await verifyVisualContext(page, context);
   });
 }

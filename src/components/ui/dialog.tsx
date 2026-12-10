@@ -99,7 +99,7 @@ function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-body"
-      className={cn("min-h-0 flex-1 overflow-y-auto overscroll-y-contain", className)}
+      className={cn("-m-1 min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-1", className)}
       {...props}
     />
   )

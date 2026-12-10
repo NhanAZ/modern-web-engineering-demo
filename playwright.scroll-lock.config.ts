@@ -5,7 +5,7 @@ const baseURL = process.env.PLAYWRIGHT_BASE_URL || `http://127.0.0.1:4173${baseP
 
 export default defineConfig({
   testDir: "./tests",
-  testMatch: ["scroll-lock-viewport-stability.spec.ts", "scrollbar-gutter-clearance.spec.ts"],
+  testMatch: ["scroll-lock-viewport-stability.spec.ts", "scrollbar-gutter-clearance.spec.ts", "dialog-scroll-focus-clearance.spec.ts"],
   fullyParallel: false,
   workers: 1,
   retries: 0,

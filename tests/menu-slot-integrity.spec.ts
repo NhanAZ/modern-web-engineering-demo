@@ -27,13 +27,16 @@ async function labelPositions(items: Locator) {
     range.selectNodeContents(textNode);
     const label = range.getBoundingClientRect();
     const itemRect = item.getBoundingClientRect();
-    const icon = item.querySelector("svg")?.getBoundingClientRect();
+    const iconNode = item.querySelector("svg");
+    const icon = iconNode?.getBoundingClientRect();
     return {
       text: item.textContent?.trim(),
       labelLeft: label.left,
       rowHeight: itemRect.height,
       iconCount: item.querySelectorAll("svg").length,
       iconCenterDelta: icon ? Math.abs(icon.top + icon.height / 2 - (itemRect.top + itemRect.height / 2)) : null,
+      iconClass: iconNode?.getAttribute("class") ?? null,
+      iconLeft: icon?.left ?? null,
       variant: item.getAttribute("data-variant"),
     };
   }));
@@ -88,10 +91,11 @@ test("project action labels share an icon-slot axis in every locale and theme", 
     const spread = Math.max(...labelXs) - Math.min(...labelXs);
     console.log(`${scenario.locale}/${scenario.theme} project action label x: ${labelXs.join(",")}`);
     expect(spread, `${scenario.locale}/${scenario.theme} project action labels must share one leading axis`).toBeLessThanOrEqual(1);
-    expect(metrics.map(({ iconCount }) => iconCount), "the test covers a mixed-icon menu without requiring decorative icons").toEqual([1, 0, 1]);
+    expect(metrics.map(({ iconCount }) => iconCount), "each project action has its corresponding Lucide icon").toEqual([1, 1, 1]);
     expect(metrics.every(({ rowHeight }) => rowHeight <= 32), `${scenario.locale}/${scenario.theme} action labels must remain single-line`).toBe(true);
-    expect(metrics[0].iconCenterDelta).toBeLessThanOrEqual(1);
-    expect(metrics[2].iconCenterDelta).toBeLessThanOrEqual(1);
+    expect(metrics.every(({ iconCenterDelta }) => iconCenterDelta !== null && iconCenterDelta <= 1)).toBe(true);
+    expect(metrics[1].iconClass).toContain("lucide-link-2");
+    expect(new Set(metrics.map(({ iconLeft }) => iconLeft)).size).toBe(1);
 
   }
 });

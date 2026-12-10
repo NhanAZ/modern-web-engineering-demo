@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDownUp, ChevronLeft, ChevronRight, Ellipsis, FolderKanban, Plus, Search, Trash2, Users } from "lucide-react";
+import { ArrowDownUp, ChevronLeft, ChevronRight, Ellipsis, FolderKanban, Link2, Plus, Search, Trash2, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { AppPage, AppShell, PageHeading } from "@/components/app-shell";
@@ -99,7 +99,7 @@ function ProjectsContent() {
       <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={t("rowActions", { name: project.name })}><Ellipsis aria-hidden="true" /></Button></DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-56">
         <DropdownMenuItem asChild><LocalizedLink href="/tasks/"><FolderKanban aria-hidden="true" />{t("viewProjectTasks")}</LocalizedLink></DropdownMenuItem>
-        <DropdownMenuItem inset onSelect={() => void copyInvite(project)}>{t("copyProjectLink")}</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void copyInvite(project)}><Link2 aria-hidden="true" />{t("copyProjectLink")}</DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onSelect={() => setDeleteIds([project.id])}><Trash2 aria-hidden="true" />{c("delete")}</DropdownMenuItem>
       </DropdownMenuContent>

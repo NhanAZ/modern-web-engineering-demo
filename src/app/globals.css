@@ -271,7 +271,7 @@ a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ring); 
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .task-editor-dialog { display: flex; max-height: min(92svh, 780px); min-height: 0; flex-direction: column; overflow: hidden; }
 .task-editor-form { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; margin: 0; }
-.task-editor-body { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior-y: contain; }
+.task-editor-body { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; }
 .task-editor-dialog [data-slot="dialog-footer"] { margin-top: 4px; }
 .task-details-sheet { width: 100%; min-height: 0; overflow: hidden; }
 .task-details-content { display: grid; gap: 16px; }

@@ -217,7 +217,7 @@ test("document scrolling remains available to wheel, keyboard, and native scroll
   }
 });
 
-test("nested app scroll owners keep auto gutters while the document owns modal stability", async ({ page }) => {
+test("only the measured task editor reserves a nested gutter", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("projects/");
   await expectAutomaticGutter(page.locator(".project-table-wrap [data-slot='table-container']"), "project table");
@@ -237,7 +237,7 @@ test("nested app scroll owners keep auto gutters while the document owns modal s
 
   await page.goto("tasks/");
   await page.getByRole("button", { name: "New task" }).click();
-  await expectAutomaticGutter(page.locator('[data-slot="dialog-body"]'), "task editor body");
+  await expect.poll(() => page.locator('[data-slot="dialog-body"]').evaluate((element) => getComputedStyle(element).scrollbarGutter), "task editor body").toBe("stable");
   await expectAutomaticGutter(page.locator("#task-description"), "task description control");
   await page.keyboard.press("Escape");
 

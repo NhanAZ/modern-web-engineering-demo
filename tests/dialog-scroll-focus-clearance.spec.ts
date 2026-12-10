@@ -15,6 +15,7 @@ async function setTheme(page: Page, locale: (typeof locales)[number], theme: "li
 async function settleLayout(page: Page) {
   await page.evaluate(async () => {
     await document.fonts.ready;
+    await Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => undefined)));
     await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
   });
 }
@@ -22,17 +23,26 @@ async function settleLayout(page: Page) {
 for (const locale of locales) {
   for (const theme of ["light", "dark"] as const) {
     test(`${locale.id}/${theme}: focused controls stay inside the scrollable task dialog paint bounds`, async ({ page }, testInfo) => {
-      await page.setViewportSize({ width: 390, height: 520 });
+      await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`${locale.prefix}tasks/`);
       await setTheme(page, locale, theme);
       await page.getByRole("button", { name: locale.newTask }).click();
+      await settleLayout(page);
       const dialog = page.locator(".task-editor-dialog");
       const body = dialog.locator('[data-slot="dialog-body"]');
       const title = dialog.locator("#task-title");
       const textarea = dialog.locator("#task-description");
+      const shortState = await title.evaluate((node) => ({
+        width: node.getBoundingClientRect().width,
+        gutter: getComputedStyle(node.closest<HTMLElement>("[data-slot='dialog-body']")!).scrollbarGutter,
+        bodyScrollHeight: node.closest<HTMLElement>("[data-slot='dialog-body']")!.scrollHeight,
+        bodyClientHeight: node.closest<HTMLElement>("[data-slot='dialog-body']")!.clientHeight,
+      }));
+      expect(shortState.gutter).toBe("stable");
+      expect(shortState.bodyScrollHeight).toBeLessThanOrEqual(shortState.bodyClientHeight);
       const longDescription = locale.id === "vi"
-        ? "Mô tả công việc dài để kiểm tra vùng cuộn và khả năng tiếp cận nội dung trên màn hình nhỏ.\n".repeat(30)
-        : "Long task description to exercise scroll containment and content reachability on a small screen.\n".repeat(30);
+        ? "Mô tả ngắn để kiểm tra cuộn.\n".repeat(120)
+        : "Short line to check scrolling.\n".repeat(120);
       await textarea.fill(longDescription);
       await settleLayout(page);
       await expect.poll(() => body.evaluate((node) => (node as HTMLElement).scrollHeight > (node as HTMLElement).clientHeight)).toBe(true);
@@ -60,6 +70,7 @@ for (const locale of locales) {
           bottomClearance: portBottom - controlRect.bottom,
           focused: node.matches(":focus-visible"),
           focusPaint: controlStyle.boxShadow !== "none" || controlStyle.outlineStyle !== "none",
+          controlWidth: controlRect.width,
           scrollHeight: scrollport.scrollHeight,
           clientHeight: scrollport.clientHeight,
         };
@@ -76,15 +87,20 @@ for (const locale of locales) {
       expect(titleGeometry.leftClearance).toBeGreaterThanOrEqual(4);
       expect(titleGeometry.rightClearance).toBeGreaterThanOrEqual(4);
       expect(titleGeometry.topClearance).toBeGreaterThanOrEqual(4);
+      expect(Math.abs(titleGeometry.controlWidth - shortState.width)).toBeLessThanOrEqual(1);
       const contentAxes = await dialog.evaluate((node) => {
         const dialogNode = node as HTMLElement;
         const input = dialogNode.querySelector<HTMLElement>("#task-title")!.getBoundingClientRect();
         const heading = dialogNode.querySelector<HTMLElement>("[data-slot='dialog-title']")!.getBoundingClientRect();
         const footerAction = dialogNode.querySelector<HTMLElement>("[data-slot='dialog-footer'] button[type='submit']")!.getBoundingClientRect();
-        return { inputLeft: input.left, titleLeft: heading.left, inputRight: input.right, actionRight: footerAction.right };
+        const body = dialogNode.querySelector<HTMLElement>("[data-slot='dialog-body']")!;
+        const style = getComputedStyle(body);
+        const nativeGutter = body.offsetWidth - body.clientWidth - Number.parseFloat(style.borderLeftWidth) - Number.parseFloat(style.borderRightWidth);
+        return { inputLeft: input.left, titleLeft: heading.left, inputRight: input.right, actionRight: footerAction.right, nativeGutter };
       });
       expect(Math.abs(contentAxes.inputLeft - contentAxes.titleLeft)).toBeLessThanOrEqual(1);
-      expect(Math.abs(contentAxes.inputRight - contentAxes.actionRight)).toBeLessThanOrEqual(1);
+      expect(contentAxes.actionRight).toBeGreaterThanOrEqual(contentAxes.inputRight);
+      expect(Math.abs(contentAxes.actionRight - contentAxes.inputRight - contentAxes.nativeGutter)).toBeLessThanOrEqual(1);
 
       await textarea.focus();
       const textareaGeometry = await measure(textarea);
@@ -93,7 +109,7 @@ for (const locale of locales) {
       expect(textareaGeometry.leftClearance).toBeGreaterThanOrEqual(4);
       expect(textareaGeometry.rightClearance).toBeGreaterThanOrEqual(4);
       expect(textareaGeometry.scrollHeight).toBeGreaterThan(textareaGeometry.clientHeight);
-      expect(textareaGeometry.gutter).toBe("auto");
+      expect(textareaGeometry.gutter).toBe("stable");
       await page.screenshot({ path: testInfo.outputPath(`${locale.id}-${theme}-dialog-focused-textarea.png`), animations: "disabled" });
 
       const lastControl = body.locator("button").last();

@@ -307,16 +307,15 @@ test("Projects mobile list retains its inset without exposing the desktop table"
   }
 });
 
-test("Projects and Tasks table edge visuals match reviewed baselines", async ({ page }) => {
+test("Projects and Tasks table edge visuals match reviewed platform baselines", async ({ page }) => {
   test.setTimeout(90_000);
+  const platformSuffix = process.platform === "linux" ? "-linux" : "";
   for (const route of ["projects", "tasks"] as const) {
     for (const variant of variants) {
       await prepare(page, route, variant.locale, variant.theme, 1440);
       const surface = page.locator(route === "projects" ? "section.surface:has(.project-table-wrap)" : "section.surface:has(.task-table-wrap)");
-      // The visual baseline is reviewed on Windows while deployment CI renders on Linux,
-      // where classic scrollbar geometry and glyph rasterization can shift this auto table slightly.
-      // Geometry assertions above remain strict and independently enforce the alignment contract.
-      await expect(surface).toHaveScreenshot(`${route}-table-edges-${variant.locale}-${variant.theme}.png`, {
+      // Geometry assertions stay strict; per-platform snapshots account for text rasterization and intrinsic sizing differences.
+      await expect.soft(surface).toHaveScreenshot(`${route}-table-edges-${variant.locale}-${variant.theme}${platformSuffix}.png`, {
         animations: "disabled",
         maxDiffPixelRatio: 0.027,
       });

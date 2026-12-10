@@ -209,7 +209,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <SheetHeader><SheetTitle><Brand href="/dashboard/" /></SheetTitle></SheetHeader>
                 <Navigation onNavigate={() => setMobileOpen(false)} ariaLabel={s("mobileNavigation")} />
                 <div className="mobile-preferences"><span>{t("language")}</span><LocaleSwitcher className="w-full" onLocaleChange={() => setMobileOpen(false)} /><span>{t("theme")}</span><ThemeMenu /></div>
-                <div className="mt-auto pt-6"><AccountMenu layout="sidebar" /></div>
+                <div className="mt-auto min-w-0 pt-6"><AccountMenu layout="sidebar" /></div>
               </SheetContent>
             </Sheet>
             <span className="topbar-context">{t("workspace")}<span aria-hidden="true">/</span><strong>{t(titleKey)}</strong></span>

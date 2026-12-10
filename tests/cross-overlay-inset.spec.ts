@@ -54,6 +54,12 @@ async function measureSurfaceInset(popup: Locator, item: Locator): Promise<Surfa
   }, popupHandle!);
 }
 
+async function settlePopupGeometry(popup: Locator) {
+  await popup.evaluate(async (node) => {
+    await Promise.all(node.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => undefined)));
+  });
+}
+
 for (const context of contexts) {
   test(`${context.name}: Select and Language menu share overlay inset and row geometry`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -71,6 +77,7 @@ for (const context of contexts) {
     await expect(selectedLanguage).toBeVisible();
     await expect(selectedLanguage).toContainText(context.languageName);
     await selectedLanguage.hover();
+    await settlePopupGeometry(languagePopup);
     await page.addStyleTag({ path: surfaceSnapshotStylePath });
     const languageSurface = await measureSurfaceInset(languagePopup, selectedLanguage);
     await expect(languagePopup).toHaveScreenshot(`${context.name}-language.png`, {
@@ -85,6 +92,7 @@ for (const context of contexts) {
     await expect(statusPopup).toBeVisible();
     const selectedStatus = statusPopup.locator('[data-slot="select-item"][data-state="checked"]');
     await expect(selectedStatus).toHaveCount(1);
+    await settlePopupGeometry(statusPopup);
     const statusSurface = await measureSurfaceInset(statusPopup, selectedStatus);
     await expect(statusPopup).toHaveScreenshot(`${context.name}-all-statuses.png`, {
       animations: "disabled",

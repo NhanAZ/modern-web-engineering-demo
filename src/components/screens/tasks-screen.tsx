@@ -1,9 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { format, parseISO } from "date-fns";
-import { CalendarDays, ChevronLeft, ChevronRight, Ellipsis, List, Plus, Search, Trash2, Workflow } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, List, Plus, Search, Trash2, Workflow } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { AppPage, AppShell, PageHeading } from "@/components/app-shell";
@@ -36,6 +36,104 @@ const statusKey: Record<TaskStatus, "backlog" | "inProgress" | "inReview" | "don
   Backlog: "backlog", "In progress": "inProgress", "In review": "inReview", Done: "done",
 };
 const priorityOrder: Priority[] = ["High", "Medium", "Low"];
+
+function TaskStatusControl({ task, label, statusLabels, onChange }: { task: Task; label: string; statusLabels: Record<TaskStatus, string>; onChange: (status: TaskStatus) => void }) {
+  const [open, setOpen] = useState(false);
+  const fallbackTrigger = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) restoreFocus.current = true;
+    setOpen(nextOpen);
+  };
+
+  const restoreTriggerFocus = () => {
+    if (!restoreFocus.current) return;
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) fallbackTrigger.current?.focus();
+      restoreFocus.current = false;
+    });
+  };
+
+  if (!open) {
+    return (
+      <Button
+        ref={fallbackTrigger}
+        variant="outline"
+        size="default"
+        className="task-status-trigger w-[130px] justify-between font-normal"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={false}
+        onClick={() => setOpen(true)}
+      >
+        <span className="truncate">{statusLabels[task.status]}</span>
+        <ChevronDown className="size-4 text-muted-foreground" aria-hidden="true" />
+      </Button>
+    );
+  }
+
+  return (
+    <Select value={task.status} open={open} onOpenChange={handleOpenChange} onValueChange={(value) => onChange(value as TaskStatus)}>
+      <SelectTrigger className="task-status-trigger h-8 w-[130px]" aria-label={label}><SelectValue /></SelectTrigger>
+      <SelectContent onCloseAutoFocus={restoreTriggerFocus}>
+        {columns.map((status) => <SelectItem key={status} value={status}>{statusLabels[status]}</SelectItem>)}
+      </SelectContent>
+    </Select>
+  );
+}
+
+function TaskRowActions({ task, labels, onOpen, onEdit, onDelete }: {
+  task: Task;
+  labels: { actions: string; openDetails: string; editTask: string; deleteTask: string };
+  onOpen: (task: Task) => void;
+  onEdit: (task: Task) => void;
+  onDelete: (task: Task) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeFocusPolicy = useRef<"restore" | "skip">("restore");
+  const trigger = (onClick?: () => void) => (
+    <Button ref={triggerRef} variant="ghost" size="icon" aria-label={labels.actions} aria-haspopup="menu" aria-expanded={open} onClick={onClick}>
+      <Ellipsis aria-hidden="true" />
+    </Button>
+  );
+
+  if (!open) return trigger(() => setOpen(true));
+
+  return (
+    <DropdownMenu open={open} onOpenChange={(nextOpen) => {
+      if (nextOpen) closeFocusPolicy.current = "restore";
+      setOpen(nextOpen);
+    }}>
+      <DropdownMenuTrigger asChild>{trigger()}</DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-52" onCloseAutoFocus={(event) => {
+        if (closeFocusPolicy.current === "skip") {
+          event.preventDefault();
+          closeFocusPolicy.current = "restore";
+          return;
+        }
+        requestAnimationFrame(() => {
+          if (document.activeElement === document.body) triggerRef.current?.focus();
+        });
+      }}>
+        <DropdownMenuItem inset onSelect={() => {
+          closeFocusPolicy.current = "skip";
+          onOpen(task);
+        }}>{labels.openDetails}</DropdownMenuItem>
+        <DropdownMenuItem inset onSelect={() => {
+          closeFocusPolicy.current = "skip";
+          onEdit(task);
+        }}>{labels.editTask}</DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive" onSelect={() => {
+          closeFocusPolicy.current = "skip";
+          onDelete(task);
+        }}><Trash2 aria-hidden="true" />{labels.deleteTask}</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 function TaskDetailsSheet({ task, onClose, onEdit, onDelete, onMove }: { task: Task | null; onClose: () => void; onEdit: (task: Task) => void; onDelete: (task: Task) => void; onMove: (task: Task, status: TaskStatus) => void }) {
   const t = useTranslations("tasks");
@@ -89,6 +187,12 @@ function TasksContent() {
   const [editTask, setEditTask] = useState<Task | undefined>();
   const [deleteIds, setDeleteIds] = useState<string[]>([]);
   const pageSize = 8;
+  const statusLabels: Record<TaskStatus, string> = {
+    Backlog: c("backlog"),
+    "In progress": c("inProgress"),
+    "In review": c("inReview"),
+    Done: c("done"),
+  };
 
   useEffect(() => {
     try {
@@ -124,13 +228,6 @@ function TasksContent() {
   const toggleAll = (checked: boolean) => setSelected((current) => checked ? Array.from(new Set([...current, ...visible.map((task) => task.id)])) : current.filter((id) => !visible.some((task) => task.id === id)));
   const changeQuery = (value: string) => { setQuery(value); setPage(1); };
 
-  const taskActions = (task: Task) => (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={t("taskActions", { name: task.title })}><Ellipsis aria-hidden="true" /></Button></DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-52"><DropdownMenuItem inset onSelect={() => setDetails(task)}>{t("openDetails")}</DropdownMenuItem><DropdownMenuItem inset onSelect={() => setEditTask(task)}>{t("editTask")}</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" onSelect={() => setDeleteIds([task.id])}><Trash2 aria-hidden="true" />{t("deleteTask")}</DropdownMenuItem></DropdownMenuContent>
-    </DropdownMenu>
-  );
-
   return (
     <AppPage>
       <PageHeading title={t("title")} description={t("description")} action={<Button size="sm" onClick={() => window.dispatchEvent(new Event("daymark:new-task"))}><Plus aria-hidden="true" />{c("newTask")}</Button>} />
@@ -160,10 +257,10 @@ function TasksContent() {
                   <TableCell><div><Button className="task-title-button px-0" variant="link" onClick={() => setDetails(task)} aria-label={t("openTask", { name: task.title })}>{task.title}</Button><span className="block text-xs text-muted-foreground">{task.id}</span></div></TableCell>
                   <TableCell className="max-w-44 truncate text-muted-foreground">{task.project}</TableCell>
                   <TableCell><PriorityMark priority={task.priority} /></TableCell>
-                  <TableCell><Select value={task.status} onValueChange={(value) => setStatus(task, value as TaskStatus)}><SelectTrigger className="h-8 w-[130px]" aria-label={t("changeStatus", { name: task.title })}><SelectValue /></SelectTrigger><SelectContent>{columns.map((status) => <SelectItem key={status} value={status}>{c(statusKey[status])}</SelectItem>)}</SelectContent></Select></TableCell>
+                  <TableCell><TaskStatusControl task={task} label={t("changeStatus", { name: task.title })} statusLabels={statusLabels} onChange={(status) => setStatus(task, status)} /></TableCell>
                   <TableCell><span className="flex items-center gap-2 whitespace-nowrap"><PersonAvatar initials={task.initials} name={task.assignee} />{task.assignee.split(" ")[0]}</span></TableCell>
                   <TableCell className="whitespace-nowrap text-muted-foreground">{format(parseISO(`${task.dueDate}T12:00:00`), datePattern(locale as AppLocale), { locale: dateFnsLocale(locale) })}</TableCell>
-                  <TableCell className="text-right">{taskActions(task)}</TableCell>
+                  <TableCell className="text-right"><TaskRowActions task={task} labels={{ actions: t("taskActions", { name: task.title }), openDetails: t("openDetails"), editTask: t("editTask"), deleteTask: t("deleteTask") }} onOpen={setDetails} onEdit={setEditTask} onDelete={(selectedTask) => setDeleteIds([selectedTask.id])} /></TableCell>
                 </TableRow>
               ))}</TableBody>
             </Table>
@@ -177,11 +274,11 @@ function TasksContent() {
         </Tabs>
       </section>
 
-      <TaskDetailsSheet task={details} onClose={() => setDetails(null)} onEdit={(task) => { setDetails(null); setEditTask(task); }} onDelete={(task) => setDeleteIds([task.id])} onMove={setStatus} />
+      {details && <TaskDetailsSheet task={details} onClose={() => setDetails(null)} onEdit={(task) => { setDetails(null); setEditTask(task); }} onDelete={(task) => setDeleteIds([task.id])} onMove={setStatus} />}
       {editTask && <TaskEditorDialog open onOpenChange={(open) => !open && setEditTask(undefined)} task={editTask} key={editTask.id} />}
-      <AlertDialog open={deleteIds.length > 0} onOpenChange={(open) => !open && setDeleteIds([])}>
+      {deleteIds.length > 0 && <AlertDialog open onOpenChange={(open) => !open && setDeleteIds([])}>
         <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{deleteIds.length === 1 ? t("deleteTaskTitle") : t("deleteTasksTitle")}</AlertDialogTitle><AlertDialogDescription>{deleteIds.length === 1 ? t("deleteTaskDescription", { name: tasks.find((task) => task.id === deleteIds[0])?.title ?? "" }) : t("deleteTasksDescription", { count: deleteIds.length })}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>{c("cancel")}</AlertDialogCancel><AlertDialogAction onClick={deleteSelected}>{t("deleteTask")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent>
-      </AlertDialog>
+      </AlertDialog>}
     </AppPage>
   );
 }

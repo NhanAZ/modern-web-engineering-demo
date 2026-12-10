@@ -240,7 +240,7 @@ test("DataTable headings align with content anchors by column semantics", async 
     tasks: [
       { label: "project text", column: 3, selector: "td", kind: "text" },
       { label: "priority icon", column: 4, selector: ".priority-mark > span", kind: "surface" },
-      { label: "status control boundary", column: 5, selector: "[data-slot='select-trigger']", kind: "surface" },
+      { label: "status control boundary", column: 5, selector: ".task-status-trigger", kind: "surface" },
       { label: "assignee avatar", column: 6, selector: "[data-slot='avatar']", kind: "surface" },
       { label: "due-date text", column: 7, selector: "td", kind: "text" },
     ],

@@ -272,7 +272,7 @@ a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ring); 
 .task-editor-body { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; }
 .task-editor-dialog [data-slot="dialog-footer"] { margin-top: 4px; }
 .task-details-sheet { width: 100%; min-height: 0; overflow: hidden; }
-.task-details-body { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; padding-inline: 16px; }
+.task-details-body { scrollbar-gutter: stable; }
 .task-details-content { display: grid; gap: 16px; }
 .task-details-sheet [data-slot="sheet-footer"] { flex-direction: row; flex-wrap: wrap; align-items: center; }
 

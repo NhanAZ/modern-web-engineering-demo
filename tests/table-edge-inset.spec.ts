@@ -186,7 +186,13 @@ test("Projects and Tasks table edge visuals match reviewed baselines", async ({ 
     for (const variant of variants) {
       await prepare(page, route, variant.locale, variant.theme, 1440);
       const surface = page.locator(route === "projects" ? "section.surface:has(.project-table-wrap)" : "section.surface:has(.task-table-wrap)");
-      await expect(surface).toHaveScreenshot(`${route}-table-edges-${variant.locale}-${variant.theme}.png`, { animations: "disabled" });
+      // The visual baseline is reviewed on Windows while deployment CI renders on Linux.
+      // Geometry assertions above remain strict; this tolerance absorbs small cross-platform
+      // glyph rasterization and viewport-width differences without hiding layout regressions.
+      await expect(surface).toHaveScreenshot(`${route}-table-edges-${variant.locale}-${variant.theme}.png`, {
+        animations: "disabled",
+        maxDiffPixelRatio: 0.025,
+      });
     }
   }
 });

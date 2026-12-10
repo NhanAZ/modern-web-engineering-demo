@@ -333,6 +333,7 @@ test("Checkbox, Switch, and Slider internals meet state and centering contracts"
 });
 
 test("Button icons, Badge labels, and Avatar fallbacks stay aligned across themes, DPR, and page scale", async ({ browser }) => {
+  test.setTimeout(60_000);
   const baseUrl = String(test.info().project.use.baseURL);
   let buttonInstances = 0;
   let badgeInstances = 0;

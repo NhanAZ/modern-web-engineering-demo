@@ -52,6 +52,53 @@ async function chooseTheme(page: Page, locale: VisualContext["locale"], theme: V
   else await expect(page.locator("html")).not.toHaveClass(/dark/);
 }
 
+async function expectOneInteractiveItemState(items: Locator, label: string) {
+  const states = await items.evaluateAll((nodes) => nodes.map((node) => {
+    const element = node as HTMLElement;
+    const style = getComputedStyle(element);
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = style.backgroundColor;
+    context.fillRect(0, 0, 1, 1);
+    return {
+      text: element.textContent?.trim(),
+      active: element.matches(":focus, [data-highlighted]"),
+      background: style.backgroundColor,
+      alpha: context.getImageData(0, 0, 1, 1).data[3],
+    };
+  }));
+  const activeItems = states.filter((item) => item.active);
+  expect(activeItems, `${label}: exactly one item should receive keyboard focus/highlight`).toHaveLength(1);
+  const accent = await items.first().evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.position = "fixed";
+    probe.style.visibility = "hidden";
+    probe.style.backgroundColor = "var(--accent)";
+    document.body.append(probe);
+    const color = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return color;
+  });
+  expect(activeItems[0].background, `${label}: highlighted item must use the semantic accent surface`).toBe(accent);
+  for (const item of states.filter((state) => !state.active)) {
+    expect(item.alpha, `${label}: inactive ${item.text} must not paint a merged surface`).toBe(0);
+  }
+}
+
+async function expectNoPaintedInteractiveItems(items: Locator, label: string) {
+  const backgrounds = await items.evaluateAll((nodes) => nodes.map((node) => {
+    const style = getComputedStyle(node);
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = style.backgroundColor;
+    context.fillRect(0, 0, 1, 1);
+    return { text: node.textContent?.trim(), alpha: context.getImageData(0, 0, 1, 1).data[3] };
+  }));
+  for (const item of backgrounds) {
+    expect(item.alpha, `${label}: idle ${item.text} must remain unpainted`).toBe(0);
+  }
+}
+
 async function expectPopupOutsideTrigger(
   page: Page,
   trigger: Locator,
@@ -151,9 +198,18 @@ async function openAndCheckSelect(
   await trigger.click();
   const popup = page.getByRole("listbox");
   await expect(popup, `${label}: Select popup must open`).toBeVisible();
+  const items = popup.locator('[data-slot="select-item"]');
+  await expect(items, `${label}: Select items must render`).not.toHaveCount(0);
+  await expectOneInteractiveItemState(items, `${label} initial Select state`);
+  const checkedItems = popup.locator('[data-slot="select-item"][data-state="checked"]');
+  await expect(checkedItems, `${label}: persistent Select value remains independent from keyboard highlight`).toHaveCount(1);
+  const checkedText = await checkedItems.innerText();
   const alignmentMode = await popup.getAttribute("data-align-trigger");
   expect(alignmentMode, `${label}: shared Select must use trigger-edge positioning`).toBe("false");
   const gap = await expectPopupOutsideTrigger(page, trigger, popup, label, context, screenshotPath);
+  await page.keyboard.press("ArrowDown");
+  await expectOneInteractiveItemState(items, `${label} keyboard Select state`);
+  await expect(checkedItems, `${label}: moving the highlight must not change the chosen value`).toHaveText(checkedText);
   await page.keyboard.press("Escape");
   await expect(popup, `${label}: Escape must close the Select popup`).toBeHidden();
   return gap;
@@ -195,6 +251,8 @@ async function checkDropdownMenuInstances(
     await trigger.click();
     const menu = page.getByRole("menu").last();
     await expect(menu, `${routeLabel} DropdownMenu ${index + 1} must open`).toBeVisible();
+    const items = menu.locator('[role^="menuitem"]');
+    await expectNoPaintedInteractiveItems(items, `${routeLabel} DropdownMenu ${index + 1} default state`);
     await expectPopupOutsideTrigger(
       page,
       trigger,
@@ -203,6 +261,10 @@ async function checkDropdownMenuInstances(
       context,
       index === 0 ? screenshotPath : undefined,
     );
+    if (await items.count()) {
+      await page.keyboard.press("ArrowDown");
+      await expectOneInteractiveItemState(items, `${routeLabel} DropdownMenu ${index + 1} keyboard state`);
+    }
     await page.keyboard.press("Escape");
     await expect(menu, `${routeLabel} DropdownMenu ${index + 1} must close with Escape`).toBeHidden();
   }

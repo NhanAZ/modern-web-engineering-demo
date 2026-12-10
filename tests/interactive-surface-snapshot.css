@@ -1,0 +1,11 @@
+[data-slot="command-item"] {
+  color: transparent !important;
+}
+
+[data-slot="command-item"] svg {
+  opacity: 0 !important;
+}
+
+[cmdk-group-heading] {
+  color: transparent !important;
+}

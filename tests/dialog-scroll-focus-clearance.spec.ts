@@ -12,12 +12,29 @@ async function setTheme(page: Page, locale: (typeof locales)[number], theme: "li
   else await expect(page.locator("html")).not.toHaveClass(/dark/);
 }
 
-async function settleLayout(page: Page) {
+async function settleLayout(page: Page, stableElementSelector?: string) {
   await page.evaluate(async () => {
     await document.fonts.ready;
-    await Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => undefined)));
-    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    let stableFrames = 0;
+    for (let frame = 0; frame < 20 && stableFrames < 2; frame += 1) {
+      await nextFrame();
+      const activeAnimations = document.getAnimations().filter((animation) => animation.playState === "running");
+      if (activeAnimations.length > 0) {
+        stableFrames = 0;
+        await Promise.all(activeAnimations.map((animation) => animation.finished.catch(() => undefined)));
+      } else {
+        stableFrames += 1;
+      }
+    }
+    await nextFrame();
   });
+  if (stableElementSelector) {
+    await expect.poll(() => page.locator(stableElementSelector).evaluate((element) => {
+      const node = element as HTMLElement;
+      return Math.abs(node.getBoundingClientRect().width - node.offsetWidth);
+    })).toBeLessThan(0.5);
+  }
 }
 
 for (const locale of locales) {
@@ -27,7 +44,7 @@ for (const locale of locales) {
       await page.goto(`${locale.prefix}tasks/`);
       await setTheme(page, locale, theme);
       await page.getByRole("button", { name: locale.newTask }).click();
-      await settleLayout(page);
+      await settleLayout(page, ".task-editor-dialog");
       const dialog = page.locator(".task-editor-dialog");
       const body = dialog.locator('[data-slot="dialog-body"]');
       const title = dialog.locator("#task-title");

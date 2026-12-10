@@ -60,6 +60,24 @@ function ShowcaseContent() {
 
         <section className="surface surface-content showcase-section"><h2>{t("states")}</h2><p>{t("toastBody")}</p><div className="mt-5 grid gap-3 sm:grid-cols-3"><div className="rounded-md border border-border p-3"><p className="text-sm font-medium">{c("loading")}</p><Skeleton className="mt-3 h-3 w-2/3" /><Skeleton className="mt-2 h-3 w-full" /><Skeleton className="mt-2 h-3 w-4/5" /></div><div className="rounded-md border border-border p-3"><p className="text-sm font-medium">{c("empty")}</p><Button className="mt-3" size="sm" variant="outline" onClick={() => toast.message(t("nothingHere"))}>{t("nothingHere")}</Button></div><div className="rounded-md border border-border p-3"><p className="text-sm font-medium">{c("error")}</p><Button className="mt-3" size="sm" variant="outline" onClick={() => toast.success(c("success"))}>{t("retry")}</Button></div></div><div className="mt-5 flex items-center gap-3"><LoaderCircle className="size-4 animate-spin text-muted-foreground" aria-label={c("loading")} /><span className="text-sm text-muted-foreground">{c("loading")}</span></div></section>
 
+        <section className="surface surface-content showcase-section" aria-labelledby="toast-surface-title">
+          <h2 id="toast-surface-title">{t("toastSurfaceTitle")}</h2>
+          <p>{t("toastSurfaceDescription")}</p>
+          <div className="showcase-controls mt-5" data-testid="toast-showcase-controls">
+            <Button data-testid="toast-success" variant="outline" onClick={() => toast.success(t("toastSuccessTitle"), { description: t("toastBody"), duration: 10000 })}>{t("showSuccess")}</Button>
+            <Button data-testid="toast-info" variant="outline" onClick={() => toast.info(t("toastInfoTitle"), { description: t("toastBody"), duration: 10000 })}>{t("showInfo")}</Button>
+            <Button data-testid="toast-warning" variant="outline" onClick={() => toast.warning(t("toastWarningTitle"), { description: t("toastBody"), duration: 10000 })}>{t("showWarning")}</Button>
+            <Button data-testid="toast-error" variant="outline" onClick={() => toast.error(t("toastErrorTitle"), { description: t("toastBody"), duration: 10000 })}>{t("showError")}</Button>
+            <Button data-testid="toast-loading" variant="outline" onClick={() => toast.loading(t("toastLoadingTitle"), { description: t("toastBody"), id: "showcase-loading-toast", duration: Infinity })}>{t("showLoading")}</Button>
+            <Button data-testid="toast-dismiss-loading" variant="outline" onClick={() => toast.dismiss("showcase-loading-toast")}>{t("dismissLoading")}</Button>
+            <Button data-testid="toast-long" variant="outline" onClick={() => toast.info(t("toastLongTitle"), { description: t("toastLongBody"), duration: 10000 })}>{t("showLongToast")}</Button>
+            <Button data-testid="toast-duplicates" variant="outline" onClick={() => {
+              toast.success(t("toastDuplicateTitle"), { description: t("toastBody"), duration: 10000 });
+              toast.success(t("toastDuplicateTitle"), { description: t("toastBody"), duration: 10000 });
+            }}>{t("showDuplicates")}</Button>
+          </div>
+        </section>
+
         <section className="surface surface-content showcase-section sm:col-span-2"><h2>{t("tabs")}</h2><Tabs defaultValue="overview" className="mt-4"><TabsList><TabsTrigger value="overview">{t("tabOverview")}</TabsTrigger><TabsTrigger value="members">{t("tabMembers")}</TabsTrigger></TabsList><TabsContent value="overview" className="mt-4 text-sm text-muted-foreground">{t("description")}</TabsContent><TabsContent value="members" className="mt-4 text-sm text-muted-foreground">{t("memberCount")}</TabsContent></Tabs><Accordion type="single" collapsible className="mt-5 max-w-2xl"><AccordionItem value="theme"><AccordionTrigger>{t("menuTheme")}</AccordionTrigger><AccordionContent>{t("menuTheme")}</AccordionContent></AccordionItem></Accordion><div className="mt-5 overflow-hidden rounded-md border border-border"><Table><TableHeader><TableRow><TableHead>{t("table")}</TableHead><TableHead>{c("status")}</TableHead><TableHead>{c("actions")}</TableHead></TableRow></TableHeader><TableBody><TableRow><TableCell>Dropdown</TableCell><TableCell><StatusBadge status="In review" /></TableCell><TableCell>{t("focused")}</TableCell></TableRow><TableRow><TableCell>Switch</TableCell><TableCell><StatusBadge status="On track" /></TableCell><TableCell>{t("focused")}</TableCell></TableRow></TableBody></Table></div></section>
       </div>
     </AppPage>

@@ -127,7 +127,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     <ThemeContext.Provider value={{ theme, setTheme }}>
       <DataContext.Provider value={value}>
         {children}
-        <Toaster position="bottom-right" closeButton richColors theme={theme === "system" ? undefined : theme} />
+        <Toaster position="bottom-right" closeButton theme={theme} />
       </DataContext.Provider>
     </ThemeContext.Provider>
   );

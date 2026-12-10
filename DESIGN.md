@@ -97,6 +97,7 @@ Semantic state tokens use restrained success, warning, information, and danger h
 
 - System, Light, and Dark use the same semantic token names. Dark mode uses layered charcoal neutrals rather than pure black.
 - Every overlay reads the shared popover/background/foreground tokens. Do not add a page-local popup palette.
+- Sonner toasts use the `popover`, `popover-foreground`, `border`, and `muted-foreground` tokens for their shared surface and copy. Success, information, warning, and error remain identifiable through semantic icon colors; avoid rich saturated toast fills by default. The close button has a 24px hit area, visible semantic focus, and Sonner's intentional corner overlap must remain clear of the viewport.
 - Text and state indicators meet WCAG AA contrast targets. Never signal a state by color alone.
 - Use semantic headings, labeled fields, named icon buttons, visible keyboard focus, keyboard-operable menus/dialogs, and touch-sized primary actions.
 - Set the document language to `en-US`, `en-GB`, or `vi-VN` for the active static locale route.

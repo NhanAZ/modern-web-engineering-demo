@@ -97,11 +97,11 @@ function ProjectsContent() {
   const rowActions = (project: Project) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={t("rowActions", { name: project.name })}><Ellipsis aria-hidden="true" /></Button></DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-44">
+      <DropdownMenuContent align="end" className="min-w-56">
         <DropdownMenuItem asChild><LocalizedLink href="/tasks/"><FolderKanban aria-hidden="true" />{t("viewProjectTasks")}</LocalizedLink></DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => void copyInvite(project)}>{t("copyProjectLink")}</DropdownMenuItem>
+        <DropdownMenuItem inset onSelect={() => void copyInvite(project)}>{t("copyProjectLink")}</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setDeleteIds([project.id])}><Trash2 aria-hidden="true" />{c("delete")}</DropdownMenuItem>
+        <DropdownMenuItem variant="destructive" onSelect={() => setDeleteIds([project.id])}><Trash2 aria-hidden="true" />{c("delete")}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

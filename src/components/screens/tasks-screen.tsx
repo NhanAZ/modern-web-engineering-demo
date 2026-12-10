@@ -40,7 +40,7 @@ function TaskDetailsSheet({ task, onClose, onEdit, onDelete, onMove }: { task: T
           <SheetHeader>
             <div className="flex items-center justify-between gap-4 pr-7">
               <span className="text-xs text-muted-foreground">{task.id} · {task.project}</span>
-              <DropdownMenu open={actionsOpen} onOpenChange={setActionsOpen}><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={c("taskActions")}><Ellipsis aria-hidden="true" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => { setActionsOpen(false); onEdit(task); }}>{t("editTask")}</DropdownMenuItem><DropdownMenuItem onSelect={async () => { try { await navigator.clipboard.writeText(task.id); toast.success(t("taskIdCopied")); } catch { toast.error(t("taskIdCopyFailed")); } }}>{t("copyTaskId")}</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => onDelete(task)}><Trash2 aria-hidden="true" />{t("deleteTask")}</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
+              <DropdownMenu open={actionsOpen} onOpenChange={setActionsOpen}><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={c("taskActions")}><Ellipsis aria-hidden="true" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="min-w-52"><DropdownMenuItem inset onSelect={() => { setActionsOpen(false); onEdit(task); }}>{t("editTask")}</DropdownMenuItem><DropdownMenuItem inset onSelect={async () => { try { await navigator.clipboard.writeText(task.id); toast.success(t("taskIdCopied")); } catch { toast.error(t("taskIdCopyFailed")); } }}>{t("copyTaskId")}</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" onSelect={() => onDelete(task)}><Trash2 aria-hidden="true" />{t("deleteTask")}</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
             </div>
             <SheetTitle className="text-xl leading-snug tracking-tight">{task.title}</SheetTitle>
             <SheetDescription>{task.description || t("noDescription")}</SheetDescription>
@@ -57,7 +57,7 @@ function TaskDetailsSheet({ task, onClose, onEdit, onDelete, onMove }: { task: T
               <div className="border-t border-border pt-4"><p className="text-sm font-medium">{t("activity")}</p><div className="activity-item mt-3 rounded-md bg-muted/50"><PersonAvatar initials={task.initials} name={task.assignee} /><div><p className="activity-copy">{t("activityLine", { name: task.assignee })}</p><p className="activity-meta">{t("statusChanged", { status: c(statusKey[task.status]) })}</p></div></div></div>
             </div>
           </SheetBody>
-          <SheetFooter className="task-details-footer mt-auto"><Button variant="outline" className="mr-auto text-destructive" onClick={() => onDelete(task)}><Trash2 aria-hidden="true" />{t("deleteTask")}</Button><Button variant="outline" onClick={onClose}>{c("close")}</Button><Button onClick={() => onEdit(task)}>{t("editTask")}</Button></SheetFooter>
+          <SheetFooter className="task-details-footer mt-auto"><Button variant="destructive" className="mr-auto" onClick={() => onDelete(task)}><Trash2 aria-hidden="true" />{t("deleteTask")}</Button><Button variant="outline" onClick={onClose}>{c("close")}</Button><Button onClick={() => onEdit(task)}>{t("editTask")}</Button></SheetFooter>
         </>}
       </SheetContent>
     </Sheet>
@@ -149,7 +149,7 @@ function TasksContent() {
   const taskActions = (task: Task) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={t("taskActions", { name: task.title })}><Ellipsis aria-hidden="true" /></Button></DropdownMenuTrigger>
-      <DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => setDetails(task)}>{t("openDetails")}</DropdownMenuItem><DropdownMenuItem onSelect={() => setEditTask(task)}>{t("editTask")}</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setDeleteIds([task.id])}><Trash2 aria-hidden="true" />{t("deleteTask")}</DropdownMenuItem></DropdownMenuContent>
+      <DropdownMenuContent align="end" className="min-w-52"><DropdownMenuItem inset onSelect={() => setDetails(task)}>{t("openDetails")}</DropdownMenuItem><DropdownMenuItem inset onSelect={() => setEditTask(task)}>{t("editTask")}</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" onSelect={() => setDeleteIds([task.id])}><Trash2 aria-hidden="true" />{t("deleteTask")}</DropdownMenuItem></DropdownMenuContent>
     </DropdownMenu>
   );
 

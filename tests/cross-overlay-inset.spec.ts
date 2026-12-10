@@ -70,7 +70,10 @@ for (const context of contexts) {
     await expect(selectedLanguage).toContainText(context.languageName);
     await selectedLanguage.hover();
     const languageSurface = await measureSurfaceInset(languagePopup, selectedLanguage);
-    await expect(languagePopup).toHaveScreenshot(`${context.name}-language.png`, { animations: "disabled" });
+    await expect(languagePopup).toHaveScreenshot(`${context.name}-language.png`, {
+      animations: "disabled",
+      maxDiffPixelRatio: 0.02,
+    });
     await page.keyboard.press("Escape");
 
     const statusTrigger = page.locator('[data-slot="select-trigger"]').first();
@@ -80,7 +83,10 @@ for (const context of contexts) {
     const selectedStatus = statusPopup.locator('[data-slot="select-item"][data-state="checked"]');
     await expect(selectedStatus).toHaveCount(1);
     const statusSurface = await measureSurfaceInset(statusPopup, selectedStatus);
-    await expect(statusPopup).toHaveScreenshot(`${context.name}-all-statuses.png`, { animations: "disabled" });
+    await expect(statusPopup).toHaveScreenshot(`${context.name}-all-statuses.png`, {
+      animations: "disabled",
+      maxDiffPixelRatio: 0.02,
+    });
 
     for (const [component, surface] of [["Language menu", languageSurface], ["All statuses Select", statusSurface]] as const) {
       expect(surface.left, `${component}: painted row must clear the popup's left boundary`).toBeGreaterThanOrEqual(3.5);

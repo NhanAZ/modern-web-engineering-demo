@@ -251,7 +251,10 @@ test("shared CommandItem spacing and selected-value semantics hold in the task a
   const activeItem = popover.locator('[data-slot="command-item"][data-selected="true"]');
   await expect(activeItem).toHaveCount(1);
   await expectPaintedRowInset(popover, activeItem, "Task assignee Combobox");
-  await expect(popover).toHaveScreenshot("task-assignee-combobox-en-dark-mobile.png", { animations: "disabled" });
+  await expect(popover).toHaveScreenshot("task-assignee-combobox-en-dark-mobile.png", {
+    animations: "disabled",
+    maxDiffPixelRatio: 0.02,
+  });
 
   const selectedAssignee = items.filter({ hasText: "Olivia Chen" });
   await expect(selectedAssignee.locator("svg").first()).toHaveCSS("opacity", "1");

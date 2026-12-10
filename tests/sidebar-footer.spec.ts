@@ -1,0 +1,142 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+const copy = {
+  en: {
+    themeButton: "Choose color theme",
+    light: "Light",
+    dark: "Dark",
+    account: "Account: Olivia Chen",
+    menuSettings: "Settings",
+    help: "Help center",
+    signOut: "Sign out",
+    mobileNavigation: "Open navigation",
+  },
+  vi: {
+    themeButton: "Chọn giao diện màu",
+    light: "Sáng",
+    dark: "Tối",
+    account: "Tài khoản: Olivia Chen",
+    menuSettings: "Cài đặt",
+    help: "Trung tâm trợ giúp",
+    signOut: "Đăng xuất",
+    mobileNavigation: "Mở điều hướng",
+  },
+} as const;
+
+async function centerDelta(first: Locator, second: Locator, axis: "x" | "y") {
+  const [a, b] = await Promise.all([first.boundingBox(), second.boundingBox()]);
+  expect(a, "first alignment box should be visible").not.toBeNull();
+  expect(b, "second alignment box should be visible").not.toBeNull();
+  const aCenter = axis === "x" ? a!.x + a!.width / 2 : a!.y + a!.height / 2;
+  const bCenter = axis === "x" ? b!.x + b!.width / 2 : b!.y + b!.height / 2;
+  return Math.abs(aCenter - bCenter);
+}
+
+async function selectTheme(page: Page, locale: "en" | "vi", theme: "light" | "dark") {
+  await page.getByRole("button", { name: copy[locale].themeButton }).click();
+  await page.getByRole("menuitemradio", { name: theme === "light" ? copy[locale].light : copy[locale].dark }).click();
+  if (theme === "dark") await expect(page.locator("html")).toHaveClass(/dark/);
+  else await expect(page.locator("html")).not.toHaveClass(/dark/);
+}
+
+async function inspectDesktopFooter(page: Page, locale: "en" | "vi", theme: "light" | "dark") {
+  const footer = page.locator(".desktop-rail footer.rail-bottom");
+  const note = footer.locator('[role="note"]');
+  const iconFrame = note.locator(".rail-tip-mark");
+  const infoIcon = iconFrame.locator("svg");
+  const copyBlock = note.locator(".rail-tip-copy");
+  const account = footer.getByRole("button", { name: copy[locale].account });
+  const avatar = account.locator('[data-slot="avatar"]');
+  const identity = account.locator(".account-trigger-copy");
+  const chevron = account.locator(":scope > svg");
+
+  await expect(footer).toBeVisible();
+  await expect(note).toContainText(locale === "en" ? "Demo only" : "Bản demo");
+  await expect(infoIcon).toHaveAttribute("aria-hidden", "true");
+  await expect(iconFrame).toHaveCSS("width", "32px");
+  await expect(iconFrame).toHaveCSS("height", "32px");
+  await expect(account).toHaveCSS("min-height", "48px");
+  await expect(avatar).toHaveAttribute("data-size", "default");
+  await expect(identity.locator(".account-trigger-name")).toHaveText("Olivia Chen");
+  await expect(identity.locator(".account-trigger-email")).toHaveText("olivia@daymark.studio");
+  await expect(chevron).toBeVisible();
+
+  expect(await centerDelta(iconFrame, infoIcon, "x"), "informational icon centers in its frame horizontally").toBeLessThanOrEqual(1);
+  expect(await centerDelta(iconFrame, infoIcon, "y"), "informational icon centers in its frame vertically").toBeLessThanOrEqual(1);
+  expect(await centerDelta(iconFrame, copyBlock, "y"), "notice copy aligns with its icon row").toBeLessThanOrEqual(1);
+  expect(await centerDelta(iconFrame, avatar, "x"), "notice icon and account avatar share a horizontal center").toBeLessThanOrEqual(1);
+  expect(await centerDelta(avatar, identity, "y"), "account identity aligns with the avatar row").toBeLessThanOrEqual(1);
+  expect(await centerDelta(avatar, chevron, "y"), "account chevron aligns with the avatar row").toBeLessThanOrEqual(1);
+
+  const insets = await page.evaluate(() => {
+    const footer = document.querySelector(".desktop-rail footer.rail-bottom")!;
+    const icon = footer.querySelector(".rail-tip-mark")!.getBoundingClientRect();
+    const note = footer.querySelector('[role="note"]')!.getBoundingClientRect();
+    const account = footer.querySelector(".account-trigger-rail")!;
+    const accountRect = account.getBoundingClientRect();
+    const avatarRect = account.querySelector('[data-slot="avatar"]')!.getBoundingClientRect();
+    const email = account.querySelector(".account-trigger-email")!;
+    return {
+      noteStart: icon.left - note.left,
+      accountStart: avatarRect.left - accountRect.left,
+      notePadding: getComputedStyle(footer.querySelector('[role="note"]')!).paddingInlineStart,
+      accountPadding: getComputedStyle(account).paddingInlineStart,
+      emailOverflows: email.scrollWidth > email.clientWidth,
+    };
+  });
+  expect(insets.noteStart).toBe(8);
+  expect(insets.accountStart).toBe(8);
+  expect(insets.notePadding).toBe("8px");
+  expect(insets.accountPadding).toBe("7px");
+  expect(insets.emailOverflows).toBe(false);
+  await footer.screenshot({ path: `screenshots/components/sidebar-footer-${locale}-${theme}.png` });
+
+  const mutedSurface = await page.evaluate((resolvedTheme) => {
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = resolvedTheme === "dark" ? "color-mix(in oklab, var(--muted) 50%, transparent)" : "var(--muted)";
+    document.body.append(probe);
+    const value = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return value;
+  }, theme);
+  await account.hover();
+  await expect(account).toHaveCSS("background-color", mutedSurface);
+  await page.keyboard.press("Escape");
+  await account.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitem", { name: copy[locale].menuSettings })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: copy[locale].help })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: copy[locale].signOut })).toBeVisible();
+  await page.keyboard.press("Escape");
+}
+
+test("desktop sidebar footer keeps the notice and account control on a shared alignment grid", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  for (const locale of ["en", "vi"] as const) {
+    for (const theme of ["light", "dark"] as const) {
+      await page.goto(locale === "vi" ? "vi/settings/" : "settings/");
+      await selectTheme(page, locale, theme);
+      await inspectDesktopFooter(page, locale, theme);
+    }
+  }
+});
+
+test("mobile navigation keeps a full-width account footer and functional account menu", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("settings/");
+  await page.getByRole("button", { name: copy.en.mobileNavigation }).click();
+
+  const sheet = page.locator(".mobile-nav-sheet");
+  const account = sheet.getByRole("button", { name: copy.en.account });
+  await expect(account).toBeVisible();
+  const [sheetBox, accountBox] = await Promise.all([sheet.boundingBox(), account.boundingBox()]);
+  expect(sheetBox).not.toBeNull();
+  expect(accountBox).not.toBeNull();
+  expect(accountBox!.width).toBeGreaterThan(200);
+  expect(accountBox!.x).toBeGreaterThanOrEqual(sheetBox!.x - 1);
+  expect(accountBox!.x + accountBox!.width).toBeLessThanOrEqual(sheetBox!.x + sheetBox!.width + 1);
+  await expect(account.locator('[data-slot="avatar"]')).toHaveCSS("width", "32px");
+  await account.click();
+  await expect(page.getByRole("menuitem", { name: copy.en.help })).toBeVisible();
+  await page.screenshot({ path: "screenshots/components/sidebar-account-mobile.png" });
+});

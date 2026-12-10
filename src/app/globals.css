@@ -173,14 +173,21 @@ a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ring); 
 .nav-link svg { width: 16px; height: 16px; stroke-width: 1.8; }
 .nav-link:hover { background: var(--accent); color: var(--accent-foreground); }
 .nav-link-active { background: var(--accent); color: var(--foreground); font-weight: 550; }
-.rail-bottom { display: grid; gap: 12px; margin-top: auto; }
-.rail-tip { display: flex; align-items: flex-start; gap: 10px; border-top: 1px solid var(--sidebar-border); padding: 14px 8px 4px; }
-.rail-tip-mark { display: grid; width: 26px; height: 26px; flex: 0 0 26px; place-items: center; color: var(--muted-foreground); line-height: 0; }
+.rail-bottom { display: grid; gap: 8px; margin-top: auto; }
+.rail-tip { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--sidebar-border); padding: 10px 8px 8px; }
+.rail-tip-mark { display: grid; width: 32px; height: 32px; flex: 0 0 32px; place-items: center; color: var(--muted-foreground); line-height: 0; }
 .rail-tip-mark svg { display: block; width: 16px; height: 16px; }
-.rail-tip p { margin: 0; font-size: 12px; font-weight: 550; }
-.rail-tip span:last-child { display: block; margin-top: 3px; color: var(--muted-foreground); font-size: 11px; }
+.rail-tip-copy { display: grid; min-width: 0; gap: 2px; }
+.rail-tip p { margin: 0; font-size: 12px; font-weight: 550; line-height: 16px; }
+.rail-tip-copy > span { color: var(--muted-foreground); font-size: 11px; line-height: 14px; }
 .account-trigger { justify-content: flex-start; }
 .account-trigger [data-slot="avatar"] { width: 30px; height: 30px; }
+.account-trigger-rail { width: 100%; min-height: 48px; height: auto; gap: 8px; justify-content: flex-start; padding: 6px 7px; text-align: left; }
+.account-trigger-rail [data-slot="avatar"] { width: 32px; height: 32px; }
+.account-trigger-copy { display: grid; min-width: 0; flex: 1; gap: 2px; }
+.account-trigger-name { overflow: hidden; color: var(--foreground); font-size: 12px; font-weight: 550; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.account-trigger-email { overflow: hidden; color: var(--muted-foreground); font-size: 11px; line-height: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.account-trigger-rail > svg { width: 14px; height: 14px; flex: 0 0 14px; color: var(--muted-foreground); }
 .workspace-area { min-width: 0; }
 .workspace-topbar { position: sticky; z-index: 20; top: 0; display: flex; min-height: 62px; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--border); background: var(--background); padding: 0 28px; }
 .topbar-leading, .topbar-actions { display: flex; min-width: 0; align-items: center; gap: 8px; }

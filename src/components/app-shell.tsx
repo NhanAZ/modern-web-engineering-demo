@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowUpRight, Bell, CircleHelp, LayoutDashboard, ListTodo, LogOut, Menu, Plus, Search, Settings2, FolderKanban } from "lucide-react";
+import { Bell, ChevronUp, CircleHelp, Info, LayoutDashboard, ListTodo, LogOut, Menu, Plus, Search, Settings2, FolderKanban } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/command";
@@ -116,15 +116,25 @@ function NotificationsMenu() {
   );
 }
 
-function AccountMenu() {
+function AccountMenu({ layout = "compact" }: { layout?: "compact" | "sidebar" }) {
   const t = useTranslations("common");
   const s = useTranslations("shell");
   const { profile } = useWorkspaceData();
+  const showIdentity = layout === "sidebar";
   const initials = profile.name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="account-trigger" aria-label={t("account")}><PersonAvatar initials={initials || "OC"} name={profile.name} /></Button>
+        <Button
+          variant="ghost"
+          size={showIdentity ? "default" : "icon"}
+          className={showIdentity ? "account-trigger account-trigger-rail" : "account-trigger"}
+          aria-label={showIdentity ? `${t("account")}: ${profile.name}` : t("account")}
+        >
+          <PersonAvatar initials={initials || "OC"} name={profile.name} />
+          {showIdentity && <span className="account-trigger-copy"><span className="account-trigger-name">{profile.name}</span><span className="account-trigger-email">{profile.email}</span></span>}
+          {showIdentity && <ChevronUp aria-hidden="true" />}
+        </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel className="font-normal">
@@ -175,10 +185,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside className="desktop-rail">
         <div className="rail-top"><Brand href="/dashboard/" /><span className="workspace-chip">{s("workspaceName")}</span></div>
         <Navigation />
-        <div className="rail-bottom">
-          <div className="rail-tip"><span className="rail-tip-mark" aria-hidden="true"><ArrowUpRight /></span><div><p>{t("demoOnly")}</p><span>{s("keyboardHint")}</span></div></div>
-          <AccountMenu />
-        </div>
+        <footer className="rail-bottom">
+          <div className="rail-tip" role="note"><span className="rail-tip-mark" aria-hidden="true"><Info /></span><div className="rail-tip-copy"><p>{t("demoOnly")}</p><span>{s("keyboardHint")}</span></div></div>
+          <AccountMenu layout="sidebar" />
+        </footer>
       </aside>
 
       <div className="workspace-area">
@@ -190,7 +200,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <SheetHeader><SheetTitle><Brand href="/dashboard/" /></SheetTitle></SheetHeader>
                 <Navigation onNavigate={() => setMobileOpen(false)} ariaLabel={s("mobileNavigation")} />
                 <div className="mobile-preferences"><span>{t("language")}</span><LocaleSwitcher className="w-full" onLocaleChange={() => setMobileOpen(false)} /><span>{t("theme")}</span><ThemeMenu /></div>
-                <div className="mt-auto pt-6"><AccountMenu /></div>
+                <div className="mt-auto pt-6"><AccountMenu layout="sidebar" /></div>
               </SheetContent>
             </Sheet>
             <span className="topbar-context">{t("workspace")}<span aria-hidden="true">/</span><strong>{t(titleKey)}</strong></span>

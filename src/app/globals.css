@@ -355,16 +355,17 @@ a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ring); 
 .mobile-project-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; color: var(--muted-foreground); font-size: 12px; }
 
 .task-view-tabs { margin-left: auto; }
-.kanban-viewport { overflow-x: auto; padding: 2px 1px 16px; }
+.kanban-viewport { overflow-x: auto; padding: 2px 1px 16px; scrollbar-gutter: auto; }
 .kanban-board { display: grid; min-width: 1050px; grid-template-columns: repeat(4, minmax(220px, 1fr)); align-items: start; gap: 14px; }
-.kanban-column { min-height: 220px; border: 1px solid var(--border); border-radius: var(--radius); background: color-mix(in oklch, var(--muted) 48%, var(--background)); }
-.kanban-column[data-over="true"] { outline: 2px solid var(--ring); outline-offset: 2px; }
+.kanban-column { min-height: 220px; border: 1px solid var(--border); border-radius: var(--radius); background: color-mix(in oklch, var(--muted) 48%, var(--background)); transition: border-color 140ms ease, background-color 140ms ease; }
+.kanban-column[data-over="true"] { border-color: var(--ring); background-color: color-mix(in oklch, var(--ring) 8%, var(--background)); }
 .kanban-column-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 13px 10px; }
 .kanban-column-header h2 { margin: 0; font-size: 13px; font-weight: 560; }
 .kanban-column-count { color: var(--muted-foreground); font-size: 11px; font-variant-numeric: tabular-nums; }
 .kanban-column-list { display: grid; gap: 8px; padding: 0 8px 8px; }
 .kanban-card { display: grid; gap: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); padding: 12px; cursor: grab; }
 .kanban-card:active { cursor: grabbing; }
+.kanban-card[data-dragging="true"] { opacity: 0.55; }
 .kanban-card-open { display: block; width: 100%; padding: 0; text-align: left; }
 .kanban-card-title { margin: 0; font-size: 13px; font-weight: 520; line-height: 1.45; }
 .kanban-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

@@ -149,8 +149,11 @@ test("localized static routes preserve English and Vietnamese across navigation 
   await page.getByRole("button", { name: "Chọn giao diện màu" }).click();
   await page.getByRole("menuitemradio", { name: "Tối" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
+  await expect(page.locator('[data-slot="dropdown-menu-content"]')).toHaveCount(0);
   await page.getByRole("button", { name: "Chọn giao diện màu" }).click();
-  const menuColors = await page.getByRole("menu").evaluate((element) => ({ background: getComputedStyle(element).backgroundColor, token: getComputedStyle(document.documentElement).getPropertyValue("--popover").trim() }));
+  const openMenu = page.locator('[data-slot="dropdown-menu-content"][data-state="open"]');
+  await expect(openMenu).toBeVisible();
+  const menuColors = await openMenu.evaluate((element) => ({ background: getComputedStyle(element).backgroundColor, token: getComputedStyle(document.documentElement).getPropertyValue("--popover").trim() }));
   expect(menuColors.background).not.toBe("rgba(0, 0, 0, 0)");
   expect(menuColors.token).not.toBe("");
   await page.keyboard.press("Escape");

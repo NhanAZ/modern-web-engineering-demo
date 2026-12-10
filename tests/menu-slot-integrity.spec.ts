@@ -15,6 +15,7 @@ async function setTheme(page: Page, locale: Locale, theme: Theme) {
   await page.getByRole("menuitemradio", { name: theme === "Dark" ? locale === "vi" ? "Tối" : "Dark" : locale === "vi" ? "Sáng" : "Light" }).click();
   if (theme === "Dark") await expect(page.locator("html")).toHaveClass(/dark/);
   else await expect(page.locator("html")).not.toHaveClass(/dark/);
+  await expect(page.locator('[data-slot="dropdown-menu-content"]')).toHaveCount(0);
 }
 
 async function labelPositions(items: Locator) {
@@ -75,7 +76,7 @@ async function openProjectActions(page: Page, locale: Locale, theme: Theme) {
     ? 'button[aria-label^="Thao tác với "]'
     : 'button[aria-label^="Actions for "]').first();
   await trigger.click();
-  const menu = page.getByRole("menu");
+  const menu = page.locator('[data-slot="dropdown-menu-content"][data-state="open"]');
   await expect(menu).toBeVisible();
   return { trigger, menu, items: menu.locator('[data-slot="dropdown-menu-item"]') };
 }
@@ -113,10 +114,12 @@ test("project destructive icon and label retain semantic color across pointer an
     await page.screenshot({ path: `test-results/project-actions-${scenario.locale}-${scenario.theme.toLowerCase()}-hover.png` });
 
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("menu")).toBeHidden();
+    await expect(page.locator('[data-slot="dropdown-menu-content"][data-state="open"]')).toHaveCount(0);
+    await expect(page.locator('[data-slot="dropdown-menu-content"]')).toHaveCount(0);
+    await page.mouse.move(4, 890);
     await trigger.focus();
-    await page.keyboard.press("ArrowDown");
-    const menu = page.getByRole("menu");
+    await trigger.press("ArrowDown");
+    const menu = page.locator('[data-slot="dropdown-menu-content"][data-state="open"]');
     await expect(menu).toBeVisible();
     await expect(items.first()).toBeFocused();
     await page.keyboard.press("End");
@@ -139,7 +142,7 @@ test("task row and detail menus align icon slots and use semantic delete styling
       ? 'button[aria-label^="Thao tác với "]'
       : 'button[aria-label^="Actions for "]').first();
     await taskRowTrigger.click();
-    let menu = page.getByRole("menu");
+    let menu = page.locator('[data-slot="dropdown-menu-content"][data-state="open"]');
     let items = menu.locator('[data-slot="dropdown-menu-item"]');
     await expect(items).toHaveCount(3);
     let metrics = await labelPositions(items);
@@ -157,7 +160,7 @@ test("task row and detail menus align icon slots and use semantic delete styling
     await taskTitle.click();
     await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible();
     await page.getByRole("button", { name: scenario.locale === "vi" ? "Thao tác công việc" : "Task actions" }).click();
-    menu = page.getByRole("menu");
+    menu = page.locator('[data-slot="dropdown-menu-content"][data-state="open"]');
     items = menu.locator('[data-slot="dropdown-menu-item"]');
     await expect(items).toHaveCount(3);
     metrics = await labelPositions(items);

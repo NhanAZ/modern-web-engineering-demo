@@ -68,6 +68,7 @@ function ShowcaseContent() {
             <Button data-testid="toast-info" variant="outline" onClick={() => toast.info(t("toastInfoTitle"), { description: t("toastBody"), duration: 10000 })}>{t("showInfo")}</Button>
             <Button data-testid="toast-warning" variant="outline" onClick={() => toast.warning(t("toastWarningTitle"), { description: t("toastBody"), duration: 10000 })}>{t("showWarning")}</Button>
             <Button data-testid="toast-error" variant="outline" onClick={() => toast.error(t("toastErrorTitle"), { description: t("toastBody"), duration: 10000 })}>{t("showError")}</Button>
+            <Button data-testid="toast-persistent" variant="outline" onClick={() => toast.info(t("toastPersistentTitle"), { description: t("toastBody"), duration: Infinity, closeButton: true })}>{t("showPersistent")}</Button>
             <Button data-testid="toast-loading" variant="outline" onClick={() => toast.loading(t("toastLoadingTitle"), { description: t("toastBody"), id: "showcase-loading-toast", duration: Infinity })}>{t("showLoading")}</Button>
             <Button data-testid="toast-dismiss-loading" variant="outline" onClick={() => toast.dismiss("showcase-loading-toast")}>{t("dismissLoading")}</Button>
             <Button data-testid="toast-long" variant="outline" onClick={() => toast.info(t("toastLongTitle"), { description: t("toastLongBody"), duration: 10000 })}>{t("showLongToast")}</Button>

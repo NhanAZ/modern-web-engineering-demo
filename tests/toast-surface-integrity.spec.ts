@@ -9,11 +9,13 @@ const messages = {
     themeButton: "Choose color theme",
     theme: { System: "System", Light: "Light", Dark: "Dark" },
     saveChanges: "Save changes",
+    closeToast: "Close notification",
   },
   vi: {
     themeButton: "Chọn giao diện màu",
     theme: { System: "Hệ thống", Light: "Sáng", Dark: "Tối" },
     saveChanges: "Lưu thay đổi",
+    closeToast: "Đóng thông báo",
   },
 } as const;
 
@@ -124,7 +126,7 @@ async function captureToastGroup(page: Page, toasts: Locator, path: string) {
   await page.screenshot({ path, clip: { x: left, y: top, width: right - left, height: bottom - top }, animations: "disabled" });
 }
 
-async function expectToastSurface(page: Page, toast: Locator, type: ToastType) {
+async function expectToastSurface(page: Page, toast: Locator, type: ToastType, expectCloseButton = false) {
   await expect(toast).toBeVisible();
   await expect.poll(async () => (await toastMetrics(toast)).toasterTheme).toBe(await page.locator("html").getAttribute("data-theme"));
   const metrics = await toastMetrics(toast);
@@ -140,9 +142,8 @@ async function expectToastSurface(page: Page, toast: Locator, type: ToastType) {
   expect(metrics.toast!.top).toBeGreaterThanOrEqual(8);
   expect(metrics.toast!.right).toBeLessThanOrEqual(metrics.viewport.width - 8);
   expect(metrics.toast!.bottom).toBeLessThanOrEqual(metrics.viewport.height - 8);
-  if (type === "loading") {
-    expect(metrics.close).toBeNull();
-  } else {
+  if (expectCloseButton) {
+    expect(metrics.close).not.toBeNull();
     expect(metrics.closeWidth).toBeCloseTo(24, 2);
     expect(metrics.closeHeight).toBeCloseTo(24, 2);
     expect(metrics.closeContentWidth).toBeLessThanOrEqual(metrics.closeWidth);
@@ -156,20 +157,20 @@ async function expectToastSurface(page: Page, toast: Locator, type: ToastType) {
     expect(metrics.closeIcon).not.toBeNull();
     expect(Math.abs((metrics.close!.left + metrics.close!.width / 2) - (metrics.closeIcon!.left + metrics.closeIcon!.width / 2))).toBeLessThanOrEqual(1);
     expect(Math.abs((metrics.close!.top + metrics.close!.height / 2) - (metrics.closeIcon!.top + metrics.closeIcon!.height / 2))).toBeLessThanOrEqual(1);
+  } else {
+    expect(metrics.close).toBeNull();
   }
   if (type !== "loading") expect(metrics.icon!.width).toBeGreaterThan(0);
   return metrics;
 }
 
-async function dismissByKeyboard(page: Page, toast: Locator) {
-  const close = toast.locator("[data-close-button]");
-  await page.keyboard.press("Tab");
-  await close.focus();
-  await expect.poll(() => close.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
-  const focusRing = await close.evaluate((element) => getComputedStyle(element).boxShadow);
-  expect(focusRing).not.toBe("none");
-  await page.keyboard.press("Enter");
-  await expect(toast).toHaveCount(0);
+async function verifyToastKeyboardAccess(page: Page, toast: Locator) {
+  await expect(toast).toHaveAttribute("tabindex", "0");
+  const toaster = toast.locator("xpath=ancestor::ol[@data-sonner-toaster]");
+  await page.keyboard.press("Alt+t");
+  await expect(toaster).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(toaster).toBeFocused();
 }
 
 test("live Sonner notifications follow System and manual theme changes while visible", async ({ page }, testInfo: TestInfo) => {
@@ -194,6 +195,15 @@ test("live Sonner notifications follow System and manual theme changes while vis
   await selectTheme(page, "en", "Dark");
   metrics = await expectToastSurface(page, toast, "success");
   expect(metrics.rootTheme).toBe("dark");
+});
+
+test("transient settings feedback auto-dismisses without a close button", async ({ page }) => {
+  await page.goto("settings/");
+  await page.getByRole("button", { name: messages.en.saveChanges }).click();
+  const toast = page.locator('[data-sonner-toast][data-type="success"]').first();
+  await expect(toast).toBeVisible();
+  await expect(toast.locator("[data-close-button]")).toHaveCount(0);
+  await expect(toast).toHaveCount(0, { timeout: 6000 });
 });
 
 test("Sonner state icons and neutral surfaces stay complete in both themes", async ({ page }, testInfo: TestInfo) => {
@@ -233,8 +243,58 @@ test("Sonner state icons and neutral surfaces stay complete in both themes", asy
       await expect(toast).toHaveCount(0);
       continue;
     }
-    await dismissByKeyboard(page, toast);
+    await verifyToastKeyboardAccess(page, toast);
   }
+});
+
+test("persistent Sonner notifications expose their explicit localized close action", async ({ page }, testInfo: TestInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  for (const locale of ["en", "vi"] as const) {
+    const route = locale === "vi" ? "vi/dev/ui/" : "dev/ui/";
+    const response = await page.goto(route);
+    if (response?.status() === 404 || await page.getByTestId("toast-showcase-controls").count() === 0) {
+      test.skip(true, "The UI showcase is development-only and is absent from the static export.");
+    }
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+
+    for (const theme of ["Light", "Dark"] as const) {
+      await selectTheme(page, locale, theme);
+      await page.getByTestId("toast-persistent").click();
+      const toast = page.locator('[data-sonner-toast][data-type="info"]').first();
+      await page.waitForTimeout(450);
+      await expectToastSurface(page, toast, "info", true);
+      if ((locale === "en" && theme === "Light") || (locale === "vi" && theme === "Dark")) {
+        await captureToast(page, toast, testInfo.outputPath(`${locale}-${theme.toLowerCase()}-persistent-toast.png`));
+      }
+      const closeButton = toast.getByRole("button", { name: messages[locale].closeToast });
+      await expect(closeButton).toBeVisible();
+      await closeButton.click();
+      await expect(toast).toHaveCount(0);
+    }
+  }
+});
+
+test("transient Sonner notifications remain swipe-dismissible without a close button", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const response = await page.goto("dev/ui/");
+  if (response?.status() === 404 || await page.getByTestId("toast-showcase-controls").count() === 0) {
+    test.skip(true, "The UI showcase is development-only and is absent from the static export.");
+  }
+
+  await page.getByTestId("toast-info").click();
+  const toast = page.locator('[data-sonner-toast][data-type="info"]').first();
+  await page.waitForTimeout(450);
+  await expectToastSurface(page, toast, "info");
+  const metrics = await toastMetrics(toast);
+  expect(metrics.icon).not.toBeNull();
+  const startX = metrics.icon!.left + metrics.icon!.width / 2;
+  const centerY = metrics.icon!.top + metrics.icon!.height / 2;
+  await page.mouse.move(startX, centerY);
+  await page.mouse.down();
+  await page.mouse.move(startX + 220, centerY, { steps: 8 });
+  await page.mouse.up();
+  await expect(toast).toHaveCount(0, { timeout: 3000 });
 });
 
 test("Vietnamese long toasts and duplicate stacks remain contained on mobile", async ({ page }, testInfo: TestInfo) => {
@@ -254,7 +314,7 @@ test("Vietnamese long toasts and duplicate stacks remain contained on mobile", a
   expect(longMetrics.contentScrollWidth).toBeLessThanOrEqual(longMetrics.contentClientWidth);
   expect(longMetrics.titleScrollWidth).toBeLessThanOrEqual(longMetrics.titleClientWidth);
   await captureToast(page, toast, testInfo.outputPath("vi-dark-mobile-long-toast.png"));
-  await dismissByKeyboard(page, toast);
+  await verifyToastKeyboardAccess(page, toast);
 
   await page.setViewportSize({ width: 320, height: 640 });
   await page.getByTestId("toast-long").click();
@@ -263,7 +323,7 @@ test("Vietnamese long toasts and duplicate stacks remain contained on mobile", a
   const narrowMetrics = await toastMetrics(toast);
   expect(narrowMetrics.contentScrollWidth).toBeLessThanOrEqual(narrowMetrics.contentClientWidth);
   await captureToast(page, toast, testInfo.outputPath("vi-dark-narrow-long-toast.png"));
-  await dismissByKeyboard(page, toast);
+  await verifyToastKeyboardAccess(page, toast);
 
   await page.getByTestId("toast-duplicates").click();
   const duplicates = page.locator('[data-sonner-toast][data-type="success"]');

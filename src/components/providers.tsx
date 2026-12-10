@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Toaster } from "sonner";
 import { initialProjects, initialTasks, type Project, type Task } from "@/lib/data";
 
@@ -63,6 +64,8 @@ function readStorage<T>(key: string, fallback: T): T {
 }
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const closeButtonAriaLabel = pathname?.split("/").includes("vi") ? "Đóng thông báo" : "Close notification";
   const [theme, setTheme] = useState<ThemePreference>("system");
   const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
@@ -127,7 +130,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     <ThemeContext.Provider value={{ theme, setTheme }}>
       <DataContext.Provider value={value}>
         {children}
-        <Toaster position="bottom-right" closeButton theme={theme} />
+        <Toaster position="bottom-right" closeButton={false} theme={theme} toastOptions={{ closeButtonAriaLabel }} />
       </DataContext.Provider>
     </ThemeContext.Provider>
   );

@@ -175,6 +175,9 @@ test("task editor Dialog keeps its body scroll inside the shared surface inset",
   await page.getByRole("button", { name: "New task" }).click();
   const dialog = page.locator('[data-slot="dialog-content"].task-editor-dialog');
   await expect(dialog).toBeVisible();
+  await dialog.evaluate(async (element) => {
+    await Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => undefined)));
+  });
   const beforeScroll = await dialog.evaluate((element) => {
     const rect = (node: Element) => {
       const box = node.getBoundingClientRect();

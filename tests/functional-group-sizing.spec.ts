@@ -62,6 +62,9 @@ test("task form controls and dialog footer share the default control height", as
     await page.locator(".topbar-actions .create-button").click();
     const dialog = page.locator('[data-slot="dialog-content"]');
     await expect(dialog).toBeVisible();
+    await dialog.evaluate(async (element) => {
+      await Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => undefined)));
+    });
 
     const formControls = dialog.locator(
       '#task-title, #task-project, #task-status, #task-priority, button[role="combobox"][aria-label="Assignee"], button[aria-label^="Due date"]',

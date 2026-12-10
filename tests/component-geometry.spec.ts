@@ -23,6 +23,9 @@ async function expectCentered(container: Locator, child: Locator, label: string,
 }
 
 async function expectOverlayAnchored(page: Page, trigger: Locator, surface: Locator, viewportWidth: number, viewportHeight: number) {
+  await surface.evaluate(async (element) => {
+    await Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => undefined)));
+  });
   const triggerBox = await trigger.boundingBox();
   const surfaceBox = await surface.boundingBox();
   expect(triggerBox, "overlay trigger must be visible").not.toBeNull();
@@ -291,6 +294,9 @@ test("project action menu keeps each icon and label on a single aligned row", as
 
   const menu = page.getByRole("menu");
   await expect(menu).toBeVisible();
+  await menu.evaluate(async (element) => {
+    await Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => undefined)));
+  });
   const items = menu.locator('[data-slot="dropdown-menu-item"]');
   await expect(items).toHaveCount(3);
 

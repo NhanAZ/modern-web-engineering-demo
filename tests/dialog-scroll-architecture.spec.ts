@@ -184,6 +184,7 @@ for (const locale of locales) {
 test("short dialog viewport keeps all actions reachable without horizontal overflow", async ({ page }) => {
   const locale = locales[0];
   await openTaskEditor(page, locale, 420, "dark");
+  await settleLayout(page);
   const state = await measureDialog(page);
   expect(state.dialog.top).toBeGreaterThanOrEqual(0);
   expect(state.dialog.bottom).toBeLessThanOrEqual(state.viewport.height);

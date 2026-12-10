@@ -109,9 +109,12 @@ test("project destructive icon and label retain semantic color across pointer an
     await page.screenshot({ path: `test-results/project-actions-${scenario.locale}-${scenario.theme.toLowerCase()}-hover.png` });
 
     await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toBeHidden();
     await trigger.focus();
     await page.keyboard.press("ArrowDown");
-    await expect(page.getByRole("menu")).toBeVisible();
+    const menu = page.getByRole("menu");
+    await expect(menu).toBeVisible();
+    await expect(items.first()).toBeFocused();
     await page.keyboard.press("End");
     await expect(deleteItem).toBeFocused();
     await expect(deleteItem).toHaveAttribute("data-highlighted", "");

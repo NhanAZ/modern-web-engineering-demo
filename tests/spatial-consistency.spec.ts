@@ -347,7 +347,7 @@ test("Daymark content containers retain clear insets without clipping across rou
           const dateTriggers = dialog.locator('[data-slot="popover-trigger"]');
           await expect(dateTriggers).toHaveCount(2);
           await dateTriggers.nth(1).click();
-          const calendarPopover = page.locator('[data-slot="popover-content"]:visible');
+          const calendarPopover = page.locator('[data-slot="popover-content"][data-state="open"]');
           await expect(calendarPopover).toBeVisible();
           await inspectContentContainers(page, `${locale.id}/${theme}/Calendar popover open`);
           await calendarPopover.screenshot({ path: `test-results/spatial/content-calendar-popover-${locale.id}-${theme}.png` });

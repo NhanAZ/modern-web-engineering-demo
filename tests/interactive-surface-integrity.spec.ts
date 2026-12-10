@@ -93,6 +93,29 @@ async function expectUnselectedItemsTransparent(items: Locator) {
   expect(metrics.filter((item) => item.backgroundAlpha > 0).length, "only the current CommandItem may paint a row surface").toBeLessThanOrEqual(1);
 }
 
+async function expectPaintedRowInset(popup: Locator, item: Locator, label: string) {
+  const popupHandle = await popup.elementHandle();
+  expect(popupHandle, `${label}: popup boundary must exist`).not.toBeNull();
+  const inset = await item.evaluate((node, boundary) => {
+    const row = node.getBoundingClientRect();
+    const outer = boundary.getBoundingClientRect();
+    return {
+      top: row.top - outer.top,
+      right: outer.right - row.right,
+      bottom: outer.bottom - row.bottom,
+      left: row.left - outer.left,
+    };
+  }, popupHandle!);
+  for (const [edge, distance] of [
+    ["top", inset.top],
+    ["right", inset.right],
+    ["bottom", inset.bottom],
+    ["left", inset.left],
+  ] as const) {
+    expect(distance, `${label}: painted row needs at least 4px ${edge} inset from its popup`).toBeGreaterThanOrEqual(3.5);
+  }
+}
+
 for (const scenario of scenarios) {
   test(`${scenario.id}: inactive CommandItems have no painted surface`, async ({ page }) => {
     await page.setViewportSize({ width: scenario.width, height: scenario.height });
@@ -106,6 +129,9 @@ for (const scenario of scenarios) {
     await expect(dialog).toBeVisible();
     await expect(items).toHaveCount(5);
     await expectUnselectedItemsTransparent(items);
+    const activeItem = palette.locator('[data-slot="command-item"][data-selected="true"]');
+    await expect(activeItem).toHaveCount(1);
+    await expectPaintedRowInset(dialog, activeItem, `${scenario.id} Command palette`);
     const metrics = await itemMetrics(items);
     expect(metrics.filter((item) => item.hovered), "initial CommandItems must not inherit hover state").toHaveLength(0);
     for (let index = 0; index < metrics.length - 1; index += 1) {
@@ -222,6 +248,10 @@ test("shared CommandItem spacing and selected-value semantics hold in the task a
   const items = popover.locator('[data-slot="command-item"]');
   await expect(items).toHaveCount(5);
   await expectUnselectedItemsTransparent(items);
+  const activeItem = popover.locator('[data-slot="command-item"][data-selected="true"]');
+  await expect(activeItem).toHaveCount(1);
+  await expectPaintedRowInset(popover, activeItem, "Task assignee Combobox");
+  await expect(popover).toHaveScreenshot("task-assignee-combobox-en-dark-mobile.png", { animations: "disabled" });
 
   const selectedAssignee = items.filter({ hasText: "Olivia Chen" });
   await expect(selectedAssignee.locator("svg").first()).toHaveCSS("opacity", "1");

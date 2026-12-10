@@ -99,6 +99,35 @@ async function expectNoPaintedInteractiveItems(items: Locator, label: string) {
   }
 }
 
+async function expectPopupItemInset(popup: Locator, item: Locator, label: string) {
+  const popupHandle = await popup.elementHandle();
+  expect(popupHandle, `${label}: popup boundary must exist`).not.toBeNull();
+  const geometry = await item.evaluate((node, boundary) => {
+    const row = node.getBoundingClientRect();
+    const surface = boundary.getBoundingClientRect();
+    const itemStyle = getComputedStyle(node);
+    return {
+      top: row.top - surface.top,
+      right: surface.right - row.right,
+      bottom: surface.bottom - row.bottom,
+      left: row.left - surface.left,
+      radius: itemStyle.borderTopLeftRadius,
+      background: itemStyle.backgroundColor,
+    };
+  }, popupHandle!);
+
+  for (const [edge, inset] of [
+    ["top", geometry.top],
+    ["right", geometry.right],
+    ["bottom", geometry.bottom],
+    ["left", geometry.left],
+  ] as const) {
+    expect(inset, `${label}: painted item must keep at least 4px ${edge} clearance from its popup`).toBeGreaterThanOrEqual(3.5);
+  }
+  expect(geometry.radius, `${label}: popup list items must retain the shared item radius`).toBe("8px");
+  expect(geometry.background, `${label}: the active item must retain a painted state surface`).not.toBe("rgba(0, 0, 0, 0)");
+}
+
 async function expectPopupOutsideTrigger(
   page: Page,
   trigger: Locator,
@@ -203,6 +232,10 @@ async function openAndCheckSelect(
   await expectOneInteractiveItemState(items, `${label} initial Select state`);
   const checkedItems = popup.locator('[data-slot="select-item"][data-state="checked"]');
   await expect(checkedItems, `${label}: persistent Select value remains independent from keyboard highlight`).toHaveCount(1);
+  const activeItem = popup.locator('[data-slot="select-item"]:focus, [data-slot="select-item"][data-highlighted]');
+  await expect(activeItem, `${label}: Select must expose one active row for its inset assertion`).toHaveCount(1);
+  await expectPopupItemInset(popup, activeItem, `${label} active Select row`);
+  await expect(popup).toHaveCSS("padding-top", "4px");
   const checkedText = await checkedItems.innerText();
   const alignmentMode = await popup.getAttribute("data-align-trigger");
   expect(alignmentMode, `${label}: shared Select must use trigger-edge positioning`).toBe("false");
@@ -264,6 +297,9 @@ async function checkDropdownMenuInstances(
     if (await items.count()) {
       await page.keyboard.press("ArrowDown");
       await expectOneInteractiveItemState(items, `${routeLabel} DropdownMenu ${index + 1} keyboard state`);
+      const activeItem = menu.locator('[role^="menuitem"]:focus, [role^="menuitem"][data-highlighted]');
+      await expect(activeItem, `${routeLabel} DropdownMenu ${index + 1}: one active row is required for inset measurement`).toHaveCount(1);
+      await expectPopupItemInset(menu, activeItem, `${routeLabel} DropdownMenu ${index + 1} active row`);
     }
     await page.keyboard.press("Escape");
     await expect(menu, `${routeLabel} DropdownMenu ${index + 1} must close with Escape`).toBeHidden();

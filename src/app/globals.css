@@ -38,6 +38,7 @@
   color-scheme: light;
   --radius: 0.625rem;
   --surface-content-inset: 20px;
+  --textarea-max-block-size: min(40dvh, 24rem);
   --background: oklch(0.995 0 0);
   --foreground: oklch(0.17 0 0);
   --card: oklch(1 0 0);
@@ -164,7 +165,7 @@ a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ring); 
 .locale-menu-trigger { width: 138px; justify-content: space-between; gap: 8px; padding-inline: 12px; }
 .locale-menu-trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mobile-nav-trigger { display: none; }
-.mobile-nav-sheet { display: flex; flex-direction: column; gap: 26px; }
+.mobile-nav-sheet { display: flex; min-height: 0; flex-direction: column; gap: 26px; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; }
 .mobile-nav-sheet [data-slot="sheet-header"] { text-align: left; }
 .mobile-nav-sheet [data-slot="sheet-title"] { font-weight: 400; }
 .mobile-preferences { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px 16px; border-top: 1px solid var(--border); padding-top: 18px; color: var(--muted-foreground); font-size: 12px; }
@@ -193,7 +194,13 @@ a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ring); 
 .field-error { margin: 0; color: var(--danger); font-size: 12px; }
 .form-stack { display: grid; gap: 18px; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.task-editor-dialog { max-height: min(92svh, 780px); overflow-y: auto; }
+.task-editor-dialog { display: flex; max-height: min(92svh, 780px); min-height: 0; flex-direction: column; overflow: hidden; }
+.task-editor-form { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; margin: 0; }
+.task-editor-body { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; }
+.task-details-sheet { width: 100%; min-height: 0; overflow: hidden; }
+.task-details-body { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; padding-inline: 16px; }
+.task-details-content { display: grid; gap: 16px; }
+.task-details-sheet [data-slot="sheet-footer"] { flex-direction: row; flex-wrap: wrap; align-items: center; }
 .task-editor-dialog [data-slot="dialog-footer"] { margin-top: 4px; }
 
 .metric-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }

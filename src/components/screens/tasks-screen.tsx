@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
@@ -35,7 +35,7 @@ function TaskDetailsSheet({ task, onClose, onEdit, onDelete, onMove }: { task: T
   const [actionsOpen, setActionsOpen] = useState(false);
   return (
     <Sheet open={Boolean(task)} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-[500px]">
+      <SheetContent className="task-details-sheet w-full sm:max-w-[500px]">
         {task && <>
           <SheetHeader>
             <div className="flex items-center justify-between gap-4 pr-7">
@@ -45,15 +45,19 @@ function TaskDetailsSheet({ task, onClose, onEdit, onDelete, onMove }: { task: T
             <SheetTitle className="text-xl leading-snug tracking-tight">{task.title}</SheetTitle>
             <SheetDescription>{task.description || t("noDescription")}</SheetDescription>
           </SheetHeader>
-          <div className="task-detail-grid">
-            <div className="field"><label htmlFor="task-detail-status">{t("status")}</label><Select value={task.status} onValueChange={(value) => onMove(task, value as TaskStatus)}><SelectTrigger id="task-detail-status" className="w-full"><SelectValue /></SelectTrigger><SelectContent>{columns.map((value) => <SelectItem key={value} value={value}>{c(statusKey[value])}</SelectItem>)}</SelectContent></Select></div>
-            <div className="field"><label>{t("priority")}</label><div className="task-detail-value"><PriorityMark priority={task.priority} /></div></div>
-            <div className="field"><label>{c("assignee")}</label><div className="task-detail-value"><PersonAvatar initials={task.initials} name={task.assignee} />{task.assignee}</div></div>
-            <div className="field"><label>{t("dueDate")}</label><div className="task-detail-value text-muted-foreground"><CalendarDays className="size-4" aria-hidden="true" />{format(parseISO(`${task.dueDate}T12:00:00`), datePattern(locale as AppLocale, "long"), { locale: dateFnsLocale(locale) })}</div></div>
-          </div>
-          <div className="border-t border-border pt-4"><p className="text-sm font-medium">{t("labels")}</p><div className="task-label-list">{task.labels.length ? task.labels.map((label) => <span className="rounded-md bg-muted px-2.5 py-1 text-xs text-muted-foreground" key={label}>{label}</span>) : <span className="text-sm text-muted-foreground">{t("noLabels")}</span>}</div></div>
-          <div className="border-t border-border pt-4"><p className="text-sm font-medium">{t("activity")}</p><div className="activity-item mt-3 rounded-md bg-muted/50"><PersonAvatar initials={task.initials} name={task.assignee} /><div><p className="activity-copy">{t("activityLine", { name: task.assignee })}</p><p className="activity-meta">{t("statusChanged", { status: c(statusKey[task.status]) })}</p></div></div></div>
-          <SheetFooter className="mt-auto pt-8"><Button variant="outline" className="mr-auto text-destructive" onClick={() => onDelete(task)}><Trash2 aria-hidden="true" />{t("deleteTask")}</Button><Button variant="outline" onClick={onClose}>{c("close")}</Button><Button onClick={() => onEdit(task)}>{t("editTask")}</Button></SheetFooter>
+          <SheetBody className="task-details-body">
+            <div className="task-details-content">
+              <div className="task-detail-grid">
+                <div className="field"><label htmlFor="task-detail-status">{t("status")}</label><Select value={task.status} onValueChange={(value) => onMove(task, value as TaskStatus)}><SelectTrigger id="task-detail-status" className="w-full"><SelectValue /></SelectTrigger><SelectContent>{columns.map((value) => <SelectItem key={value} value={value}>{c(statusKey[value])}</SelectItem>)}</SelectContent></Select></div>
+                <div className="field"><label>{t("priority")}</label><div className="task-detail-value"><PriorityMark priority={task.priority} /></div></div>
+                <div className="field"><label>{c("assignee")}</label><div className="task-detail-value"><PersonAvatar initials={task.initials} name={task.assignee} />{task.assignee}</div></div>
+                <div className="field"><label>{t("dueDate")}</label><div className="task-detail-value text-muted-foreground"><CalendarDays className="size-4" aria-hidden="true" />{format(parseISO(`${task.dueDate}T12:00:00`), datePattern(locale as AppLocale, "long"), { locale: dateFnsLocale(locale) })}</div></div>
+              </div>
+              <div className="border-t border-border pt-4"><p className="text-sm font-medium">{t("labels")}</p><div className="task-label-list">{task.labels.length ? task.labels.map((label) => <span className="rounded-md bg-muted px-2.5 py-1 text-xs text-muted-foreground" key={label}>{label}</span>) : <span className="text-sm text-muted-foreground">{t("noLabels")}</span>}</div></div>
+              <div className="border-t border-border pt-4"><p className="text-sm font-medium">{t("activity")}</p><div className="activity-item mt-3 rounded-md bg-muted/50"><PersonAvatar initials={task.initials} name={task.assignee} /><div><p className="activity-copy">{t("activityLine", { name: task.assignee })}</p><p className="activity-meta">{t("statusChanged", { status: c(statusKey[task.status]) })}</p></div></div></div>
+            </div>
+          </SheetBody>
+          <SheetFooter className="task-details-footer mt-auto"><Button variant="outline" className="mr-auto text-destructive" onClick={() => onDelete(task)}><Trash2 aria-hidden="true" />{t("deleteTask")}</Button><Button variant="outline" onClick={onClose}>{c("close")}</Button><Button onClick={() => onEdit(task)}>{t("editTask")}</Button></SheetFooter>
         </>}
       </SheetContent>
     </Sheet>

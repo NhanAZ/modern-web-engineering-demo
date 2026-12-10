@@ -295,19 +295,25 @@ test("mobile task editor nested scroller: calendar stays anchored and clear at t
 
   const editor = page.locator(".task-editor-dialog");
   await expect(editor).toBeVisible();
-  const scroller = await editor.evaluate((node) => {
+  const body = editor.locator('[data-slot="dialog-body"]');
+  const scroller = await body.evaluate((node) => {
     const element = node as HTMLElement;
+    const shell = element.closest<HTMLElement>(".task-editor-dialog")!;
     element.scrollTop = element.scrollHeight;
     return {
       scrollTop: element.scrollTop,
       scrollHeight: element.scrollHeight,
       clientHeight: element.clientHeight,
       overflowY: getComputedStyle(element).overflowY,
+      shellScrollTop: shell.scrollTop,
+      shellOverflowY: getComputedStyle(shell).overflowY,
     };
   });
   expect(scroller.overflowY).toMatch(/auto|scroll/);
   expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
   expect(scroller.scrollTop).toBeGreaterThan(0);
+  expect(scroller.shellScrollTop).toBe(0);
+  expect(scroller.shellOverflowY).toBe("hidden");
 
   const trigger = editor.locator('button[aria-label^="Due date:"]');
   await trigger.scrollIntoViewIfNeeded();

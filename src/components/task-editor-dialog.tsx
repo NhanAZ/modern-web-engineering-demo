@@ -10,7 +10,7 @@ import { useWorkspaceData } from "@/components/providers";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -74,7 +74,9 @@ export function TaskEditorDialog({ open, onOpenChange, task }: { open: boolean; 
           <DialogTitle>{task ? t("editTitle") : t("createTitle")}</DialogTitle>
           <DialogDescription>{task ? t("editDescription") : t("createDescription")}</DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="form-stack">
+        <form onSubmit={handleSubmit} className="task-editor-form">
+          <DialogBody className="task-editor-body">
+            <div className="form-stack">
           <div className="field"><Label htmlFor="task-title">{t("name")}</Label><Input id="task-title" autoFocus placeholder={t("namePlaceholder")} value={title} onChange={(event) => setTitle(event.target.value)} aria-invalid={Boolean(error && title.trim().length < 3)} /></div>
           <div className="field"><Label htmlFor="task-description">{common("description")}</Label><Textarea id="task-description" placeholder={t("descriptionPlaceholder")} value={description} onChange={(event) => setDescription(event.target.value)} rows={3} /></div>
           <div className="form-grid">
@@ -84,7 +86,9 @@ export function TaskEditorDialog({ open, onOpenChange, task }: { open: boolean; 
             <div className="field"><Label htmlFor="task-priority">{t("priority")}</Label><Select value={priority} onValueChange={(value) => setPriority(value as Priority)}><SelectTrigger id="task-priority" className="w-full"><SelectValue /></SelectTrigger><SelectContent>{priorityValues.map((value) => <SelectItem key={value} value={value}>{common(value.toLowerCase() as "low" | "medium" | "high")}</SelectItem>)}</SelectContent></Select></div>
           </div>
           <div className="field"><Label>{t("dueDate")}</Label><Popover><PopoverTrigger asChild><Button type="button" variant="outline" aria-label={`${t("dueDate")}: ${formattedDate}`} className="w-full justify-between font-normal"><span className="inline-flex items-center gap-2"><CalendarDays className="size-4 text-muted-foreground" aria-hidden="true" />{formattedDate}</span><ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" /></Button></PopoverTrigger><PopoverContent align="start" className="w-auto p-0"><Calendar mode="single" locale={dateFnsLocale(locale)} selected={date} onSelect={(value) => value && setDueDate(format(value, "yyyy-MM-dd"))} /></PopoverContent></Popover></div>
-          {error && <p className="field-error" role="alert">{error}</p>}
+              {error && <p className="field-error" role="alert">{error}</p>}
+            </div>
+          </DialogBody>
           <DialogFooter><Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{common("cancel")}</Button><Button type="submit">{task ? common("saveChanges") : common("createTask")}</Button></DialogFooter>
         </form>
       </DialogContent>

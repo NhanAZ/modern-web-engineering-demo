@@ -150,6 +150,117 @@ test("table selection and action edges align with their surface toolbar and foot
   console.log(`Table edge geometry inventory (${measurements.length} rendered table variants): ${measurements.join("; ")}`);
 });
 
+test("Tasks column heading aligns with rendered task names and IDs", async ({ page }) => {
+  test.setTimeout(120_000);
+  const failures: string[] = [];
+  for (const variant of variants) {
+    for (const width of [1440, 768]) {
+      await prepare(page, "tasks", variant.locale, variant.theme, width);
+      const table = page.locator(".task-table-wrap table");
+      let rowsChecked = 0;
+      let maxTitleDelta = 0;
+      let maxIdDelta = 0;
+      let minimumButtonWidth = Number.POSITIVE_INFINITY;
+
+      for (let pageNumber = 1; pageNumber <= 10; pageNumber += 1) {
+        const metrics = await table.evaluate((node) => {
+          const table = node as HTMLTableElement;
+          const textLeft = (element: Element) => {
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            return range.getBoundingClientRect().left;
+          };
+          const header = table.querySelector("thead th:nth-child(2)")!;
+          const rows = Array.from(table.querySelectorAll("tbody tr"));
+          return {
+            headingLeft: textLeft(header),
+            rows: rows.map((row) => {
+              const title = row.querySelector("td:nth-child(2) .task-title-button")!;
+              const id = row.querySelector("td:nth-child(2) span")!;
+              const titleBox = title.getBoundingClientRect();
+              return {
+                title: textLeft(title),
+                id: textLeft(id),
+                buttonWidth: titleBox.width,
+                buttonHeight: titleBox.height,
+              };
+            }),
+          };
+        });
+
+        expect(metrics.rows.length, `${variant.locale}/${variant.theme}/${width}px page ${pageNumber} rows`).toBeGreaterThan(0);
+        for (const [rowIndex, row] of metrics.rows.entries()) {
+          const titleDelta = Math.abs(row.title - metrics.headingLeft);
+          const idDelta = Math.abs(row.id - metrics.headingLeft);
+          rowsChecked += 1;
+          maxTitleDelta = Math.max(maxTitleDelta, titleDelta);
+          maxIdDelta = Math.max(maxIdDelta, idDelta);
+          minimumButtonWidth = Math.min(minimumButtonWidth, row.buttonWidth);
+          if (titleDelta > 1) failures.push(`${variant.locale}/${variant.theme}/${width}px page ${pageNumber} row ${rowIndex + 1} task name delta ${titleDelta.toFixed(2)}px`);
+          if (idDelta > 1) failures.push(`${variant.locale}/${variant.theme}/${width}px page ${pageNumber} row ${rowIndex + 1} task ID delta ${idDelta.toFixed(2)}px`);
+          if (row.buttonWidth < 24 || row.buttonHeight < 24) failures.push(`${variant.locale}/${variant.theme}/${width}px page ${pageNumber} row ${rowIndex + 1} task name hit target ${row.buttonWidth}x${row.buttonHeight}px is smaller than 24x24px`);
+        }
+
+        const nextPage = page.locator(".pagination-controls button").last();
+        if (!(await nextPage.isEnabled())) break;
+        await nextPage.click();
+      }
+
+      console.log(`[task-column-axis:${variant.locale}/${variant.theme}/${width}px] rows=${rowsChecked}; max-title-delta=${maxTitleDelta.toFixed(2)}px; max-id-delta=${maxIdDelta.toFixed(2)}px; min-button=${minimumButtonWidth.toFixed(2)}x32px`);
+    }
+  }
+  expect(failures, "Every task name and ID text box shares the Task header's rendered-content axis").toEqual([]);
+});
+
+test("DataTable headings align with content anchors by column semantics", async ({ page }) => {
+  const columnAnchors: Record<TablePage, { label: string; column: number; selector: string; kind: "text" | "surface" }[]> = {
+    projects: [
+      { label: "project link text", column: 2, selector: ".project-name-cell a", kind: "text" },
+      { label: "lead avatar", column: 3, selector: "[data-slot='avatar']", kind: "surface" },
+      { label: "status badge", column: 4, selector: "[data-slot='badge']", kind: "surface" },
+      { label: "progress track", column: 5, selector: "[data-slot='progress']", kind: "surface" },
+      { label: "due-date text", column: 6, selector: "td", kind: "text" },
+    ],
+    tasks: [
+      { label: "project text", column: 3, selector: "td", kind: "text" },
+      { label: "priority icon", column: 4, selector: ".priority-mark > span", kind: "surface" },
+      { label: "status control boundary", column: 5, selector: "[data-slot='select-trigger']", kind: "surface" },
+      { label: "assignee avatar", column: 6, selector: "[data-slot='avatar']", kind: "surface" },
+      { label: "due-date text", column: 7, selector: "td", kind: "text" },
+    ],
+  };
+
+  for (const variant of variants) {
+    for (const route of ["projects", "tasks"] as const) {
+      await prepare(page, route, variant.locale, variant.theme, 1440);
+      const table = page.locator(`.${route === "projects" ? "project" : "task"}-table-wrap table`);
+      const measurements = await table.evaluate((node, anchors) => {
+        const table = node as HTMLTableElement;
+        const textLeft = (element: Element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return range.getBoundingClientRect().left;
+        };
+        return anchors.map(({ label, column, selector, kind }) => {
+          const heading = table.querySelector(`thead th:nth-child(${column})`)!;
+          const cell = table.querySelector(`tbody tr:first-child td:nth-child(${column})`)!;
+          const anchor = selector === "td" ? cell : cell.querySelector(selector)!;
+          return {
+            label,
+            headingLeft: textLeft(heading),
+            contentLeft: kind === "text" ? textLeft(anchor) : anchor.getBoundingClientRect().left,
+          };
+        });
+      }, columnAnchors[route]);
+
+      for (const measurement of measurements) {
+        const delta = Math.abs(measurement.headingLeft - measurement.contentLeft);
+        expect(delta, `${route}/${variant.locale}/${variant.theme} ${measurement.label} left alignment`).toBeLessThanOrEqual(1);
+      }
+    }
+  }
+});
+
 test("table edge composition retains row hover treatment", async ({ page }) => {
   for (const route of ["projects", "tasks"] as const) {
     await prepare(page, route, "en", "light", 1440);

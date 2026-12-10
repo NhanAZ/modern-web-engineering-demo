@@ -177,7 +177,7 @@ function TasksContent() {
               <TableBody>{visible.map((task) => (
                 <TableRow key={task.id}>
                   <TableCell><Checkbox aria-label={t("selectTask", { name: task.title })} checked={selected.includes(task.id)} onCheckedChange={(checked) => toggleOne(task.id, checked === true)} /></TableCell>
-                  <TableCell><div><Button className="task-title-button" variant="link" onClick={() => setDetails(task)} aria-label={t("openTask", { name: task.title })}>{task.title}</Button><span className="block pl-3 text-xs text-muted-foreground">{task.id}</span></div></TableCell>
+                  <TableCell><div><Button className="task-title-button px-0" variant="link" onClick={() => setDetails(task)} aria-label={t("openTask", { name: task.title })}>{task.title}</Button><span className="block text-xs text-muted-foreground">{task.id}</span></div></TableCell>
                   <TableCell className="max-w-44 truncate text-muted-foreground">{task.project}</TableCell>
                   <TableCell><PriorityMark priority={task.priority} /></TableCell>
                   <TableCell><Select value={task.status} onValueChange={(value) => setStatus(task, value as TaskStatus)}><SelectTrigger className="h-8 w-[130px]" aria-label={t("changeStatus", { name: task.title })}><SelectValue /></SelectTrigger><SelectContent>{columns.map((status) => <SelectItem key={status} value={status}>{c(statusKey[status])}</SelectItem>)}</SelectContent></Select></TableCell>

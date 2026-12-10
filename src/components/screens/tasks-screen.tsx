@@ -1,12 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { format, parseISO } from "date-fns";
 import { CalendarDays, ChevronLeft, ChevronRight, Ellipsis, List, Plus, Search, Trash2, Workflow } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { AppPage, AppShell, PageHeading } from "@/components/app-shell";
-import { TaskEditorDialog } from "@/components/task-editor-dialog";
 import { useWorkspaceData } from "@/components/providers";
 import { PersonAvatar, PriorityMark } from "@/components/ui-kit";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -21,6 +21,15 @@ import { Input } from "@/components/ui/input";
 import type { Priority, Task, TaskStatus } from "@/lib/data";
 import { dateFnsLocale, datePattern } from "@/lib/dates";
 import type { AppLocale } from "@/lib/locales";
+
+const TaskEditorDialog = dynamic(
+  () => import("@/components/task-editor-dialog").then((module) => module.TaskEditorDialog),
+  { ssr: false },
+);
+const KanbanBoard = dynamic(
+  () => import("@/components/task-kanban-board").then((module) => module.KanbanBoard),
+  { ssr: false },
+);
 
 const columns: TaskStatus[] = ["Backlog", "In progress", "In review", "Done"];
 const statusKey: Record<TaskStatus, "backlog" | "inProgress" | "inReview" | "done"> = {
@@ -61,37 +70,6 @@ function TaskDetailsSheet({ task, onClose, onEdit, onDelete, onMove }: { task: T
         </>}
       </SheetContent>
     </Sheet>
-  );
-}
-
-function KanbanBoard({ tasks, onOpen, onMove }: { tasks: Task[]; onOpen: (task: Task) => void; onMove: (task: Task, status: TaskStatus) => void }) {
-  const t = useTranslations("tasks");
-  const c = useTranslations("common");
-  const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [target, setTarget] = useState<TaskStatus | null>(null);
-  return (
-    <div className="kanban-viewport">
-      <div className="kanban-board">
-        {columns.map((status) => {
-          const items = tasks.filter((task) => task.status === status);
-          return (
-            <section key={status} className="kanban-column" role="region" aria-label={t("columnTasks", { status: c(statusKey[status]) })} data-over={target === status} onDragOver={(event) => { event.preventDefault(); setTarget(status); }} onDragLeave={() => setTarget(null)} onDrop={(event) => { event.preventDefault(); const id = event.dataTransfer.getData("text/plain"); const moved = tasks.find((task) => task.id === id); if (moved) onMove(moved, status); setDraggingId(null); setTarget(null); }}>
-              <header className="kanban-column-header"><h2>{c(statusKey[status])}</h2><span className="kanban-column-count">{items.length}</span></header>
-              <div className="kanban-column-list">
-                {items.map((task) => (
-                  <article key={task.id} className="kanban-card" draggable onDragStart={(event) => { event.dataTransfer.setData("text/plain", task.id); event.dataTransfer.effectAllowed = "move"; setDraggingId(task.id); }} onDragEnd={() => { setDraggingId(null); setTarget(null); }} data-dragging={draggingId === task.id}>
-                    <button type="button" className="kanban-card-open" aria-label={t("openTask", { name: task.title })} onClick={() => onOpen(task)}><p className="kanban-card-title">{task.title}</p></button>
-                    <div className="kanban-card-meta"><span className="text-xs text-muted-foreground">{task.project}</span><PriorityMark priority={task.priority} /></div>
-                    <div className="kanban-card-footer"><span className="flex min-w-0 items-center gap-2 truncate text-xs text-muted-foreground"><PersonAvatar initials={task.initials} name={task.assignee} /><span>{task.assignee.split(" ")[0]}</span></span><Select value={task.status} onValueChange={(value) => onMove(task, value as TaskStatus)}><SelectTrigger className="status-select" aria-label={t("changeStatus", { name: task.title })}><SelectValue /></SelectTrigger><SelectContent>{columns.map((value) => <SelectItem key={value} value={value}>{c(statusKey[value])}</SelectItem>)}</SelectContent></Select></div>
-                  </article>
-                ))}
-                {items.length === 0 && <p className="px-3 py-6 text-center text-xs text-muted-foreground">{t("noTasks")}</p>}
-              </div>
-            </section>
-          );
-        })}
-      </div>
-    </div>
   );
 }
 
@@ -157,7 +135,7 @@ function TasksContent() {
     <AppPage>
       <PageHeading title={t("title")} description={t("description")} action={<Button size="sm" onClick={() => window.dispatchEvent(new Event("daymark:new-task"))}><Plus aria-hidden="true" />{c("newTask")}</Button>} />
       <section className="surface overflow-hidden" aria-label={t("allTasks")}>
-        <Tabs value={view} onValueChange={setView} className="task-view-tabs">
+        <Tabs value={view} onValueChange={setView} className="task-view-tabs gap-0">
           <div className="surface-heading flex-wrap">
             <div><h2>{t("allTasks")} <span className="ml-1 text-xs font-normal text-muted-foreground">{filtered.length}</span></h2><p>{t("dragInstructions")}</p></div>
             <TabsList><TabsTrigger value="list"><List aria-hidden="true" />{t("viewList")}</TabsTrigger><TabsTrigger value="board"><Workflow aria-hidden="true" />{t("viewBoard")}</TabsTrigger></TabsList>
@@ -171,7 +149,7 @@ function TasksContent() {
             <Select value={sortBy} onValueChange={setSortBy}><SelectTrigger className="w-[145px]" aria-label={t("sort")}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="dueDate">{t("sortDue")}</SelectItem><SelectItem value="title">{t("sortTitle")}</SelectItem><SelectItem value="priority">{t("sortPriority")}</SelectItem></SelectContent></Select>
           </div>
         </div>
-          <TabsContent value="list">
+          <TabsContent value="list" className="flex-none text-base">
             {filtered.length === 0 ? <div className="empty-state"><div><Search className="mx-auto mb-3 size-5" aria-hidden="true" /><h3>{t("noTasks")}</h3><p>{t("emptyDescription")}</p><Button className="mt-4" variant="outline" size="sm" onClick={() => { setQuery(""); setStatusFilter("all"); setPriorityFilter("all"); }}>{c("clearFilters")}</Button></div></div> : <>
               <div className="task-table-wrap border-t border-border">
             <Table edgeInset="surface">
@@ -193,7 +171,7 @@ function TasksContent() {
               <div className="table-footer"><span>{c("showing", { from: (page - 1) * pageSize + 1, to: Math.min(page * pageSize, filtered.length), total: filtered.length })}</span><div className="pagination-controls"><span>{c("pageOf", { page, pages: pageCount })}</span><Button variant="outline" size="icon" aria-label={c("previousPage")} disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}><ChevronLeft aria-hidden="true" /></Button><Button variant="outline" size="icon" aria-label={c("nextPage")} disabled={page >= pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))}><ChevronRight aria-hidden="true" /></Button></div></div>
             </>}
           </TabsContent>
-          <TabsContent value="board" className="border-t border-border p-4">
+          <TabsContent value="board" className="flex-none border-t border-border p-4 text-base">
             {filtered.length === 0 ? <div className="empty-state"><div><Search className="mx-auto mb-3 size-5" aria-hidden="true" /><h3>{t("noTasks")}</h3><p>{t("emptyDescription")}</p><Button className="mt-4" variant="outline" size="sm" onClick={() => { setQuery(""); setStatusFilter("all"); setPriorityFilter("all"); }}>{c("clearFilters")}</Button></div></div> : <KanbanBoard tasks={filtered} onOpen={setDetails} onMove={setStatus} />}
           </TabsContent>
         </Tabs>

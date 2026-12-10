@@ -1,21 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Bell, ChevronUp, CircleHelp, Info, LayoutDashboard, ListTodo, LogOut, Menu, Plus, Search, Settings2, FolderKanban } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/command";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { TaskEditorDialog } from "@/components/task-editor-dialog";
 import { PersonAvatar } from "@/components/ui-kit";
 import { LocalizedLink } from "@/components/localized-link";
 import { ThemeMenu, LocaleSwitcher } from "@/components/theme-controls";
 import { useWorkspaceData } from "@/components/providers";
 import { brandMarkUrl } from "@/lib/brand-assets";
-import { localizePath, normalizePathname, type AppLocale } from "@/lib/locales";
+import { normalizePathname } from "@/lib/locales";
 import Image from "next/image";
 
 const links = [
@@ -24,6 +23,15 @@ const links = [
   { href: "/tasks/", key: "tasks" as const, icon: ListTodo },
   { href: "/settings/", key: "settings" as const, icon: Settings2 },
 ];
+
+const CommandSearch = dynamic(
+  () => import("@/components/command-search").then((module) => module.CommandSearch),
+  { ssr: false },
+);
+const TaskEditorDialog = dynamic(
+  () => import("@/components/task-editor-dialog").then((module) => module.TaskEditorDialog),
+  { ssr: false },
+);
 
 export function Brand({ href = "/" }: { href?: string }) {
   const t = useTranslations("common");
@@ -61,41 +69,6 @@ function Navigation({ onNavigate, ariaLabel }: { onNavigate?: () => void; ariaLa
         </LocalizedLink>
       </div>
     </nav>
-  );
-}
-
-function CommandSearch({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const t = useTranslations("common");
-  const s = useTranslations("shell");
-  const router = useRouter();
-  const locale = useLocale();
-  const routes = useMemo(() => links.map((item) => ({ ...item, title: t(item.key) })), [t]);
-  const openRoute = (href: string) => {
-    onOpenChange(false);
-    router.push(localizePath(href, locale as AppLocale));
-  };
-  return (
-    <CommandDialog open={open} onOpenChange={onOpenChange} title={s("commandTitle")} description={s("commandHint")}>
-      <Command>
-        <CommandInput placeholder={s("commandHint")} />
-        <CommandList>
-          <CommandEmpty>{s("noCommands")}</CommandEmpty>
-          <CommandGroup heading={s("workspaceGroup")}>
-            {routes.map((route) => (
-              <CommandItem key={route.href} value={route.title} onSelect={() => openRoute(route.href)}>
-                <route.icon aria-hidden="true" />{route.title}<span className="ml-auto text-xs text-muted-foreground">{s("goTo", { page: route.title })}</span>
-              </CommandItem>
-            ))}
-          </CommandGroup>
-          <CommandSeparator />
-          <CommandGroup>
-            <CommandItem value={s("createTaskAction")} onSelect={() => { onOpenChange(false); window.dispatchEvent(new Event("daymark:new-task")); }}>
-              <Plus aria-hidden="true" />{s("createTaskAction")}
-            </CommandItem>
-          </CommandGroup>
-        </CommandList>
-      </Command>
-    </CommandDialog>
   );
 }
 
@@ -242,10 +215,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="topbar-context">{t("workspace")}<span aria-hidden="true">/</span><strong>{t(titleKey)}</strong></span>
           </div>
           <div className="topbar-actions">
-            <Button variant="outline" size="lg" className="command-button" onClick={() => setSearchOpen(true)} aria-label={s("searchWorkspace")}>
+            <Button variant="outline" size="lg" className="command-button" onPointerEnter={() => { void import("@/components/command-search"); }} onFocus={() => { void import("@/components/command-search"); }} onClick={() => setSearchOpen(true)} aria-label={s("searchWorkspace")}>
               <Search aria-hidden="true" /><span>{t("search")}</span><kbd>⌘ K</kbd>
             </Button>
-            <Button variant="default" size="lg" className="create-button" onClick={() => setCreateOpen(true)} aria-label={t("createTask")}><Plus aria-hidden="true" /><span>{t("createTask")}</span></Button>
+            <Button variant="default" size="lg" className="create-button" onPointerEnter={() => { void import("@/components/task-editor-dialog"); }} onFocus={() => { void import("@/components/task-editor-dialog"); }} onClick={() => setCreateOpen(true)} aria-label={t("createTask")}><Plus aria-hidden="true" /><span>{t("createTask")}</span></Button>
             <LocaleSwitcher />
             <ThemeMenu />
             <NotificationsMenu />
@@ -255,7 +228,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </div>
 
-      <CommandSearch open={searchOpen} onOpenChange={setSearchOpen} />
+      {searchOpen && <CommandSearch open onOpenChange={setSearchOpen} />}
       {createOpen && <TaskEditorDialog open onOpenChange={setCreateOpen} />}
     </div>
   );

@@ -21,6 +21,14 @@ async function prepare(page: Page, route: TablePage, locale: Locale, theme: Them
   await page.getByRole("menuitemradio", { name: theme === "dark" ? locale === "vi" ? "Tối" : "Dark" : locale === "vi" ? "Sáng" : "Light" }).click();
   if (theme === "dark") await expect(page.locator("html")).toHaveClass(/dark/);
   else await expect(page.locator("html")).not.toHaveClass(/dark/);
+  await expect.poll(() => page.locator("tbody tr").first().evaluate((row) => {
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;visibility:hidden;border-top:1px solid var(--border)";
+    document.body.append(probe);
+    const expected = getComputedStyle(probe).borderTopColor;
+    probe.remove();
+    return getComputedStyle(row).borderBottomColor === expected;
+  })).toBe(true);
 }
 
 async function measureTableEdges(page: Page, route: TablePage) {
@@ -63,6 +71,11 @@ async function measureTableEdges(page: Page, route: TablePage) {
     const footerControls = footer.querySelector<HTMLElement>(".pagination-controls")!;
     const toolbarBox = box(toolbar);
     const firstRowStyle = style(firstRow);
+    const borderProbe = document.createElement("div");
+    borderProbe.style.cssText = "position:fixed;visibility:hidden;border-top:1px solid var(--border)";
+    document.body.append(borderProbe);
+    const semanticBorderColor = style(borderProbe).borderTopColor;
+    borderProbe.remove();
     const result = {
       edgeInset: table.dataset.edgeInset,
       token: Number.parseFloat(style(document.documentElement).getPropertyValue("--surface-content-inset")),
@@ -86,6 +99,8 @@ async function measureTableEdges(page: Page, route: TablePage) {
       rowLeft: box(firstRow).left,
       rowRight: box(firstRow).right,
       rowBorderBottomWidth: Number.parseFloat(firstRowStyle.borderBottomWidth),
+      rowBorderBottomColor: firstRowStyle.borderBottomColor,
+      semanticBorderColor,
       normalRowBackground: firstRowStyle.backgroundColor,
       surfaceRight: box(surface).right - Number.parseFloat(style(surface).borderRightWidth),
       footerPadding: [style(footer).paddingLeft, style(footer).paddingRight],
@@ -140,6 +155,7 @@ test("table selection and action edges align with their surface toolbar and foot
         expect(toolbarRightDelta, `${context} Projects toolbar and action column share the trailing axis`).toBeLessThanOrEqual(1);
         expect(Math.abs(measured.footerRight - (measured.surfaceRight - measured.token)), `${context} footer surface-edge inset`).toBeLessThanOrEqual(1);
         expect(measured.rowBorderBottomWidth, `${context} full-width row separators remain`).toBeGreaterThanOrEqual(1);
+        expect(measured.rowBorderBottomColor, `${context} separators use the semantic border token`).toBe(measured.semanticBorderColor);
         expect(Math.abs(measured.rowLeft - measured.tableLeft), `${context} row separator leading edge`).toBeLessThanOrEqual(1);
         expect(Math.abs(measured.rowRightAtScrollEnd - measured.tableRightAtScrollEnd), `${context} row separator trailing edge`).toBeLessThanOrEqual(1);
         expect(measured.horizontalOverflow, `${context} documented table scroller remains bounded`).toBeGreaterThanOrEqual(0);

@@ -266,6 +266,50 @@ async function checkSelectInstances(
   return gaps;
 }
 
+async function checkTaskRowStatusInstances(
+  page: Page,
+  routeLabel: string,
+  context: VisualContext,
+  screenshotPath?: string,
+  scope: Locator = page.locator(".task-table-wrap"),
+) {
+  const triggers = scope.locator(".task-status-trigger:visible");
+  const count = await triggers.count();
+  expect(count, `${routeLabel} must render task status controls`).toBeGreaterThan(0);
+  const gaps: number[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const capture = index === 0 ? screenshotPath : undefined;
+    gaps.push(await openAndCheckSelect(page, triggers.nth(index), `${routeLabel} task status ${index + 1}`, context, capture));
+  }
+  return gaps;
+}
+
+async function checkDropdownMenuTrigger(
+  page: Page,
+  trigger: Locator,
+  label: string,
+  context: VisualContext,
+  screenshotPath?: string,
+) {
+  await trigger.scrollIntoViewIfNeeded();
+  await expect(trigger, `${label} trigger must be enabled`).toBeEnabled();
+  await trigger.click();
+  const menu = page.getByRole("menu").last();
+  await expect(menu, `${label} menu must open`).toBeVisible();
+  const items = menu.locator('[role^="menuitem"]');
+  await expectNoPaintedInteractiveItems(items, `${label} default state`);
+  await expectPopupOutsideTrigger(page, trigger, menu, label, context, screenshotPath);
+  if (await items.count()) {
+    await page.keyboard.press("ArrowDown");
+    await expectOneInteractiveItemState(items, `${label} keyboard state`);
+    const activeItem = menu.locator('[role^="menuitem"]:focus, [role^="menuitem"][data-highlighted]');
+    await expect(activeItem, `${label}: one active row is required for inset measurement`).toHaveCount(1);
+    await expectPopupItemInset(menu, activeItem, `${label} active row`);
+  }
+  await page.keyboard.press("Escape");
+  await expect(menu, `${label} must close with Escape`).toBeHidden();
+}
+
 async function checkDropdownMenuInstances(
   page: Page,
   routeLabel: string,
@@ -279,32 +323,37 @@ async function checkDropdownMenuInstances(
 
   for (let index = 0; index < count; index += 1) {
     const trigger = triggers.nth(index);
-    await trigger.scrollIntoViewIfNeeded();
-    await expect(trigger, `${routeLabel} DropdownMenu trigger ${index + 1} must be enabled`).toBeEnabled();
-    await trigger.click();
-    const menu = page.getByRole("menu").last();
-    await expect(menu, `${routeLabel} DropdownMenu ${index + 1} must open`).toBeVisible();
-    const items = menu.locator('[role^="menuitem"]');
-    await expectNoPaintedInteractiveItems(items, `${routeLabel} DropdownMenu ${index + 1} default state`);
-    await expectPopupOutsideTrigger(
+    await checkDropdownMenuTrigger(
       page,
       trigger,
-      menu,
       `${routeLabel} DropdownMenu ${index + 1}`,
       context,
       index === 0 ? screenshotPath : undefined,
     );
-    if (await items.count()) {
-      await page.keyboard.press("ArrowDown");
-      await expectOneInteractiveItemState(items, `${routeLabel} DropdownMenu ${index + 1} keyboard state`);
-      const activeItem = menu.locator('[role^="menuitem"]:focus, [role^="menuitem"][data-highlighted]');
-      await expect(activeItem, `${routeLabel} DropdownMenu ${index + 1}: one active row is required for inset measurement`).toHaveCount(1);
-      await expectPopupItemInset(menu, activeItem, `${routeLabel} DropdownMenu ${index + 1} active row`);
-    }
-    await page.keyboard.press("Escape");
-    await expect(menu, `${routeLabel} DropdownMenu ${index + 1} must close with Escape`).toBeHidden();
   }
 
+  return count;
+}
+
+async function checkTaskRowMenuInstances(
+  page: Page,
+  routeLabel: string,
+  context: VisualContext,
+  screenshotPath?: string,
+  scope: Locator = page.locator(".task-table-wrap"),
+) {
+  const triggers = scope.locator('button[aria-haspopup="menu"]:visible');
+  const count = await triggers.count();
+  expect(count, `${routeLabel} must render task row action controls`).toBeGreaterThan(0);
+  for (let index = 0; index < count; index += 1) {
+    await checkDropdownMenuTrigger(
+      page,
+      triggers.nth(index),
+      `${routeLabel} task row menu ${index + 1}`,
+      context,
+      index === 0 ? screenshotPath : undefined,
+    );
+  }
   return count;
 }
 
@@ -360,10 +409,17 @@ async function verifyVisualContext(page: Page, context: VisualContext) {
   await page.goto(`${context.prefix}tasks/`);
   selectInstances += (await checkSelectInstances(
     page,
-    `${context.prefix}tasks/ list`,
-    11,
+    `${context.prefix}tasks/ list toolbar`,
+    3,
     context,
     `${screenshotBase}-tasks-all-statuses.png`,
+    page.locator(".tasks-toolbar"),
+  )).length;
+  selectInstances += (await checkTaskRowStatusInstances(
+    page,
+    `${context.prefix}tasks/ list`,
+    context,
+    `${screenshotBase}-task-row-status.png`,
   )).length;
   const taskListMenus = await checkDropdownMenuInstances(
     page,
@@ -373,13 +429,28 @@ async function verifyVisualContext(page: Page, context: VisualContext) {
   );
   dropdownMenuCounts.push(taskListMenus);
   dropdownMenuInstances += taskListMenus;
+  const taskRowMenus = await checkTaskRowMenuInstances(
+    page,
+    `${context.prefix}tasks/ list`,
+    context,
+    `${screenshotBase}-tasks-row-menu.png`,
+  );
+  dropdownMenuCounts.push(taskRowMenus);
+  dropdownMenuInstances += taskRowMenus;
   await page.getByRole("button", { name: nextPageName }).click();
   selectInstances += (await checkSelectInstances(
     page,
-    `${context.prefix}tasks/ list page 2`,
-    5,
+    `${context.prefix}tasks/ list page 2 toolbar`,
+    3,
     context,
     `${screenshotBase}-tasks-page-two-status.png`,
+    page.locator(".tasks-toolbar"),
+  )).length;
+  selectInstances += (await checkTaskRowStatusInstances(
+    page,
+    `${context.prefix}tasks/ list page 2`,
+    context,
+    `${screenshotBase}-tasks-page-two-row-status.png`,
   )).length;
   const taskListPageTwoMenus = await checkDropdownMenuInstances(
     page,
@@ -389,6 +460,14 @@ async function verifyVisualContext(page: Page, context: VisualContext) {
   );
   dropdownMenuCounts.push(taskListPageTwoMenus);
   dropdownMenuInstances += taskListPageTwoMenus;
+  const taskPageTwoRowMenus = await checkTaskRowMenuInstances(
+    page,
+    `${context.prefix}tasks/ list page 2`,
+    context,
+    `${screenshotBase}-tasks-page-two-row-menu.png`,
+  );
+  dropdownMenuCounts.push(taskPageTwoRowMenus);
+  dropdownMenuInstances += taskPageTwoRowMenus;
 
   const boardTab = page.getByRole("tab").nth(1);
   await boardTab.click();

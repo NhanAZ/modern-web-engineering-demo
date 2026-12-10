@@ -319,7 +319,7 @@ test("Daymark content containers retain clear insets without clipping across rou
           await selectContent.screenshot({ path: `test-results/spatial/content-select-${locale.id}-${theme}.png` });
           await page.keyboard.press("Escape");
 
-          const rowMenuTrigger = page.locator(".task-table-wrap [data-slot='dropdown-menu-trigger']").first();
+          const rowMenuTrigger = page.locator(".task-table-wrap button[aria-haspopup='menu']").first();
           await rowMenuTrigger.click();
           const dropdown = page.locator('[data-slot="dropdown-menu-content"]:visible');
           await expect(dropdown).toBeVisible();

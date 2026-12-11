@@ -157,7 +157,7 @@ for (const variant of labVariants) {
 }
 
 for (const theme of ["light", "dark"] as const) {
-  test(`mobile navigation Sheet resolves shared border and outline tokens in ${theme} theme`, async ({ page }) => {
+  test(`mobile Sidebar resolves its semantic theme tokens in ${theme} theme`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("dashboard/");
     await page.getByRole("button", { name: "Choose color theme" }).click();
@@ -167,31 +167,35 @@ for (const theme of ["light", "dark"] as const) {
     else await expect(page.locator("html")).not.toHaveClass(/dark/);
 
     await page.locator(".mobile-nav-trigger").click();
-    const sheet = page.locator('[data-slot="sheet-content"][data-side="left"]');
+    const sheet = page.locator('[data-slot="sidebar"][data-mobile="true"][data-side="left"]');
     await expect(sheet).toBeVisible();
 
     const styles = await sheet.evaluate((element) => {
-      const borderProbe = document.createElement("div");
-      borderProbe.className = "border-r border-border";
-      document.body.append(borderProbe);
-      const expectedBorder = getComputedStyle(borderProbe).borderRightColor;
+      const footer = element.querySelector<HTMLElement>(".mobile-nav-footer");
+      const expectedProbe = document.createElement("div");
+      expectedProbe.style.borderTop = "1px solid var(--sidebar-border)";
+      document.body.append(expectedProbe);
+      const expectedSidebarBorder = getComputedStyle(expectedProbe).borderTopColor;
+
+      const borderUtilityProbe = document.createElement("div");
+      borderUtilityProbe.className = "border-t border-sidebar-border";
+      document.body.append(borderUtilityProbe);
+      const sidebarBorderUtility = getComputedStyle(borderUtilityProbe).borderTopColor;
 
       const outlineProbe = document.createElement("div");
       outlineProbe.className = "outline-2 outline-ring/50";
       document.body.append(outlineProbe);
       const expectedOutline = getComputedStyle(outlineProbe).outlineColor;
 
-      const actual = getComputedStyle(element);
-      const footer = element.querySelector<HTMLElement>(".mobile-nav-footer");
       const result = {
-        borderColor: actual.borderRightColor,
-        expectedBorder,
+        sidebarBorderUtility,
+        expectedSidebarBorder,
         footerBorderColor: footer ? getComputedStyle(footer).borderTopColor : "missing",
-        foreground: actual.color,
-        outlineColor: actual.outlineColor,
+        outlineColor: getComputedStyle(element).outlineColor,
         expectedOutline,
       };
-      borderProbe.remove();
+      expectedProbe.remove();
+      borderUtilityProbe.remove();
       outlineProbe.remove();
       return result;
     });
@@ -200,9 +204,8 @@ for (const theme of ["light", "dark"] as const) {
       path: `test-results/foundation/mobile-sidebar-border-${theme}.png`,
       animations: "disabled",
     });
-    expect.soft(styles.borderColor, "the generic Sheet border must use the semantic border token").toBe(styles.expectedBorder);
-    expect.soft(styles.borderColor, "the Sheet border must not inherit the foreground color").not.toBe(styles.foreground);
-    expect.soft(styles.footerBorderColor, "the Sheet footer divider must use the semantic border token").toBe(styles.expectedBorder);
+    expect.soft(styles.sidebarBorderUtility, "border-sidebar-border must resolve to the Sidebar token").toBe(styles.expectedSidebarBorder);
+    expect.soft(styles.footerBorderColor, "the Sidebar footer divider must use the semantic sidebar border token").toBe(styles.expectedSidebarBorder);
     expect.soft(styles.outlineColor, "the global outline default must use the semantic ring token at 50% opacity").toBe(styles.expectedOutline);
   });
 }

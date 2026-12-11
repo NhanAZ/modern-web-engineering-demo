@@ -333,17 +333,46 @@ test("authentication preview validates without storing or submitting credentials
   await page.screenshot({ path: "screenshots/forgot-password.png", fullPage: true });
 });
 
-test("mobile workspace navigation stays within the viewport", async ({ page }) => {
+test("mobile workspace navigation stays within the viewport", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 768, height: 1024 });
-  await page.goto("dashboard/");
+  await page.goto("tasks/");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(768);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("dashboard/");
+  await page.goto("tasks/");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.getByRole("button", { name: "Open navigation" }).click();
   await expect(page.getByRole("navigation", { name: "Workspace navigation" })).toBeVisible();
-  await page.screenshot({ path: "screenshots/components/mobile-navigation-sheet-390.png" });
+  await page.screenshot({ path: testInfo.outputPath("mobile-navigation-sidebar-390.png"), animations: "disabled" });
   await page.getByRole("link", { name: "Projects" }).click();
   await expect(page).toHaveURL(/\/projects\/$/);
   await expect(page.getByRole("heading", { name: "Projects", level: 1 })).toBeVisible();
+});
+
+test("mobile workspace shell does not shift when its responsive Sidebar hydrates", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    const shiftScores: number[] = [];
+    Object.assign(window, { __layoutShiftScores: shiftScores });
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as (PerformanceEntry & { hadRecentInput?: boolean; value?: number })[]) {
+        if (!entry.hadRecentInput && typeof entry.value === "number") shiftScores.push(entry.value);
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.goto("projects/");
+  await expect(page.getByRole("heading", { name: "Projects", level: 1 })).toBeVisible();
+  await page.waitForTimeout(100);
+
+  const state = await page.evaluate(() => {
+    const inset = document.querySelector<HTMLElement>('[data-slot="sidebar-inset"]');
+    return {
+      left: inset?.getBoundingClientRect().left ?? Number.NaN,
+      layoutShiftScore: (window as typeof window & { __layoutShiftScores: number[] }).__layoutShiftScores.reduce((sum, score) => sum + score, 0),
+      desktopRailVisible: Boolean(document.querySelector<HTMLElement>('.desktop-rail:not([data-mobile="true"])')?.getClientRects().length),
+    };
+  });
+
+  expect(state.left).toBeCloseTo(0, 1);
+  expect(state.desktopRailVisible).toBe(false);
+  expect(state.layoutShiftScore).toBeLessThanOrEqual(0.1);
 });

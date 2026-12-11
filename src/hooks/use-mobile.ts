@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-const MOBILE_BREAKPOINT = 768;
+const MOBILE_BREAKPOINT = 821;
 
 function subscribe(callback: () => void) {
   const media = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);

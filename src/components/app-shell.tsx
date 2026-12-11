@@ -4,11 +4,27 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Bell, ChevronUp, CircleHelp, Info, LayoutDashboard, ListTodo, LogOut, Menu, Plus, Search, Settings2, FolderKanban } from "lucide-react";
+import { Bell, ChevronUp, CircleHelp, Info, LayoutDashboard, ListTodo, LogOut, Plus, Search, Settings2, FolderKanban, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { SheetClose } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetBody, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+  useSidebar,
+} from "@/components/ui/sidebar";
 import { PersonAvatar } from "@/components/ui-kit";
 import { LocalizedLink } from "@/components/localized-link";
 import { ThemeMenu, LocaleSwitcher } from "@/components/theme-controls";
@@ -49,26 +65,77 @@ function Navigation({ onNavigate, ariaLabel }: { onNavigate?: () => void; ariaLa
   const nav = useTranslations("shell");
   return (
     <nav aria-label={ariaLabel ?? nav("workspaceGroup")} className="space-y-6">
-      <div>
-        <p className="nav-section-label">{nav("workspaceGroup")}</p>
-        <div className="mt-2 space-y-1">
-          {links.slice(0, 3).map(({ href, key, icon: Icon }) => {
-            const active = pathname.startsWith(href.replace(/\/$/, ""));
-            return (
-              <LocalizedLink key={href} href={href} onClick={onNavigate} aria-current={active ? "page" : undefined} className={`nav-link${active ? " nav-link-active" : ""}`}>
-                <Icon aria-hidden="true" />{t(key)}
-              </LocalizedLink>
-            );
-          })}
-        </div>
-      </div>
-      <div>
-        <p className="nav-section-label">{nav("personalGroup")}</p>
-        <LocalizedLink href="/settings/" onClick={onNavigate} aria-current={pathname.startsWith("/settings") ? "page" : undefined} className={`nav-link mt-2${pathname.startsWith("/settings") ? " nav-link-active" : ""}`}>
-          <Settings2 aria-hidden="true" />{t("settings")}
-        </LocalizedLink>
-      </div>
+      <SidebarGroup className="nav-group">
+        <SidebarGroupLabel className="nav-section-label">{nav("workspaceGroup")}</SidebarGroupLabel>
+        <SidebarGroupContent>
+          <SidebarMenu className="nav-menu">
+            {links.slice(0, 3).map(({ href, key, icon: Icon }) => {
+              const active = pathname.startsWith(href.replace(/\/$/, ""));
+              return (
+                <SidebarMenuItem key={href}>
+                  <SidebarMenuButton asChild isActive={active} className="nav-link">
+                    <LocalizedLink href={href} onClick={onNavigate} aria-current={active ? "page" : undefined}>
+                      <Icon aria-hidden="true" /><span>{t(key)}</span>
+                    </LocalizedLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              );
+            })}
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+      <SidebarGroup className="nav-group">
+        <SidebarGroupLabel className="nav-section-label">{nav("personalGroup")}</SidebarGroupLabel>
+        <SidebarGroupContent>
+          <SidebarMenu className="nav-menu">
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname.startsWith("/settings")} className="nav-link">
+                <LocalizedLink href="/settings/" onClick={onNavigate} aria-current={pathname.startsWith("/settings") ? "page" : undefined}>
+                  <Settings2 aria-hidden="true" /><span>{t("settings")}</span>
+                </LocalizedLink>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
     </nav>
+  );
+}
+
+function WorkspaceSidebar() {
+  const t = useTranslations("common");
+  const s = useTranslations("shell");
+  const { isMobile, setOpenMobile } = useSidebar();
+  const sidebarLabel = isMobile ? s("mobileNavigation") : s("workspaceGroup");
+
+  return (
+    <Sidebar
+      side="left"
+      variant="sidebar"
+      collapsible={isMobile ? "offcanvas" : "none"}
+      className="desktop-rail"
+      onMobileCloseAutoFocus={(event) => {
+        event.preventDefault();
+        document.querySelector<HTMLButtonElement>('[data-slot="sidebar-trigger"]')?.focus();
+      }}
+    >
+      <SidebarHeader className="rail-top">
+        <div className="sidebar-brand-row"><Brand href="/dashboard/" />{isMobile && <SheetClose asChild><Button variant="ghost" size="icon" className="sidebar-close-trigger" aria-label={s("closeNavigation")}><X aria-hidden="true" /></Button></SheetClose>}</div>
+        <span className="workspace-chip">{s("workspaceName")}</span>
+      </SidebarHeader>
+      <SidebarContent className="mobile-nav-body">
+        <Navigation onNavigate={() => isMobile && setOpenMobile(false)} ariaLabel={sidebarLabel} />
+      </SidebarContent>
+      <SidebarFooter className={`rail-bottom${isMobile ? " mobile-nav-footer" : ""}`}>
+        {isMobile ? <>
+          <div className="mobile-preferences"><span>{t("language")}</span><LocaleSwitcher className="w-full" onLocaleChange={() => setOpenMobile(false)} /><span>{t("theme")}</span><ThemeMenu /></div>
+          <AccountMenu layout="sidebar" />
+        </> : <>
+          <div className="rail-tip" role="note"><span className="rail-tip-mark" aria-hidden="true"><Info /></span><div className="rail-tip-copy"><p>{t("demoOnly")}</p><span>{s("keyboardHint")}</span></div></div>
+          <AccountMenu layout="sidebar" />
+        </>}
+      </SidebarFooter>
+    </Sidebar>
   );
 }
 
@@ -132,7 +199,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const s = useTranslations("shell");
   const [searchOpen, setSearchOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const normalizedPath = normalizePathname(pathname);
   const titleKey = links.find((link) => normalizedPath.startsWith(link.href.replace(/\/$/, "")))?.key ?? "dashboard";
@@ -190,32 +256,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className="app-frame">
-      <aside className="desktop-rail">
-        <div className="rail-top"><Brand href="/dashboard/" /><span className="workspace-chip">{s("workspaceName")}</span></div>
-        <Navigation />
-        <footer className="rail-bottom">
-          <div className="rail-tip" role="note"><span className="rail-tip-mark" aria-hidden="true"><Info /></span><div className="rail-tip-copy"><p>{t("demoOnly")}</p><span>{s("keyboardHint")}</span></div></div>
-          <AccountMenu layout="sidebar" />
-        </footer>
-      </aside>
-
-      <div className="workspace-area">
+    <SidebarProvider className="app-frame" style={{ "--sidebar-width": "clamp(208px, 16.11vw, 232px)" } as React.CSSProperties}>
+      <WorkspaceSidebar />
+      <SidebarInset className="workspace-area">
         <header className="workspace-topbar">
           <div className="topbar-leading">
-            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-              <SheetTrigger asChild><Button variant="ghost" size="icon-lg" className="mobile-nav-trigger" aria-label={s("openNavigation")}><Menu aria-hidden="true" /></Button></SheetTrigger>
-              <SheetContent side="left" className="mobile-nav-sheet">
-                <SheetHeader><SheetTitle><Brand href="/dashboard/" /></SheetTitle></SheetHeader>
-                <SheetBody className="mobile-nav-body pt-4">
-                  <Navigation onNavigate={() => setMobileOpen(false)} ariaLabel={s("mobileNavigation")} />
-                </SheetBody>
-                <SheetFooter className="mobile-nav-footer shrink-0 border-t gap-4">
-                  <div className="mobile-preferences"><span>{t("language")}</span><LocaleSwitcher className="w-full" onLocaleChange={() => setMobileOpen(false)} /><span>{t("theme")}</span><ThemeMenu /></div>
-                  <AccountMenu layout="sidebar" />
-                </SheetFooter>
-              </SheetContent>
-            </Sheet>
+            <SidebarTrigger className="mobile-nav-trigger" aria-label={s("openNavigation")} />
             <span className="topbar-context">{t("workspace")}<span aria-hidden="true">/</span><strong>{t(titleKey)}</strong></span>
           </div>
           <div className="topbar-actions">
@@ -230,11 +276,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         {children}
-      </div>
+      </SidebarInset>
 
       {searchOpen && <CommandSearch open onOpenChange={setSearchOpen} />}
       {createOpen && <TaskEditorDialog open onOpenChange={setCreateOpen} />}
-    </div>
+    </SidebarProvider>
   );
 }
 

@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
-import enMessages from "@/messages/en.json";
-import viMessages from "@/messages/vi.json";
-import { LocaleDocumentSync } from "@/components/locale-document-sync";
+import "../globals.css";
+import { SiteDocument } from "@/components/site-document";
+import { siteMetadata } from "@/lib/site-metadata";
+
+export const metadata = siteMetadata;
 
 export const dynamicParams = false;
 
@@ -14,11 +15,5 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params;
   if (locale !== "vi" && locale !== "en-gb") notFound();
   const language = locale === "vi" ? "vi-VN" : "en-GB";
-  const messages = locale === "vi" ? viMessages : enMessages;
-  return (
-    <NextIntlClientProvider locale={language} messages={messages}>
-      <LocaleDocumentSync />
-      {children}
-    </NextIntlClientProvider>
-  );
+  return <SiteDocument locale={language}>{children}</SiteDocument>;
 }

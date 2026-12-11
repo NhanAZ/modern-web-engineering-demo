@@ -25,8 +25,8 @@ function request(port, pathname, headers = {}, method = "GET") {
 
 test("static preview matches deployed Pages gzip and cache headers for compressible assets", async (t) => {
   const html = await readFile("out/index.html", "utf8");
-  const cssPath = [...html.matchAll(/href="([^"]+\.css)"/g)].at(-1)?.[1];
-  assert.ok(cssPath, "production export should reference a CSS asset");
+  const cssPaths = [...html.matchAll(/href="([^"]+\.css)"/g)].map((match) => match[1]);
+  assert.ok(cssPaths.length, "production export should reference CSS assets");
 
   const server = spawn(process.execPath, ["scripts/serve-static.mjs"], {
     cwd: process.cwd(),
@@ -65,7 +65,13 @@ test("static preview matches deployed Pages gzip and cache headers for compressi
   assert.match(compressedPage.headers.vary, /Accept-Encoding/i);
   assert.match(gunzipSync(compressedPage.body).toString("utf8"), /Daymark workspace/);
 
-  const compressedCss = await request(port, cssPath, { "accept-encoding": "gzip" });
+  const compressedStylesheets = await Promise.all(cssPaths.map((cssPath) => request(port, cssPath, { "accept-encoding": "gzip" })));
+  const designStylesheetIndex = compressedStylesheets.findIndex((response) =>
+    response.headers["content-encoding"] === "gzip" && gunzipSync(response.body).toString("utf8").includes("@layer"),
+  );
+  assert.notEqual(designStylesheetIndex, -1, "production export should include a compressed layered design stylesheet");
+  const cssPath = cssPaths[designStylesheetIndex];
+  const compressedCss = compressedStylesheets[designStylesheetIndex];
   assert.equal(compressedCss.status, 200);
   assert.equal(compressedCss.headers["content-encoding"], "gzip");
   assert.ok(gunzipSync(compressedCss.body).byteLength > compressedCss.body.byteLength);
@@ -74,4 +80,13 @@ test("static preview matches deployed Pages gzip and cache headers for compressi
   assert.equal(identityCss.status, 200);
   assert.equal(identityCss.headers["content-encoding"], undefined);
   assert.match(identityCss.body.toString("utf8"), /@layer/);
+
+  for (const payloadPath of [
+    `${basePath}/dashboard/__next.!KGRlZmF1bHQp.dashboard.__PAGE__.txt`,
+    `${basePath}/vi/dashboard/__next.$d$locale.vi.dashboard.__PAGE__.txt`,
+  ]) {
+    const payload = await request(port, payloadPath);
+    assert.equal(payload.status, 200, `${payloadPath} should resolve the exported RSC payload`);
+    assert.ok(payload.body.byteLength > 0, `${payloadPath} should return payload content`);
+  }
 });

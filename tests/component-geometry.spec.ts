@@ -372,3 +372,27 @@ test("shared button icons stay centered across English and Vietnamese routes", a
     expect(misaligned, `${route.path} has button icon/label geometry outside the 1px contract`).toEqual([]);
   }
 });
+
+test("authentication field labels keep the same typography across nested layouts and locales", async ({ page }) => {
+  for (const route of ["sign-in/", "sign-up/", "forgot-password/", "vi/sign-in/", "vi/sign-up/", "vi/forgot-password/"]) {
+    await page.goto(route);
+    const typography = await page.locator(".auth-form [data-slot='label']").evaluateAll((labels) => labels.map((label) => {
+      const style = getComputedStyle(label);
+      return { fontSize: style.fontSize, lineHeight: style.lineHeight, fontWeight: style.fontWeight };
+    }));
+    expect(typography.length, `${route} should render at least one field label`).toBeGreaterThan(0);
+    expect(new Set(typography.map(({ fontSize }) => fontSize)).size, `${route} labels should share a font size`).toBe(1);
+    expect(new Set(typography.map(({ lineHeight }) => lineHeight)).size, `${route} labels should share a line height`).toBe(1);
+    expect(new Set(typography.map(({ fontWeight }) => fontWeight)).size, `${route} labels should share a font weight`).toBe(1);
+    const copyStyles = await page.evaluate(() => ({
+      description: getComputedStyle(document.querySelector(".auth-card > p:not(.auth-disclosure):not(.auth-footer)")!).fontSize,
+      disclosure: getComputedStyle(document.querySelector(".auth-disclosure")!).fontSize,
+      footer: document.querySelector(".auth-footer") ? getComputedStyle(document.querySelector(".auth-footer")!).fontSize : null,
+    }));
+    expect(copyStyles.description, `${route} description should retain body copy size`).toBe("14px");
+    expect(copyStyles.disclosure, `${route} disclosure should use its muted caption size`).toBe("12px");
+    if (route.includes("sign-in") || route.includes("sign-up")) {
+      expect(copyStyles.footer, `${route} footer copy should use its compact size`).toBe("13px");
+    }
+  }
+});

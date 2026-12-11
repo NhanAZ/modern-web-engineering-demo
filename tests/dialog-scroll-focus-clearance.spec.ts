@@ -39,6 +39,126 @@ async function settleLayout(page: Page, stableElementSelector?: string) {
 
 for (const locale of locales) {
   for (const theme of ["light", "dark"] as const) {
+    test(`${locale.id}/${theme}: long Description stays balanced and clear of the dialog scrollbars on a short viewport`, async ({ page }, testInfo) => {
+      await page.setViewportSize({ width: 390, height: 420 });
+      await page.goto(`${locale.prefix}tasks/`);
+      await setTheme(page, locale, theme);
+      await page.getByRole("button", { name: locale.newTask }).click();
+      await settleLayout(page, ".task-editor-dialog");
+
+      const dialog = page.locator(".task-editor-dialog");
+      const body = dialog.locator('[data-slot="dialog-body"]');
+      const textarea = dialog.locator("#task-description");
+      const emptyState = await textarea.boundingBox();
+      expect(emptyState).not.toBeNull();
+      await textarea.fill("A short description.");
+      await settleLayout(page, ".task-editor-dialog");
+      const shortState = await textarea.boundingBox();
+      expect(shortState).not.toBeNull();
+      expect(Math.abs(shortState!.height - emptyState!.height)).toBeLessThanOrEqual(1);
+
+      await page.mouse.move(emptyState!.x + emptyState!.width - 8, emptyState!.y + emptyState!.height - 8);
+      await page.mouse.down();
+      await page.mouse.move(emptyState!.x + emptyState!.width - 8, emptyState!.y + emptyState!.height + 140, { steps: 8 });
+      await page.mouse.up();
+      await settleLayout(page, ".task-editor-dialog");
+      const resizedState = await textarea.boundingBox();
+      expect(resizedState).not.toBeNull();
+      expect(resizedState!.height).toBeGreaterThan(shortState!.height + 10);
+
+      const longDescription = locale.id === "vi"
+        ? "Mô tả dài để kiểm tra cân bằng vùng cuộn và khả năng đọc nội dung của hộp thoại. ".repeat(48)
+        : "Long description for checking scroll balance and readable dialog content. ".repeat(48);
+      await textarea.fill(longDescription);
+      await settleLayout(page, ".task-editor-dialog");
+
+      const geometry = await textarea.evaluate((element) => {
+        const control = element as HTMLTextAreaElement;
+        const scrollport = control.closest<HTMLElement>("[data-slot='dialog-body']")!;
+        const controlRect = control.getBoundingClientRect();
+        const portRect = scrollport.getBoundingClientRect();
+        const portLeft = portRect.left + scrollport.clientLeft;
+        const portTop = portRect.top + scrollport.clientTop;
+        const style = getComputedStyle(scrollport);
+        const controlStyle = getComputedStyle(control);
+        const footer = document.querySelector<HTMLElement>("[data-slot='dialog-footer']")!.getBoundingClientRect();
+        const dialog = document.querySelector<HTMLElement>(".task-editor-dialog")!.getBoundingClientRect();
+        return {
+          viewportHeight: window.innerHeight,
+          textareaHeight: controlRect.height,
+          textareaMaxHeight: Number.parseFloat(controlStyle.maxHeight),
+          textareaScrollHeight: control.scrollHeight,
+          textareaClientHeight: control.clientHeight,
+          textareaScrollWidth: control.scrollWidth,
+          textareaClientWidth: control.clientWidth,
+          bodyScrollHeight: scrollport.scrollHeight,
+          bodyClientHeight: scrollport.clientHeight,
+          bodyScrollTop: scrollport.scrollTop,
+          bodyOverflowY: style.overflowY,
+          bodyGutter: style.scrollbarGutter,
+          bodyPaddingRight: Number.parseFloat(style.paddingRight),
+          rightClearance: portLeft + scrollport.clientWidth - controlRect.right,
+          bottomClearance: portTop + scrollport.clientHeight - controlRect.bottom,
+          focusPaint: controlStyle.boxShadow !== "none" || controlStyle.outlineStyle !== "none",
+          footerVisible: footer.top >= dialog.top && footer.bottom <= dialog.bottom,
+          horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        };
+      });
+
+      expect(geometry.bodyOverflowY).toBe("auto");
+      expect(geometry.bodyScrollHeight).toBeGreaterThan(geometry.bodyClientHeight);
+      expect(geometry.bodyGutter).toBe("stable");
+      expect(geometry.textareaHeight).toBeLessThanOrEqual(geometry.bodyClientHeight * 0.55);
+      expect(geometry.textareaMaxHeight).toBeLessThanOrEqual(Math.min(geometry.viewportHeight * 0.24, 192) + 1);
+      expect(geometry.textareaScrollHeight).toBeGreaterThan(geometry.textareaClientHeight);
+      expect(geometry.textareaScrollWidth).toBeLessThanOrEqual(geometry.textareaClientWidth + 1);
+      expect(geometry.focusPaint).toBe(true);
+      expect(geometry.bodyPaddingRight).toBeGreaterThanOrEqual(8);
+      expect(geometry.rightClearance).toBeGreaterThanOrEqual(7);
+      expect(geometry.bottomClearance).toBeGreaterThanOrEqual(7);
+      expect(geometry.footerVisible).toBe(true);
+      expect(geometry.horizontalOverflow).toBe(false);
+      await page.screenshot({ path: testInfo.outputPath(`${locale.id}-${theme}-short-viewport-long-description.png`), animations: "disabled" });
+
+      await textarea.press("Control+End");
+      expect(await textarea.evaluate((element) => (element as HTMLTextAreaElement).selectionEnd)).toBe(longDescription.length);
+      await textarea.evaluate((element) => { (element as HTMLTextAreaElement).scrollTop = 0; });
+      await body.evaluate((element) => { (element as HTMLElement).scrollTop = 0; });
+      const textAreaBox = await textarea.boundingBox();
+      expect(textAreaBox).not.toBeNull();
+      await page.mouse.move(textAreaBox!.x + textAreaBox!.width / 2, textAreaBox!.y + textAreaBox!.height / 2);
+      await page.mouse.wheel(0, 120);
+      await expect.poll(() => textarea.evaluate((element) => (element as HTMLTextAreaElement).scrollTop)).toBeGreaterThan(0);
+      expect(await body.evaluate((element) => (element as HTMLElement).scrollTop)).toBe(0);
+
+      await textarea.evaluate((element) => {
+        const control = element as HTMLTextAreaElement;
+        control.scrollTop = control.scrollHeight;
+      });
+      await page.mouse.wheel(0, 120);
+      await expect.poll(() => body.evaluate((element) => (element as HTMLElement).scrollTop)).toBeGreaterThan(0);
+      const bodyAtEnd = await body.evaluate((element) => {
+        const node = element as HTMLElement;
+        node.scrollTop = node.scrollHeight;
+        return { scrollTop: node.scrollTop, maxScrollTop: node.scrollHeight - node.clientHeight };
+      });
+      await page.mouse.wheel(0, 160);
+      expect(await body.evaluate((element) => (element as HTMLElement).scrollTop)).toBe(bodyAtEnd.maxScrollTop);
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+      const unbrokenText = "x".repeat(1800);
+      await textarea.fill(unbrokenText);
+      await settleLayout(page, ".task-editor-dialog");
+      const unbrokenState = await textarea.evaluate((element) => {
+        const node = element as HTMLTextAreaElement;
+        return { scrollWidth: node.scrollWidth, clientWidth: node.clientWidth, scrollHeight: node.scrollHeight, clientHeight: node.clientHeight };
+      });
+      expect(unbrokenState.scrollWidth).toBeLessThanOrEqual(unbrokenState.clientWidth + 1);
+      expect(unbrokenState.scrollHeight).toBeGreaterThan(unbrokenState.clientHeight);
+      expect(await textarea.inputValue()).toBe(unbrokenText);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    });
+
     test(`${locale.id}/${theme}: focused controls stay inside the scrollable task dialog paint bounds`, async ({ page }, testInfo) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`${locale.prefix}tasks/`);

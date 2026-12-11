@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 
 const copy = {
   en: {
@@ -39,7 +39,7 @@ async function selectTheme(page: Page, locale: "en" | "vi", theme: "light" | "da
   else await expect(page.locator("html")).not.toHaveClass(/dark/);
 }
 
-async function inspectDesktopFooter(page: Page, locale: "en" | "vi", theme: "light" | "dark") {
+async function inspectDesktopFooter(page: Page, testInfo: TestInfo, locale: "en" | "vi", theme: "light" | "dark") {
   const compactAccount = page.locator(".workspace-topbar .account-trigger");
   const compactAvatar = compactAccount.locator('[data-slot="avatar"]');
   const footer = page.locator(".desktop-rail footer.rail-bottom");
@@ -66,6 +66,25 @@ async function inspectDesktopFooter(page: Page, locale: "en" | "vi", theme: "lig
   });
   expect(compactGeometry.horizontalCenterDelta, `${locale}/${theme} compact Account Avatar centers in its button`).toBeLessThanOrEqual(1);
   expect(compactGeometry.verticalCenterDelta, `${locale}/${theme} compact Account Avatar centers in its button`).toBeLessThanOrEqual(1);
+  await compactAccount.screenshot({ path: testInfo.outputPath(`compact-account-${locale}-${theme}.png`) });
+  await compactAccount.hover();
+  await expect(compactAccount).toHaveCSS("justify-content", "center");
+  await compactAccount.focus();
+  await expect(compactAccount).toBeFocused();
+  await compactAccount.click();
+  await expect(page.getByRole("menuitem", { name: copy[locale].menuSettings })).toBeVisible();
+  const openGeometry = await compactAvatar.evaluate((avatar) => {
+    const button = avatar.closest("button")!;
+    const buttonBounds = button.getBoundingClientRect();
+    const avatarBounds = avatar.getBoundingClientRect();
+    return {
+      horizontalCenterDelta: Math.abs(buttonBounds.left + buttonBounds.width / 2 - (avatarBounds.left + avatarBounds.width / 2)),
+      verticalCenterDelta: Math.abs(buttonBounds.top + buttonBounds.height / 2 - (avatarBounds.top + avatarBounds.height / 2)),
+    };
+  });
+  expect(openGeometry.horizontalCenterDelta, `${locale}/${theme} open Account Avatar remains centered`).toBeLessThanOrEqual(1);
+  expect(openGeometry.verticalCenterDelta, `${locale}/${theme} open Account Avatar remains centered`).toBeLessThanOrEqual(1);
+  await page.keyboard.press("Escape");
   await expect(note).toContainText(locale === "en" ? "Demo only" : "Bản demo");
   await expect(infoIcon).toHaveAttribute("aria-hidden", "true");
   await expect(iconFrame).toHaveCSS("width", "32px");
@@ -125,13 +144,13 @@ async function inspectDesktopFooter(page: Page, locale: "en" | "vi", theme: "lig
   await page.keyboard.press("Escape");
 }
 
-test("desktop sidebar footer keeps the notice and account control on a shared alignment grid", async ({ page }) => {
+test("desktop sidebar footer and compact account trigger keep their alignment contracts", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   for (const locale of ["en", "vi"] as const) {
     for (const theme of ["light", "dark"] as const) {
       await page.goto(locale === "vi" ? "vi/settings/" : "settings/");
       await selectTheme(page, locale, theme);
-      await inspectDesktopFooter(page, locale, theme);
+      await inspectDesktopFooter(page, testInfo, locale, theme);
     }
   }
 });

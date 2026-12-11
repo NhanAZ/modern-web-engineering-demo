@@ -33,9 +33,9 @@ async function centerDelta(first: Locator, second: Locator, axis: "x" | "y") {
 }
 
 async function expectCompactAvatarCentered(button: Locator, avatar: Locator, context: string) {
-  await expect(button).toHaveCSS("justify-content", "center");
   expect(await centerDelta(button, avatar, "x"), `${context}: avatar center matches compact button`).toBeLessThanOrEqual(1);
   expect(await centerDelta(button, avatar, "y"), `${context}: avatar center matches compact button`).toBeLessThanOrEqual(1);
+  await expect(button).toHaveCSS("justify-content", "center");
 }
 
 async function expectRailContentsAligned(button: Locator, avatar: Locator, identity: Locator, chevron: Locator, context: string) {

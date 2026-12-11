@@ -1,4 +1,4 @@
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readdirSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { createGzip } from "node:zlib";
 import { pipeline } from "node:stream/promises";
@@ -29,6 +29,22 @@ const compressibleTypes = new Set([
   "application/json; charset=utf-8",
   "image/svg+xml",
 ]);
+
+function findUniquePagePayload(routeDirectory) {
+  const pending = [routeDirectory];
+  const matches = [];
+
+  while (pending.length > 0 && matches.length < 2) {
+    const directory = pending.pop();
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const entryPath = resolve(directory, entry.name);
+      if (entry.isDirectory()) pending.push(entryPath);
+      else if (entry.isFile() && entry.name === "__PAGE__.txt") matches.push(entryPath);
+    }
+  }
+
+  return matches.length === 1 ? matches[0] : undefined;
+}
 
 function acceptsGzip(value = "") {
   const qualities = new Map(value.split(",").flatMap((encoding) => {
@@ -82,6 +98,14 @@ const server = createServer(async (request, response) => {
       .map((candidate) => resolve(outputRoot, `.${candidate}`))
       .find((candidate) => candidate.startsWith(`${outputRoot}${sep}`) && existsSync(candidate) && statSync(candidate).isFile());
     if (nestedPayload) filePath = nestedPayload;
+    else if (encodedRoute) {
+      const routePath = encodedRoute[1].replace(/\/__next\..*$/, "");
+      const routeDirectory = resolve(outputRoot, `.${routePath}`);
+      if (routeDirectory.startsWith(`${outputRoot}${sep}`) && existsSync(routeDirectory) && statSync(routeDirectory).isDirectory()) {
+        const uniquePayload = findUniquePagePayload(routeDirectory);
+        if (uniquePayload?.startsWith(`${outputRoot}${sep}`)) filePath = uniquePayload;
+      }
+    }
   }
   if (existsSync(filePath) && statSync(filePath).isDirectory()) filePath = resolve(filePath, "index.html");
   if (!existsSync(filePath) || !statSync(filePath).isFile()) {

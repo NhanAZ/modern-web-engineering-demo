@@ -260,8 +260,8 @@ a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ring); 
 .topbar-context { display: flex; align-items: center; gap: 9px; color: var(--muted-foreground); font-size: 12px; white-space: nowrap; }
 .topbar-context strong { color: var(--foreground); font-weight: 550; }
 .command-button { min-width: 190px; justify-content: flex-start; color: var(--muted-foreground); }
-.command-button svg { width: 15px; height: 15px; }
-.command-button kbd { margin-left: auto; border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-size: 10px; }
+.command-button > svg:first-child { width: 15px; height: 15px; }
+.command-shortcut { margin-left: auto; }
 .create-button svg { width: 15px; height: 15px; }
 .locale-menu-trigger { width: 138px; justify-content: space-between; gap: 8px; padding-inline: 12px; }
 .locale-menu-trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

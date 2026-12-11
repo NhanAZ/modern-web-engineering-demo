@@ -60,6 +60,17 @@ jobs:
       - name: Run browser tests against the export
         run: npm run test:e2e
 
+      - name: Upload focused visual QA evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: focused-visual-qa-${{ github.run_id }}
+          path: |
+            tests/fixtures/focused-qa/
+            test-results/focused-qa/after/
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Validate Lighthouse report contract
         run: npm run test:lighthouse-contract
 

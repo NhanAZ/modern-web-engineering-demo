@@ -4,9 +4,10 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Bell, ChevronUp, CircleHelp, Info, LayoutDashboard, ListTodo, LogOut, Plus, Search, Settings2, FolderKanban, X } from "lucide-react";
+import { Bell, ChevronUp, CircleHelp, Command as CommandIcon, Info, LayoutDashboard, ListTodo, LogOut, Plus, Search, Settings2, FolderKanban, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { SheetClose } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
@@ -130,7 +131,7 @@ function WorkspaceActions() {
   return (
     <div className="topbar-actions">
       <Button ref={searchTriggerRef} variant="outline" size="lg" className="command-button" onPointerEnter={loadSearch} onFocus={loadSearch} onClick={openSearch} aria-label={s("searchWorkspace")}>
-        <Search aria-hidden="true" /><span>{t("search")}</span><kbd>⌘ K</kbd>
+        <Search aria-hidden="true" /><span>{t("search")}</span><KbdGroup aria-hidden="true" className="command-shortcut"><Kbd data-shortcut-key="command"><CommandIcon className="size-3" aria-hidden="true" /></Kbd><Kbd data-shortcut-key="letter"><span data-shortcut-glyph="">K</span></Kbd></KbdGroup>
       </Button>
       <Button ref={createTriggerRef} variant="default" size="lg" className="create-button" onPointerEnter={loadTaskEditor} onFocus={loadTaskEditor} onClick={openTaskEditor} aria-label={t("createTask")}><Plus aria-hidden="true" /><span>{t("createTask")}</span></Button>
       <LocaleSwitcher />

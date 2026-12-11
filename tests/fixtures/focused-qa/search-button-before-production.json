@@ -1,0 +1,28 @@
+{
+  "revision": "143dea2cb359581afedbd4863abbde45192317c4",
+  "url": "https://nhanaz.github.io/modern-web-engineering-demo/dashboard/",
+  "viewport": {
+    "width": 1536,
+    "height": 900,
+    "deviceScaleFactor": 3
+  },
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+  "selector": "<kbd>⌘ K</kbd>",
+  "rect": {
+    "x": 1049.625,
+    "y": 21,
+    "width": 33.96875,
+    "height": 19
+  },
+  "font": "10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
+  "lineHeight": 15,
+  "actualBoundingBox": {
+    "ascent": 9,
+    "descent": 1
+  },
+  "inkCenterDeltaY": -1,
+  "topClearance": 3.5,
+  "bottomClearance": 5.5,
+  "finding": "Pre-change single text-node Command glyph had visibly unequal ink clearance.",
+  "captureMethod": "Playwright Chromium on Windows against the deployed GitHub Pages URL; 1536x900 CSS viewport, deviceScaleFactor 3."
+}

@@ -45,7 +45,7 @@ export function LandingScreen() {
           <a href="#features">{t("whyDaymark")}</a>
           <a href="#pricing">{t("pricing")}</a>
         </nav>
-        <div className="public-header-auth"><LocalizedLink href="/sign-in/" className="text-sm text-muted-foreground hover:text-foreground">{t("signIn")}</LocalizedLink><Button size="sm" asChild><LocalizedLink href="/dashboard/">{t("openWorkspace")}</LocalizedLink></Button></div>
+        <div className="public-header-auth"><LocalizedLink href="/sign-in/" className="text-sm text-muted-foreground hover:text-foreground">{t("signIn")}</LocalizedLink><Button size="lg" asChild><LocalizedLink href="/dashboard/">{t("openWorkspace")}</LocalizedLink></Button></div>
       </PublicHeader>
 
       <main>

@@ -147,8 +147,8 @@ function ProjectsContent() {
           </div>
           <div className="project-mobile-list">{visible.map((project) => (
             <article className="mobile-project-card" key={project.id} id={project.id}>
-              <div className="mobile-project-main"><Checkbox aria-label={t("selectProject", { name: project.name })} checked={selected.includes(project.id)} onCheckedChange={(checked) => toggleOne(project.id, checked === true)} /><div><LocalizedLink className="list-row-title" href="/tasks/">{project.name}</LocalizedLink><p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{project.description}</p></div>{rowActions(project)}</div>
-              <div className="mobile-project-stats"><span className="flex items-center gap-2"><PersonAvatar initials={project.initials} name={project.lead} />{project.lead}</span><StatusBadge status={project.status} /><span>{project.progress}% {t("progress").toLowerCase()}</span><span>{new Date(`${project.dueDate}T12:00:00`).toLocaleDateString(locale, { month: "short", day: "numeric" })}</span></div>
+              <div className="mobile-project-main"><div className="min-w-0 flex-1"><div className="flex min-w-0 items-center gap-3"><Checkbox aria-label={t("selectProject", { name: project.name })} checked={selected.includes(project.id)} onCheckedChange={(checked) => toggleOne(project.id, checked === true)} /><LocalizedLink className="list-row-title min-w-0 flex-1" href="/tasks/">{project.name}</LocalizedLink></div><p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{project.description}</p></div>{rowActions(project)}</div>
+              <div className="mobile-project-stats"><span className="flex items-center gap-2"><PersonAvatar initials={project.initials} name={project.lead} />{project.lead}</span><StatusBadge className="justify-self-center" status={project.status} /><span>{project.progress}% {t("progress").toLowerCase()}</span><span className="justify-self-center">{new Date(`${project.dueDate}T12:00:00`).toLocaleDateString(locale, { month: "short", day: "numeric" })}</span></div>
               <ProgressLine value={project.progress} />
             </article>
           ))}</div>

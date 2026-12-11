@@ -1,5 +1,5 @@
 import { mkdirSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 mkdirSync("screenshots/components", { recursive: true });
 mkdirSync("test-results/spatial", { recursive: true });
@@ -13,6 +13,46 @@ const locales = [
   { id: "en", prefix: "", themeButton: "Choose color theme", light: "Light", dark: "Dark" },
   { id: "vi", prefix: "vi/", themeButton: "Chọn giao diện màu", light: "Sáng", dark: "Tối" },
 ] as const;
+
+async function openMobileProjects(page: Page, locale: typeof locales[number], theme: "light" | "dark") {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${locale.prefix}projects/`);
+  await page.evaluate(() => document.fonts.ready);
+  await page.getByRole("button", { name: locale.themeButton }).click();
+  await page.getByRole("menuitemradio", { name: theme === "light" ? locale.light : locale.dark }).click();
+  await page.locator('[data-slot="dropdown-menu-content"]').waitFor({ state: "detached" });
+  if (theme === "dark") await expect(page.locator("html")).toHaveClass(/dark/);
+  else await expect(page.locator("html")).not.toHaveClass(/dark/);
+}
+
+async function readMobileProjectGeometry(page: Page) {
+  return page.locator(".mobile-project-card").evaluateAll((nodes) => nodes.map((node) => {
+    const card = node as HTMLElement;
+    const checkbox = card.querySelector<HTMLElement>('[data-slot="checkbox"]')!.getBoundingClientRect();
+    const titleElement = card.querySelector<HTMLElement>(".list-row-title")!;
+    const title = titleElement.getBoundingClientRect();
+    const stats = card.querySelector<HTMLElement>(".mobile-project-stats")!;
+    const badge = stats.querySelector<HTMLElement>(".status-badge")!;
+    const dueDate = stats.children[3] as HTMLElement;
+    const grid = stats.getBoundingClientRect();
+    const gridStyle = getComputedStyle(stats);
+    const tracks = gridStyle.gridTemplateColumns.split(" ").map((track) => Number.parseFloat(track));
+    const columnGap = Number.parseFloat(gridStyle.columnGap);
+    const expectedStatusCenter = grid.left + tracks[0] + columnGap + tracks[1] / 2;
+    const badgeBox = badge.getBoundingClientRect();
+    const dueDateBox = dueDate.getBoundingClientRect();
+    return {
+      name: titleElement.textContent?.trim() ?? "",
+      titleCenterY: title.top + title.height / 2,
+      checkboxCenterY: checkbox.top + checkbox.height / 2,
+      status: badge.textContent?.trim() ?? "",
+      statusCenterX: badgeBox.left + badgeBox.width / 2,
+      statusWidth: badgeBox.width,
+      expectedStatusCenter,
+      dueCenterX: dueDateBox.left + dueDateBox.width / 2,
+    };
+  }));
+}
 
 test("Work by status keeps balanced content insets across locales, themes, and breakpoints", async ({ page }) => {
   const measuredInsets: string[] = [];
@@ -74,6 +114,70 @@ test("Work by status keeps balanced content insets across locales, themes, and b
     }
   }
   console.log(`Work by status content insets (top/right/bottom/left): ${measuredInsets.join("; ")}`);
+});
+
+test("mobile project checkboxes align with the first title line across themes, locales, and narrow widths", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+
+  for (const locale of locales) {
+    for (const theme of ["light", "dark"] as const) {
+      await openMobileProjects(page, locale, theme);
+      for (const width of [390, 320]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : 780 });
+        const cards = page.locator(".mobile-project-card");
+        await expect(cards).toHaveCount(5);
+        await expect(cards.filter({ hasText: "Customer research" })).toHaveCount(1);
+        await expect(cards.filter({ hasText: "Atlas redesign" })).toHaveCount(1);
+        const measurements = await readMobileProjectGeometry(page);
+        const maxOffset = Math.max(...measurements.map((item) => Math.abs(item.checkboxCenterY - item.titleCenterY)));
+        console.log(`${locale.id}/${theme}/${width}px checkbox/title maximum center offset: ${maxOffset.toFixed(2)}px`);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), `${locale.id}/${theme}/${width}px Projects page has no horizontal overflow`).toBeLessThanOrEqual(width + 1);
+        if (width === 390) {
+          await page.screenshot({ path: testInfo.outputPath(`project-checkbox-${locale.id}-${theme}.png`), fullPage: true });
+          if (locale.id === "en") {
+            await cards.filter({ hasText: "Customer research" }).screenshot({ path: testInfo.outputPath(`customer-research-${theme}.png`) });
+            await cards.filter({ hasText: "Atlas redesign" }).screenshot({ path: testInfo.outputPath(`atlas-redesign-${theme}.png`) });
+          }
+        }
+        expect(maxOffset, `${locale.id}/${theme}/${width}px each checkbox aligns to its own first title line`).toBeLessThanOrEqual(1);
+
+        const customerCheckbox = cards.filter({ hasText: "Customer research" }).locator('[data-slot="checkbox"]');
+        await customerCheckbox.click();
+        await expect(customerCheckbox).toHaveAttribute("aria-checked", "true");
+        const selectedGeometry = await readMobileProjectGeometry(page);
+        const selectedOffset = Math.max(...selectedGeometry.map((item) => Math.abs(item.checkboxCenterY - item.titleCenterY)));
+        expect(selectedOffset, `${locale.id}/${theme}/${width}px checked rows preserve checkbox/title alignment`).toBeLessThanOrEqual(1);
+        await customerCheckbox.click();
+        await expect(customerCheckbox).toHaveAttribute("aria-checked", "false");
+      }
+    }
+  }
+});
+
+test("mobile project statuses and due dates share their track center while badges keep natural widths", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+
+  for (const locale of locales) {
+    for (const theme of ["light", "dark"] as const) {
+      await openMobileProjects(page, locale, theme);
+      for (const width of [390, 320]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : 780 });
+        const measurements = await readMobileProjectGeometry(page);
+        const maxStatusOffset = Math.max(...measurements.map((item) => Math.abs(item.statusCenterX - item.expectedStatusCenter)));
+        const maxDateOffset = Math.max(...measurements.map((item) => Math.abs(item.dueCenterX - item.expectedStatusCenter)));
+        console.log(`${locale.id}/${theme}/${width}px status/date maximum track-center offsets: ${maxStatusOffset.toFixed(2)}/${maxDateOffset.toFixed(2)}px`);
+        if (width === 390) await page.screenshot({ path: testInfo.outputPath(`project-status-${locale.id}-${theme}.png`), fullPage: true });
+        expect(maxStatusOffset, `${locale.id}/${theme}/${width}px every status is centered in its track`).toBeLessThanOrEqual(1);
+        expect(maxDateOffset, `${locale.id}/${theme}/${width}px due dates share the status-column axis`).toBeLessThanOrEqual(1);
+
+        if (locale.id === "en") {
+          const variableStatuses = measurements.filter((item) => ["At risk", "On track"].includes(item.status));
+          expect(variableStatuses.map((item) => item.status).sort(), "English data includes the reported natural-width status labels").toEqual(["At risk", "On track", "On track", "On track"]);
+          expect(new Set(variableStatuses.map((item) => item.statusWidth)).size, "status badges retain their natural, differing widths").toBeGreaterThan(1);
+        }
+      }
+    }
+  }
 });
 
 const contentContainerSelector = [

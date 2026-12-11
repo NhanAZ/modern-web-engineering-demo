@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ComponentProps } from "react";
+import { useCallback, useState, type ComponentProps } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { format, parseISO } from "date-fns";
 import { CalendarDays, Check, ChevronDown, ChevronsUpDown } from "lucide-react";
@@ -29,15 +29,33 @@ export function TaskEditorDialog({ open, onOpenChange, onCloseAutoFocus, task }:
   const common = useTranslations("common");
   const t = useTranslations("tasks");
   const locale = useLocale();
+  const defaultProject = task?.project ?? projects[0]?.name ?? "";
   const [title, setTitle] = useState(task?.title ?? "");
   const [description, setDescription] = useState(task?.description ?? "");
-  const [project, setProject] = useState(task?.project ?? projects[0]?.name ?? "");
+  const [project, setProject] = useState(defaultProject);
   const [status, setStatus] = useState<TaskStatus>(task?.status ?? "Backlog");
   const [priority, setPriority] = useState<Priority>(task?.priority ?? "Medium");
   const [assignee, setAssignee] = useState(task?.assignee ?? "Olivia Chen");
   const [dueDate, setDueDate] = useState(task?.dueDate ?? "2026-12-18");
   const [error, setError] = useState("");
   const [assigneeOpen, setAssigneeOpen] = useState(false);
+
+  const resetForm = useCallback(() => {
+    setTitle(task?.title ?? "");
+    setDescription(task?.description ?? "");
+    setProject(defaultProject);
+    setStatus(task?.status ?? "Backlog");
+    setPriority(task?.priority ?? "Medium");
+    setAssignee(task?.assignee ?? "Olivia Chen");
+    setDueDate(task?.dueDate ?? "2026-12-18");
+    setError("");
+    setAssigneeOpen(false);
+  }, [task?.title, task?.description, defaultProject, task?.status, task?.priority, task?.assignee, task?.dueDate]);
+
+  const handleCloseAutoFocus = useCallback((event: Event) => {
+    resetForm();
+    onCloseAutoFocus?.(event);
+  }, [onCloseAutoFocus, resetForm]);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -69,7 +87,7 @@ export function TaskEditorDialog({ open, onOpenChange, onCloseAutoFocus, task }:
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="task-editor-dialog" onCloseAutoFocus={onCloseAutoFocus}>
+      <DialogContent className="task-editor-dialog" onCloseAutoFocus={handleCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle>{task ? t("editTitle") : t("createTitle")}</DialogTitle>
           <DialogDescription>{task ? t("editDescription") : t("createDescription")}</DialogDescription>

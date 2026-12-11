@@ -69,6 +69,23 @@ function WorkspaceActions() {
   const searchTriggerRef = useRef<HTMLButtonElement>(null);
   const createTriggerRef = useRef<HTMLButtonElement>(null);
 
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (connection?.saveData || /2g/.test(connection?.effectiveType ?? "")) return;
+
+    const preload = () => {
+      void import("@/components/command-search").then(() => setSearchReady(true));
+      void import("@/components/task-editor-dialog").then(() => setCreateReady(true));
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const idleId = window.requestIdleCallback(preload, { timeout: 1500 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+
+    const timeoutId = window.setTimeout(preload, 400);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
+
   const loadSearch = useCallback(() => {
     void import("@/components/command-search").then(() => setSearchReady(true));
   }, []);

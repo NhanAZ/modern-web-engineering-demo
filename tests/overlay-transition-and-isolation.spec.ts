@@ -108,3 +108,23 @@ test("keeps the AlertDialog backdrop blur static while preserving confirmation b
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(alertDialog).toBeHidden();
 });
+
+test("resets Create Task form state when the persistently loaded dialog is reopened", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto("en-gb/dashboard/");
+  const trigger = page.getByRole("button", { name: "Create task", exact: true });
+  await trigger.hover();
+  await trigger.click();
+
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await page.getByRole("textbox", { name: "Task name" }).fill("Temporary task title");
+  await page.getByRole("textbox", { name: "Description" }).fill("Temporary description");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(dialog).toBeHidden();
+
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Task name" })).toHaveValue("");
+  await expect(page.getByRole("textbox", { name: "Description" })).toHaveValue("");
+});

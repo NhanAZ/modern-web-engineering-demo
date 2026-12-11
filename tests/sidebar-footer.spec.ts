@@ -38,6 +38,18 @@ async function expectCompactAvatarCentered(button: Locator, avatar: Locator, con
   await expect(button).toHaveCSS("justify-content", "center");
 }
 
+async function expectActiveAtPointerDown(page: Page, trigger: Locator, context: string) {
+  await trigger.evaluate((element) => {
+    Reflect.set(window, "__daymarkActiveAtPointerDown", null);
+    element.addEventListener("pointerdown", () => {
+      Reflect.set(window, "__daymarkActiveAtPointerDown", element.matches(":active"));
+    }, { capture: true, once: true });
+  });
+  await trigger.hover();
+  await page.mouse.down();
+  expect(await page.evaluate(() => Reflect.get(window, "__daymarkActiveAtPointerDown")), context).toBe(true);
+}
+
 async function expectRailContentsAligned(button: Locator, avatar: Locator, identity: Locator, chevron: Locator, context: string) {
   const justifyContent = await button.evaluate((element) => getComputedStyle(element).justifyContent);
   expect(justifyContent, `${context}: rail alignment remains intentionally start-aligned`).toMatch(/start$/);
@@ -85,13 +97,14 @@ async function inspectDesktopFooter(page: Page, testInfo: TestInfo, locale: "en"
   await expectCompactAvatarCentered(compactAccount, compactAvatar, `${locale}/${theme} compact open`);
   await compactAccount.screenshot({ path: testInfo.outputPath(`compact-account-open-${locale}-${theme}.png`) });
   await page.keyboard.press("Escape");
-  await compactAccount.hover();
-  await page.mouse.down();
-  expect(await compactAccount.evaluate((element) => element.matches(":active")), `${locale}/${theme} compact pointer press activates the trigger`).toBe(true);
-  await expectCompactAvatarCentered(compactAccount, compactAvatar, `${locale}/${theme} compact active`);
-  await compactAccount.screenshot({ path: testInfo.outputPath(`compact-account-active-${locale}-${theme}.png`) });
+  await expect(compactAccount).toHaveAttribute("aria-expanded", "false");
+  await expectActiveAtPointerDown(page, compactAccount, `${locale}/${theme} compact trigger is active at pointerdown`);
+  await expectCompactAvatarCentered(compactAccount, compactAvatar, `${locale}/${theme} compact pressed/open`);
   await page.mouse.up();
-  if (await compactAccount.getAttribute("aria-expanded") === "true") await page.keyboard.press("Escape");
+  if (await compactAccount.getAttribute("aria-expanded") === "true") {
+    await page.keyboard.press("Escape");
+    await expect(compactAccount).toHaveAttribute("aria-expanded", "false");
+  }
   await expect(note).toContainText(locale === "en" ? "Demo only" : "Bản demo");
   await expect(infoIcon).toHaveAttribute("aria-hidden", "true");
   await expect(iconFrame).toHaveCSS("width", "32px");
@@ -159,13 +172,14 @@ async function inspectDesktopFooter(page: Page, testInfo: TestInfo, locale: "en"
   await expect(page.getByRole("menuitem", { name: copy[locale].signOut })).toBeVisible();
   await expectRailContentsAligned(account, avatar, identity, chevron, `${locale}/${theme} rail open`);
   await page.keyboard.press("Escape");
-
-  await account.hover();
-  await page.mouse.down();
-  expect(await account.evaluate((element) => element.matches(":active")), `${locale}/${theme} rail pointer press activates the trigger`).toBe(true);
-  await expectRailContentsAligned(account, avatar, identity, chevron, `${locale}/${theme} rail active`);
+  await expect(account).toHaveAttribute("aria-expanded", "false");
+  await expectActiveAtPointerDown(page, account, `${locale}/${theme} rail trigger is active at pointerdown`);
+  await expectRailContentsAligned(account, avatar, identity, chevron, `${locale}/${theme} rail pressed/open`);
   await page.mouse.up();
-  if (await account.getAttribute("aria-expanded") === "true") await page.keyboard.press("Escape");
+  if (await account.getAttribute("aria-expanded") === "true") {
+    await page.keyboard.press("Escape");
+    await expect(account).toHaveAttribute("aria-expanded", "false");
+  }
 }
 
 test("desktop sidebar footer and compact account trigger keep their alignment contracts", async ({ page }, testInfo) => {

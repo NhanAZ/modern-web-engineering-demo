@@ -114,7 +114,12 @@ test("static preview matches deployed Pages gzip and cache headers for compressi
     const payload = await request(port, payloadPath);
     const routePath = payloadPath.split("/__next.")[0].slice(basePath.length).replace(/^\/+/, "");
     const exportedPages = listPagePayloads(resolve("out", routePath));
-    assert.equal(payload.status, 200, `${payloadPath} should resolve the exported RSC payload; route exports: ${exportedPages.join(", ") || "none"}`);
+    const allExportedPages = exportedPages.length ? [] : listPagePayloads(resolve("out")).slice(0, 40);
+    assert.equal(
+      payload.status,
+      200,
+      `${payloadPath} should resolve the exported RSC payload; route exports: ${exportedPages.join(", ") || "none"}; export payloads: ${allExportedPages.join(", ") || "none"}`,
+    );
     assert.ok(payload.body.byteLength > 0, `${payloadPath} should return payload content`);
   }
 });

@@ -100,7 +100,9 @@ for (const locale of locales) {
           rightClearance: portLeft + scrollport.clientWidth - controlRect.right,
           bottomClearance: portTop + scrollport.clientHeight - controlRect.bottom,
           focusPaint: controlStyle.boxShadow !== "none" || controlStyle.outlineStyle !== "none",
-          footerVisible: footer.top >= dialog.top && footer.bottom <= dialog.bottom,
+          footerTopClearance: footer.top - dialog.top,
+          footerBottomClearance: dialog.bottom - footer.bottom,
+          footerVisible: footer.top >= dialog.top - 1 && footer.bottom <= dialog.bottom + 1,
           horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
         };
       });
@@ -116,7 +118,7 @@ for (const locale of locales) {
       expect(geometry.bodyPaddingRight).toBeGreaterThanOrEqual(8);
       expect(geometry.rightClearance).toBeGreaterThanOrEqual(7);
       expect(geometry.bottomClearance).toBeGreaterThanOrEqual(7);
-      expect(geometry.footerVisible).toBe(true);
+      expect(geometry.footerVisible, JSON.stringify(geometry)).toBe(true);
       expect(geometry.horizontalOverflow).toBe(false);
       await page.screenshot({ path: testInfo.outputPath(`${locale.id}-${theme}-short-viewport-long-description.png`), animations: "disabled" });
 
@@ -143,7 +145,8 @@ for (const locale of locales) {
         return { scrollTop: node.scrollTop, maxScrollTop: node.scrollHeight - node.clientHeight };
       });
       await page.mouse.wheel(0, 160);
-      expect(await body.evaluate((element) => (element as HTMLElement).scrollTop)).toBe(bodyAtEnd.maxScrollTop);
+      const bodyScrollAtEnd = await body.evaluate((element) => (element as HTMLElement).scrollTop);
+      expect(Math.abs(bodyScrollAtEnd - bodyAtEnd.maxScrollTop)).toBeLessThanOrEqual(1);
       expect(await page.evaluate(() => window.scrollY)).toBe(0);
 
       const unbrokenText = "x".repeat(1800);

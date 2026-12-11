@@ -5,33 +5,36 @@ const themeCopy = {
   vi: { trigger: "Chọn giao diện màu", light: "Sáng", dark: "Tối" },
 } as const;
 
-async function expectCentered(container: Locator, child: Locator, label: string) {
-  const outer = await container.boundingBox();
-  const inner = await child.boundingBox();
-  expect(outer, `${label} avatar frame should be visible`).not.toBeNull();
-  expect(inner, `${label} fallback should be visible`).not.toBeNull();
-  expect(Math.abs(outer!.x + outer!.width / 2 - (inner!.x + inner!.width / 2)), `${label} fallback horizontal center`).toBeLessThanOrEqual(1);
-  expect(Math.abs(outer!.y + outer!.height / 2 - (inner!.y + inner!.height / 2)), `${label} fallback vertical center`).toBeLessThanOrEqual(1);
-
-  const text = await child.evaluate((element) => {
+async function expectCentered(container: Locator, label: string) {
+  const metrics = await container.evaluate((outer) => {
+    const element = outer.querySelector<HTMLElement>("[data-slot='avatar-fallback']");
+    if (!element) return null;
+    const outerRect = outer.getBoundingClientRect();
+    const innerRect = element.getBoundingClientRect();
     const range = document.createRange();
     range.selectNodeContents(element);
     const textBox = range.getBoundingClientRect();
-    const frame = element.getBoundingClientRect();
     return {
-      deltaX: Math.abs(frame.left + frame.width / 2 - (textBox.left + textBox.width / 2)),
-      deltaY: Math.abs(frame.top + frame.height / 2 - (textBox.top + textBox.height / 2)),
+      outer: { x: outerRect.x, y: outerRect.y, width: outerRect.width, height: outerRect.height },
+      inner: { x: innerRect.x, y: innerRect.y, width: innerRect.width, height: innerRect.height },
+      deltaX: Math.abs(innerRect.left + innerRect.width / 2 - (textBox.left + textBox.width / 2)),
+      deltaY: Math.abs(innerRect.top + innerRect.height / 2 - (textBox.top + textBox.height / 2)),
       fontSize: getComputedStyle(element).fontSize,
       lineHeight: getComputedStyle(element).lineHeight,
     };
   });
-  expect(text.deltaX, `${label} initials horizontal center`).toBeLessThanOrEqual(1);
-  expect(text.deltaY, `${label} initials vertical center`).toBeLessThanOrEqual(1);
-  expect(text.lineHeight, `${label} fallback uses a stable single-line box`).toBe(text.fontSize);
+  expect(metrics, `${label} avatar and fallback should be rendered`).not.toBeNull();
+  if (!metrics) return;
+  expect(Math.abs(metrics.outer.x + metrics.outer.width / 2 - (metrics.inner.x + metrics.inner.width / 2)), `${label} fallback horizontal center`).toBeLessThanOrEqual(1);
+  expect(Math.abs(metrics.outer.y + metrics.outer.height / 2 - (metrics.inner.y + metrics.inner.height / 2)), `${label} fallback vertical center`).toBeLessThanOrEqual(1);
+  expect(metrics.deltaX, `${label} initials horizontal center`).toBeLessThanOrEqual(1);
+  expect(metrics.deltaY, `${label} initials vertical center`).toBeLessThanOrEqual(1);
+  expect(metrics.lineHeight, `${label} fallback uses a stable single-line box`).toBe(metrics.fontSize);
 }
 
 async function chooseTheme(page: import("@playwright/test").Page, locale: "en" | "vi", theme: "light" | "dark") {
   const copy = themeCopy[locale];
+  await expect(page.locator("html")).toHaveAttribute("data-theme", /^(light|dark)$/);
   await page.getByRole("button", { name: copy.trigger }).click();
   await page.getByRole("menuitemradio", { name: theme === "light" ? copy.light : copy.dark }).click();
   if (theme === "dark") await expect(page.locator("html")).toHaveClass(/dark/);
@@ -55,7 +58,7 @@ test("production Avatars keep size tokens and initials centered across locale an
       const accountFallback = accountAvatar.locator("[data-slot='avatar-fallback']");
       await expect(accountAvatar).toHaveAttribute("data-size", "default");
       await expect(accountFallback).toHaveText("OC");
-      await expectCentered(accountAvatar, accountFallback, `${locale}/${theme} account avatar`);
+      await expectCentered(accountAvatar, `${locale}/${theme} account avatar`);
 
       const profileName = page.getByLabel(locale === "en" ? "Full name" : "Họ và tên");
       for (const sample of [
@@ -64,7 +67,7 @@ test("production Avatars keep size tokens and initials centered across locale an
       ]) {
         await profileName.fill(sample.name);
         await expect(profileFallback).toHaveText(sample.initials);
-        await expectCentered(profileAvatar, profileFallback, `${locale}/${theme} ${sample.initials} profile avatar`);
+        await expectCentered(profileAvatar, `${locale}/${theme} ${sample.initials} profile avatar`);
       }
 
       if (locale === "en") {
@@ -78,7 +81,7 @@ test("production Avatars keep size tokens and initials centered across locale an
   await chooseTheme(page, "en", "dark");
   const mobileAvatar = page.locator(".profile-summary [data-slot='avatar']");
   await expect(mobileAvatar).toHaveAttribute("data-size", "xl");
-  await expectCentered(mobileAvatar, mobileAvatar.locator("[data-slot='avatar-fallback']"), "dark/mobile profile avatar");
+  await expectCentered(mobileAvatar, "dark/mobile profile avatar");
 });
 
 test("Avatar variants and image fallback states remain centered in the dev component showcase", async ({ page }) => {
@@ -105,7 +108,7 @@ test("Avatar variants and image fallback states remain centered in the dev compo
       await expect(root).toHaveCSS("width", `${variant.pixels}px`);
       await expect(root).toHaveCSS("height", `${variant.pixels}px`);
       await expect(fallback).toBeVisible();
-      await expectCentered(root, fallback, `${theme}/${variant.size}`);
+      await expectCentered(root, `${theme}/${variant.size}`);
     }
 
     const loaded = page.getByTestId("avatar-image-loaded").locator('[data-slot="avatar"]');
@@ -117,7 +120,7 @@ test("Avatar variants and image fallback states remain centered in the dev compo
     const failedFallback = failed.locator('[data-slot="avatar-fallback"]');
     await expect(failedFallback).toBeVisible();
     await expect(failedFallback).toHaveText("OC");
-    await expectCentered(failed, failedFallback, `${theme}/failed image fallback`);
+    await expectCentered(failed, `${theme}/failed image fallback`);
 
     await showcase.screenshot({ path: `screenshots/components/avatar-showcase-${theme}.png` });
   }

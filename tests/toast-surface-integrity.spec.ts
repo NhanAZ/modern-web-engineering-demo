@@ -28,6 +28,7 @@ const statusTokens: Partial<Record<ToastType, string>> = {
 
 async function selectTheme(page: Page, locale: Locale, theme: Theme) {
   const copy = messages[locale];
+  await expect(page.locator("html")).toHaveAttribute("data-theme", /^(light|dark)$/);
   await page.getByRole("button", { name: copy.themeButton }).click();
   await page.getByRole("menuitemradio", { name: copy.theme[theme] }).click();
   const expectedTheme = theme === "System"
@@ -227,8 +228,12 @@ test("Sonner state icons and neutral surfaces stay complete in both themes", asy
     { theme: "Dark", type: "loading" },
   ];
 
+  let selectedTheme: "Light" | "Dark" | null = null;
   for (const scenario of cases) {
-    await selectTheme(page, "en", scenario.theme);
+    if (selectedTheme !== scenario.theme) {
+      await selectTheme(page, "en", scenario.theme);
+      selectedTheme = scenario.theme;
+    }
     await page.getByTestId(`toast-${scenario.type}`).click();
     const toast = page.locator(`[data-sonner-toast][data-type="${scenario.type}"]`).first();
     await expect(toast).toBeVisible();

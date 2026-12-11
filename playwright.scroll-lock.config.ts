@@ -34,7 +34,7 @@ export default defineConfig({
     },
     {
       name: "chromium-overlay-scrollbars-headed",
-      grep: /ordinary DropdownMenus preserve native scrollbar|non-modal DropdownMenu inside the mobile Sheet|nested Select and non-modal Popover preserve a parent Dialog lock/,
+      grep: /ordinary DropdownMenus preserve native scrollbar|non-modal DropdownMenu inside the mobile Sidebar|nested Select and non-modal Popover preserve a parent Dialog lock/,
       use: {
         ...devices["Desktop Chrome"],
         browserName: "chromium",

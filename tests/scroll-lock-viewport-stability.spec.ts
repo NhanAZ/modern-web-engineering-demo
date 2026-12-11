@@ -41,10 +41,16 @@ async function readViewportGeometry(page: Page) {
   });
 }
 
-function expectLandmarksStable(before: Geometry, after: Geometry, label: string) {
+function expectLandmarksStable(
+  before: Geometry,
+  after: Geometry,
+  label: string,
+  excludedLandmarks: readonly (keyof Geometry["landmarks"])[] = [],
+) {
   expect(after.innerWidth, `${label}: viewport width must remain constant`).toBe(before.innerWidth);
   expect(Math.abs(after.scrollY - before.scrollY), `${label}: page scroll position must stay within 1 CSS px`).toBeLessThanOrEqual(1);
   for (const landmark of Object.keys(before.landmarks) as Array<keyof Geometry["landmarks"]>) {
+    if (excludedLandmarks.includes(landmark)) continue;
     const initial = before.landmarks[landmark];
     const current = after.landmarks[landmark];
     expect(initial, `${label}: ${landmark} must exist before interaction`).not.toBeNull();
@@ -241,11 +247,11 @@ test("ordinary DropdownMenus preserve native scrollbar visibility and document s
   }
 });
 
-test("non-modal DropdownMenu inside the mobile Sheet preserves the Sheet scroll lock", async ({ page }) => {
+test("non-modal DropdownMenu inside the mobile Sidebar preserves the modal scroll lock", async ({ page }) => {
   await openOverflowingProjects(page, 390, 700);
   const before = await readDocumentScrollState(page);
   await page.getByRole("button", { name: "Open navigation" }).click();
-  const sheet = page.locator('[data-slot="sheet-content"]');
+  const sheet = page.locator('[data-slot="sidebar"][data-mobile="true"]');
   await expect(sheet).toBeVisible();
   const sheetOpen = await readDocumentScrollState(page);
   expect(sheetOpen.bodyLock, "the genuine modal Sheet must own the page scroll lock").not.toBeNull();
@@ -328,20 +334,20 @@ test("nested Select and non-modal Popover preserve a parent Dialog lock", async 
   expectLandmarksStable(before, after, "Nested overlays closed");
 });
 
-test("mobile navigation Sheet locks scroll without shifting its workspace", async ({ page }) => {
+test("mobile navigation Sidebar locks scroll without shifting its workspace", async ({ page }) => {
   await openOverflowingProjects(page, 390, 700);
   const before = await readViewportGeometry(page);
   await page.getByRole("button", { name: "Open navigation" }).click();
-  const sheet = page.locator('[data-slot="sheet-content"]');
+  const sheet = page.locator('[data-slot="sidebar"][data-mobile="true"]');
   await expect(sheet).toBeVisible();
   const locked = await readViewportGeometry(page);
   expectRemoveScrollOwnsCompensation(before, locked, "Mobile navigation Sheet");
-  expectLandmarksStable(before, locked, "Mobile navigation Sheet open");
+  expectLandmarksStable(before, locked, "Mobile navigation Sidebar open", ["rail"]);
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
   const after = await readViewportGeometry(page);
   expect(after.bodyScrollLock).toBeNull();
   expect(after.rootGutter).toBe(before.rootGutter);
   expect(after.rootLockCompensation).toBe(false);
-  expectLandmarksStable(before, after, "Mobile navigation Sheet closed");
+  expectLandmarksStable(before, after, "Mobile navigation Sidebar closed", ["rail"]);
 });

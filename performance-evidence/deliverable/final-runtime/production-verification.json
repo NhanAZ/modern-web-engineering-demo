@@ -1,0 +1,72 @@
+{
+  "deployment": {
+    "repository": "NhanAZ/modern-web-engineering-demo",
+    "runId": "48846970163",
+    "runUrl": "https://github.com/NhanAZ/modern-web-engineering-demo/actions/runs/48846970163",
+    "conclusion": "success",
+    "sourceRevision": "2a223116afe533d28941d84b109e574387d075de",
+    "productionUrl": "https://nhanaz.github.io/modern-web-engineering-demo/",
+    "artifactId": "16557479704",
+    "liveDashboardHtmlSha256": "63FD98058BA583DC0003E451729045C5CCDBC2B35177DB2B8854DBB82621B9E0",
+    "artifactDashboardHtmlSha256": "63FD98058BA583DC0003E451729045C5CCDBC2B35177DB2B8854DBB82621B9E0",
+    "liveHtmlMatchesDeploymentArtifact": true
+  },
+  "productionPlaywright": {
+    "baseUrl": "https://nhanaz.github.io/modern-web-engineering-demo/",
+    "playwrightVersion": "1.65.2",
+    "testFile": "tests/overlay-transition-and-isolation.spec.ts",
+    "result": "PASS",
+    "passed": 6,
+    "failed": 0,
+    "coverage": [
+      "Command Palette open/close transition and focus restoration",
+      "Create Task open/close transition and focus restoration",
+      "Mobile navigation Sheet at 390x844",
+      "Reduced-motion Dialog behavior",
+      "AlertDialog confirmation/cancel flow",
+      "Create Task state reset after close and reopen"
+    ]
+  },
+  "productionBrowserInspection": {
+    "routes": [
+      { "path": "/en-gb/dashboard/", "locale": "en-GB", "theme": "light", "viewport": "1440x960" },
+      { "path": "/vi/dashboard/", "locale": "vi-VN", "theme": "dark", "viewport": "390x844", "deviceScaleFactor": 2 },
+      { "path": "/vi/projects/", "locale": "vi-VN", "theme": "dark", "viewport": "390x844", "deviceScaleFactor": 2 }
+    ],
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "commandPaletteOverlay": {
+      "backdropFilter": "blur(2px)",
+      "backgroundColor": "oklab(0 0 0 / 0.1)",
+      "animationName": "none"
+    },
+    "screenshotsReviewed": [
+      "production-dashboard-en-gb-light-1440.png",
+      "production-command-palette-en-gb-light-1440.png",
+      "production-create-task-en-gb-light-1440.png",
+      "production-dashboard-vi-dark-390.png",
+      "production-navigation-sheet-vi-dark-390.png",
+      "production-projects-vi-dark-390.png"
+    ]
+  },
+  "pageSpeedInsightsWebUi": {
+    "generatedAtLocal": "2026-12-12T01:43:42+07:00",
+    "reportId": "xigyt5rvu2p4j02491fz59",
+    "mobileReportUrl": "https://pagespeed.web.dev/analysis/https-nhanaz-github-io-modern-web-engineering-demo/xigyt5rvu2p4j02491fz59?form_factor=mobile",
+    "desktopReportUrl": "https://pagespeed.web.dev/analysis/https-nhanaz-github-io-modern-web-engineering-demo/xigyt5rvu2p4j02491fz59?form_factor=desktop",
+    "lighthouseVersion": "13.7.0",
+    "browser": "HeadlessChromium 158.0.8127.107",
+    "sampling": "One PSI lab run per form factor; not repeated samples",
+    "mobile": {
+      "scores": { "performance": 100, "accessibility": 100, "bestPractices": 100, "seo": 100, "agenticBrowsingPassed": 2, "agenticBrowsingApplicable": 2 },
+      "lab": { "device": "Simulated Moto G Power", "network": "Slow 4G", "fcpSeconds": 0.9, "lcpSeconds": 0.9, "tbtMilliseconds": 0, "cls": 0, "speedIndexSeconds": 1.3 },
+      "crux28DayOriginData": { "coreWebVitalsAssessment": "passed", "lcpSeconds": 1.6, "cls": 0, "inp": null, "ttfb": null }
+    },
+    "desktop": {
+      "scores": { "performance": 100, "accessibility": 100, "bestPractices": 100, "seo": 100, "agenticBrowsingPassed": 2, "agenticBrowsingApplicable": 2 },
+      "lab": { "device": "Simulated desktop", "fcpSeconds": 0.2, "lcpSeconds": 0.2, "tbtMilliseconds": 30, "cls": 0, "speedIndexSeconds": 0.3 },
+      "crux28DayOriginData": { "coreWebVitalsAssessment": "passed", "lcpSeconds": 0.8, "cls": 0, "inp": null, "ttfb": null }
+    },
+    "fieldDataNotes": "CrUX data is origin-level; INP and TTFB were unavailable in the PSI report."
+  }
+}

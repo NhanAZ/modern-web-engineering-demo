@@ -1,0 +1,69 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "runs": 5,
+  "methodology": "Fresh production static page, React trigger props confirmed, wait 2000ms for the requestIdleCallback import and closed component mount, then measure first tap against the dialog open-state mutation via MutationObserver. 390x844 DPR2 touch emulation, CDP CPU 4x; software renderer, not a physical device.",
+  "results": [
+    {
+      "scenario": "command-palette",
+      "samples": [
+        {
+          "tapMs": 225,
+          "responseMs": 210,
+          "initialJsTransferBytes": 323594
+        },
+        {
+          "tapMs": 180,
+          "responseMs": 167.59999990463257,
+          "initialJsTransferBytes": 323594
+        },
+        {
+          "tapMs": 216,
+          "responseMs": 202.90000009536743,
+          "initialJsTransferBytes": 323594
+        },
+        {
+          "tapMs": 188,
+          "responseMs": 174.09999990463257,
+          "initialJsTransferBytes": 323594
+        },
+        {
+          "tapMs": 200,
+          "responseMs": 186.5,
+          "initialJsTransferBytes": 323594
+        }
+      ],
+      "medianResponseMs": 186.5
+    },
+    {
+      "scenario": "create-task-dialog",
+      "samples": [
+        {
+          "tapMs": 239,
+          "responseMs": 183.29999995231628,
+          "initialJsTransferBytes": 323594
+        },
+        {
+          "tapMs": 196,
+          "responseMs": 146.09999990463257,
+          "initialJsTransferBytes": 323594
+        },
+        {
+          "tapMs": 230,
+          "responseMs": 173.80000019073486,
+          "initialJsTransferBytes": 323594
+        },
+        {
+          "tapMs": 226,
+          "responseMs": 168.79999995231628,
+          "initialJsTransferBytes": 323594
+        },
+        {
+          "tapMs": 297,
+          "responseMs": 218.29999995231628,
+          "initialJsTransferBytes": 323594
+        }
+      ],
+      "medianResponseMs": 173.80000019073486
+    }
+  ]
+}

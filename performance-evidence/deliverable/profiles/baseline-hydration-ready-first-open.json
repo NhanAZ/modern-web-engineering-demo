@@ -1,0 +1,59 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "runs": 5,
+  "methodology": "Fresh baseline production static page; wait for React trigger props, 2000ms idle, then actual first tap with pointerdown and data-state=open timestamps captured in-page by event listener and MutationObserver. 390x844 DPR2 touch emulation, CDP CPU4x, software renderer.",
+  "results": [
+    {
+      "scenario": "command-palette",
+      "samples": [
+        {
+          "tapMs": 53,
+          "responseMs": 505.5
+        },
+        {
+          "tapMs": 57,
+          "responseMs": 521.8999998569489
+        },
+        {
+          "tapMs": 55,
+          "responseMs": 572.0999999046326
+        },
+        {
+          "tapMs": 123,
+          "responseMs": 684.9000000953674
+        },
+        {
+          "tapMs": 81,
+          "responseMs": 615.7000000476837
+        }
+      ],
+      "medianResponseMs": 572.0999999046326
+    },
+    {
+      "scenario": "create-task-dialog",
+      "samples": [
+        {
+          "tapMs": 73,
+          "responseMs": 588.0999999046326
+        },
+        {
+          "tapMs": 60,
+          "responseMs": 549.4000000953674
+        },
+        {
+          "tapMs": 61,
+          "responseMs": 505.2999999523163
+        },
+        {
+          "tapMs": 54,
+          "responseMs": 552.0999999046326
+        },
+        {
+          "tapMs": 54,
+          "responseMs": 529.2999999523163
+        }
+      ],
+      "medianResponseMs": 549.4000000953674
+    }
+  ]
+}

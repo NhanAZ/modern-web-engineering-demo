@@ -1,0 +1,723 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "revision": "uncommitted Daymark runtime change set",
+  "environment": {
+    "viewport": "390x844",
+    "dpr": 2,
+    "cpuSlowdown": "4x",
+    "headless": true
+  },
+  "runs": 5,
+  "results": [
+    {
+      "preventDialogFocusScroll": false,
+      "samples": [
+        {
+          "open": {
+            "responseMs": 132.89999985694885,
+            "visualSettledMs": 146.59999990463257,
+            "missed60Hz": 4,
+            "maxFrameMs": 83.40000000000009,
+            "longTasks": [
+              {
+                "durationMs": 100,
+                "startTime": 1793.5
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 127.5,
+            "visualSettledMs": 139.90000009536743,
+            "missed60Hz": 3,
+            "maxFrameMs": 83.29999999999973,
+            "longTasks": [
+              {
+                "durationMs": 88,
+                "startTime": 2198.2000000476837
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 115,
+            "visualSettledMs": 136.09999990463257,
+            "missed60Hz": 3,
+            "maxFrameMs": 66.70000000000027,
+            "longTasks": [
+              {
+                "durationMs": 89,
+                "startTime": 2576.100000143051
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 114.5,
+            "visualSettledMs": 134.09999990463257,
+            "missed60Hz": 2,
+            "maxFrameMs": 66.59999999999991,
+            "longTasks": [
+              {
+                "durationMs": 90,
+                "startTime": 2959.100000143051
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 105.69999980926514,
+            "visualSettledMs": 125.19999980926514,
+            "missed60Hz": 2,
+            "maxFrameMs": 66.59999999999991,
+            "longTasks": [
+              {
+                "durationMs": 79,
+                "startTime": 3342.5
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 125.5,
+            "visualSettledMs": 138.20000004768372,
+            "missed60Hz": 3,
+            "maxFrameMs": 83.29999999999995,
+            "longTasks": [
+              {
+                "durationMs": 93,
+                "startTime": 1741.8999998569489
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 129.79999995231628,
+            "visualSettledMs": 141.79999995231628,
+            "missed60Hz": 4,
+            "maxFrameMs": 83.40000000000009,
+            "longTasks": [
+              {
+                "durationMs": 98,
+                "startTime": 2124.5
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 128.89999985694885,
+            "visualSettledMs": 141.5,
+            "missed60Hz": 3,
+            "maxFrameMs": 83.30000000000018,
+            "longTasks": [
+              {
+                "durationMs": 94,
+                "startTime": 2508.0999999046326
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 108.20000004768372,
+            "visualSettledMs": 127.5,
+            "missed60Hz": 2,
+            "maxFrameMs": 66.59999999999991,
+            "longTasks": [
+              {
+                "durationMs": 81,
+                "startTime": 2891.2000000476837
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 122.20000004768372,
+            "visualSettledMs": 141.70000004768372,
+            "missed60Hz": 3,
+            "maxFrameMs": 83.30000000000018,
+            "longTasks": [
+              {
+                "durationMs": 94,
+                "startTime": 3257.7999999523163
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 125,
+            "visualSettledMs": 146.89999985694885,
+            "missed60Hz": 3,
+            "maxFrameMs": 83.29999999999973,
+            "longTasks": [
+              {
+                "durationMs": 97,
+                "startTime": 2194
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 107.70000004768372,
+            "visualSettledMs": 125.79999995231628,
+            "missed60Hz": 3,
+            "maxFrameMs": 66.70000000000027,
+            "longTasks": [
+              {
+                "durationMs": 81,
+                "startTime": 2593
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 116.79999995231628,
+            "visualSettledMs": 137.39999985694885,
+            "missed60Hz": 2,
+            "maxFrameMs": 66.59999999999991,
+            "longTasks": [
+              {
+                "durationMs": 89,
+                "startTime": 2960.2000000476837
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 127.19999980926514,
+            "visualSettledMs": 140.29999995231628,
+            "missed60Hz": 3,
+            "maxFrameMs": 83.30000000000018,
+            "longTasks": [
+              {
+                "durationMs": 96,
+                "startTime": 3343.5999999046326
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 114.89999985694885,
+            "visualSettledMs": 134,
+            "missed60Hz": 3,
+            "maxFrameMs": 66.69999999999982,
+            "longTasks": [
+              {
+                "durationMs": 88,
+                "startTime": 3725.9000000953674
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 138.79999995231628,
+            "visualSettledMs": 150.79999995231628,
+            "missed60Hz": 5,
+            "maxFrameMs": 100,
+            "longTasks": [
+              {
+                "durationMs": 114,
+                "startTime": 1774.2000000476837
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 129,
+            "visualSettledMs": 146.70000004768372,
+            "missed60Hz": 3,
+            "maxFrameMs": 66.69999999999982,
+            "longTasks": [
+              {
+                "durationMs": 103,
+                "startTime": 2174
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 176.09999990463257,
+            "visualSettledMs": 186.39999985694885,
+            "missed60Hz": 6,
+            "maxFrameMs": 133.29999999999973,
+            "longTasks": [
+              {
+                "durationMs": 139,
+                "startTime": 2582.2000000476837
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 97.60000014305115,
+            "visualSettledMs": 125.10000014305115,
+            "missed60Hz": 2,
+            "maxFrameMs": 50,
+            "longTasks": [
+              {
+                "durationMs": 72,
+                "startTime": 2991.100000143051
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 123.09999990463257,
+            "visualSettledMs": 135.5,
+            "missed60Hz": 3,
+            "maxFrameMs": 83.29999999999973,
+            "longTasks": [
+              {
+                "durationMs": 92,
+                "startTime": 3373.5
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 133.09999990463257,
+            "visualSettledMs": 145.69999980926514,
+            "missed60Hz": 3,
+            "maxFrameMs": 83.30000000000018,
+            "longTasks": [
+              {
+                "durationMs": 101,
+                "startTime": 1740.7000000476837
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 122.60000014305115,
+            "visualSettledMs": 135.20000004768372,
+            "missed60Hz": 4,
+            "maxFrameMs": 83.40000000000009,
+            "longTasks": [
+              {
+                "durationMs": 88,
+                "startTime": 2127.5
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 126.89999985694885,
+            "visualSettledMs": 138.79999995231628,
+            "missed60Hz": 3,
+            "maxFrameMs": 83.30000000000018,
+            "longTasks": [
+              {
+                "durationMs": 93,
+                "startTime": 2507.0999999046326
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 122,
+            "visualSettledMs": 135.09999990463257,
+            "missed60Hz": 3,
+            "maxFrameMs": 66.69999999999982,
+            "longTasks": [
+              {
+                "durationMs": 90,
+                "startTime": 2890.5999999046326
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 113.5,
+            "visualSettledMs": 132.19999980926514,
+            "missed60Hz": 2,
+            "maxFrameMs": 66.59999999999991,
+            "longTasks": [
+              {
+                "durationMs": 89,
+                "startTime": 3274
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "preventDialogFocusScroll": true,
+      "samples": [
+        {
+          "open": {
+            "responseMs": 142,
+            "visualSettledMs": 154.5,
+            "missed60Hz": 4,
+            "maxFrameMs": 99.99999999999977,
+            "longTasks": [
+              {
+                "durationMs": 103,
+                "startTime": 1963.0999999046326
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 140.20000004768372,
+            "visualSettledMs": 152.29999995231628,
+            "missed60Hz": 5,
+            "maxFrameMs": 100,
+            "longTasks": [
+              {
+                "durationMs": 113,
+                "startTime": 2356.899999856949
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 106.70000004768372,
+            "visualSettledMs": 125.20000004768372,
+            "missed60Hz": 3,
+            "maxFrameMs": 66.70000000000027,
+            "longTasks": [
+              {
+                "durationMs": 72,
+                "startTime": 2761.5999999046326
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 125,
+            "visualSettledMs": 138.40000009536743,
+            "missed60Hz": 3,
+            "maxFrameMs": 83.30000000000018,
+            "longTasks": [
+              {
+                "durationMs": 94,
+                "startTime": 3140
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 115.39999985694885,
+            "visualSettledMs": 132.20000004768372,
+            "missed60Hz": 3,
+            "maxFrameMs": 83.29999999999973,
+            "longTasks": [
+              {
+                "durationMs": 91,
+                "startTime": 3522.5
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 154.10000014305115,
+            "visualSettledMs": 168.40000009536743,
+            "missed60Hz": 4,
+            "maxFrameMs": 83.39999999999986,
+            "longTasks": [
+              {
+                "durationMs": 112,
+                "startTime": 1760.5
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 125.39999985694885,
+            "visualSettledMs": 137.69999980926514,
+            "missed60Hz": 4,
+            "maxFrameMs": 83.40000000000009,
+            "longTasks": [
+              {
+                "durationMs": 94,
+                "startTime": 2177.7999999523163
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 119.39999985694885,
+            "visualSettledMs": 139.79999995231628,
+            "missed60Hz": 3,
+            "maxFrameMs": 66.69999999999982,
+            "longTasks": [
+              {
+                "durationMs": 90,
+                "startTime": 2560.0999999046326
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 121.79999995231628,
+            "visualSettledMs": 134.5,
+            "missed60Hz": 3,
+            "maxFrameMs": 83.30000000000018,
+            "longTasks": [
+              {
+                "durationMs": 91,
+                "startTime": 2943.2999999523163
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 115.20000004768372,
+            "visualSettledMs": 134.20000004768372,
+            "missed60Hz": 3,
+            "maxFrameMs": 66.69999999999982,
+            "longTasks": [
+              {
+                "durationMs": 90,
+                "startTime": 3326
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 126.29999995231628,
+            "visualSettledMs": 138.79999995231628,
+            "missed60Hz": 4,
+            "maxFrameMs": 83.39999999999986,
+            "longTasks": [
+              {
+                "durationMs": 95,
+                "startTime": 1715.7999999523163
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 131.60000014305115,
+            "visualSettledMs": 143.90000009536743,
+            "missed60Hz": 4,
+            "maxFrameMs": 83.40000000000009,
+            "longTasks": [
+              {
+                "durationMs": 101,
+                "startTime": 2099
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 116.90000009536743,
+            "visualSettledMs": 135.60000014305115,
+            "missed60Hz": 3,
+            "maxFrameMs": 66.69999999999982,
+            "longTasks": [
+              {
+                "durationMs": 89,
+                "startTime": 2482.2999999523163
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 123.10000014305115,
+            "visualSettledMs": 135.70000004768372,
+            "missed60Hz": 4,
+            "maxFrameMs": 83.39999999999964,
+            "longTasks": [
+              {
+                "durationMs": 92,
+                "startTime": 2865.2000000476837
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 117.90000009536743,
+            "visualSettledMs": 138.79999995231628,
+            "missed60Hz": 2,
+            "maxFrameMs": 66.59999999999991,
+            "longTasks": [
+              {
+                "durationMs": 91,
+                "startTime": 3231.4000000953674
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 130.90000009536743,
+            "visualSettledMs": 143.80000019073486,
+            "missed60Hz": 4,
+            "maxFrameMs": 83.39999999999986,
+            "longTasks": [
+              {
+                "durationMs": 99,
+                "startTime": 1749.5
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 114.09999990463257,
+            "visualSettledMs": 134,
+            "missed60Hz": 3,
+            "maxFrameMs": 66.70000000000027,
+            "longTasks": [
+              {
+                "durationMs": 87,
+                "startTime": 2148.2999999523163
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 103.79999995231628,
+            "visualSettledMs": 122.29999995231628,
+            "missed60Hz": 3,
+            "maxFrameMs": 66.69999999999982,
+            "longTasks": [
+              {
+                "durationMs": 76,
+                "startTime": 2532.399999856949
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 129.60000014305115,
+            "visualSettledMs": 142.20000004768372,
+            "missed60Hz": 4,
+            "maxFrameMs": 83.40000000000009,
+            "longTasks": [
+              {
+                "durationMs": 98,
+                "startTime": 2899.7000000476837
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 115.30000019073486,
+            "visualSettledMs": 133.80000019073486,
+            "missed60Hz": 2,
+            "maxFrameMs": 66.59999999999991,
+            "longTasks": [
+              {
+                "durationMs": 88,
+                "startTime": 3281.5999999046326
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 108.20000004768372,
+            "visualSettledMs": 128.40000009536743,
+            "missed60Hz": 3,
+            "maxFrameMs": 66.70000000000005,
+            "longTasks": [
+              {
+                "durationMs": 83,
+                "startTime": 1740.7999999523163
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 102.20000004768372,
+            "visualSettledMs": 121.70000004768372,
+            "missed60Hz": 2,
+            "maxFrameMs": 66.59999999999991,
+            "longTasks": [
+              {
+                "durationMs": 77,
+                "startTime": 2123.7999999523163
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 122.39999985694885,
+            "visualSettledMs": 135.59999990463257,
+            "missed60Hz": 4,
+            "maxFrameMs": 66.70000000000027,
+            "longTasks": [
+              {
+                "durationMs": 91,
+                "startTime": 2489.699999809265
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 123.70000004768372,
+            "visualSettledMs": 136,
+            "missed60Hz": 3,
+            "maxFrameMs": 83.30000000000018,
+            "longTasks": [
+              {
+                "durationMs": 93,
+                "startTime": 2874.5
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "responseMs": 112.29999995231628,
+            "visualSettledMs": 128,
+            "missed60Hz": 3,
+            "maxFrameMs": 66.79999999999973,
+            "longTasks": [
+              {
+                "durationMs": 85,
+                "startTime": 3257.2999999523163
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

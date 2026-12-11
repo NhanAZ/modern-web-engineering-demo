@@ -1,0 +1,351 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "runsPerScenario": 5,
+  "methodology": "Each fresh static page waited for React event props on the trigger, then 2000ms for the requestIdleCallback (1500ms maximum delay) and code preloads before the first activation; desktop CPU1, simulated mobile CPU4 at 390x844 DPR2. Pointer enter and click were timed together. The wait isolates preloaded first use; it is not an immediate-after-navigation measurement.",
+  "results": [
+    {
+      "scenario": "command-palette",
+      "environment": "desktop",
+      "revision": "baseline",
+      "samples": [
+        {
+          "firstOpenResponseMs": 423.4,
+          "settleAfterResponseMs": 172.7,
+          "javascriptResourceCount": 24,
+          "totalJsTransferBytes": 326582
+        },
+        {
+          "firstOpenResponseMs": 438.6,
+          "settleAfterResponseMs": 175.5,
+          "javascriptResourceCount": 24,
+          "totalJsTransferBytes": 326582
+        },
+        {
+          "firstOpenResponseMs": 438.2,
+          "settleAfterResponseMs": 176.4,
+          "javascriptResourceCount": 24,
+          "totalJsTransferBytes": 326582
+        },
+        {
+          "firstOpenResponseMs": 436.8,
+          "settleAfterResponseMs": 128.2,
+          "javascriptResourceCount": 24,
+          "totalJsTransferBytes": 326582
+        },
+        {
+          "firstOpenResponseMs": 437.4,
+          "settleAfterResponseMs": 136.7,
+          "javascriptResourceCount": 24,
+          "totalJsTransferBytes": 326582
+        }
+      ],
+      "median": {
+        "firstOpenResponseMs": 437.4,
+        "settleAfterResponseMs": 172.7,
+        "javascriptResourceCount": 24,
+        "totalJsTransferBytes": 326582
+      }
+    },
+    {
+      "scenario": "command-palette",
+      "environment": "desktop",
+      "revision": "current",
+      "samples": [
+        {
+          "firstOpenResponseMs": 123.8,
+          "settleAfterResponseMs": 117.5,
+          "javascriptResourceCount": 27,
+          "totalJsTransferBytes": 363556
+        },
+        {
+          "firstOpenResponseMs": 113.2,
+          "settleAfterResponseMs": 190.3,
+          "javascriptResourceCount": 27,
+          "totalJsTransferBytes": 363556
+        },
+        {
+          "firstOpenResponseMs": 126.6,
+          "settleAfterResponseMs": 138.2,
+          "javascriptResourceCount": 27,
+          "totalJsTransferBytes": 363556
+        },
+        {
+          "firstOpenResponseMs": 122.5,
+          "settleAfterResponseMs": 164.6,
+          "javascriptResourceCount": 27,
+          "totalJsTransferBytes": 363556
+        },
+        {
+          "firstOpenResponseMs": 125,
+          "settleAfterResponseMs": 125.2,
+          "javascriptResourceCount": 27,
+          "totalJsTransferBytes": 363556
+        }
+      ],
+      "median": {
+        "firstOpenResponseMs": 123.8,
+        "settleAfterResponseMs": 138.2,
+        "javascriptResourceCount": 27,
+        "totalJsTransferBytes": 363556
+      }
+    },
+    {
+      "scenario": "command-palette",
+      "environment": "mobile-constrained",
+      "revision": "baseline",
+      "samples": [
+        {
+          "firstOpenResponseMs": 911.4,
+          "settleAfterResponseMs": 10.7,
+          "javascriptResourceCount": 19,
+          "totalJsTransferBytes": 278019
+        },
+        {
+          "firstOpenResponseMs": 924.6,
+          "settleAfterResponseMs": 10.2,
+          "javascriptResourceCount": 19,
+          "totalJsTransferBytes": 278019
+        },
+        {
+          "firstOpenResponseMs": 895.3,
+          "settleAfterResponseMs": 10.9,
+          "javascriptResourceCount": 19,
+          "totalJsTransferBytes": 278019
+        },
+        {
+          "firstOpenResponseMs": 907.4,
+          "settleAfterResponseMs": 11.1,
+          "javascriptResourceCount": 19,
+          "totalJsTransferBytes": 278019
+        },
+        {
+          "firstOpenResponseMs": 891.7,
+          "settleAfterResponseMs": 11.4,
+          "javascriptResourceCount": 19,
+          "totalJsTransferBytes": 278019
+        }
+      ],
+      "median": {
+        "firstOpenResponseMs": 907.4,
+        "settleAfterResponseMs": 10.9,
+        "javascriptResourceCount": 19,
+        "totalJsTransferBytes": 278019
+      }
+    },
+    {
+      "scenario": "command-palette",
+      "environment": "mobile-constrained",
+      "revision": "current",
+      "samples": [
+        {
+          "firstOpenResponseMs": 907.4,
+          "settleAfterResponseMs": 13.2,
+          "javascriptResourceCount": 22,
+          "totalJsTransferBytes": 315019
+        },
+        {
+          "firstOpenResponseMs": 896.4,
+          "settleAfterResponseMs": 12,
+          "javascriptResourceCount": 22,
+          "totalJsTransferBytes": 315019
+        },
+        {
+          "firstOpenResponseMs": 918.8,
+          "settleAfterResponseMs": 11.9,
+          "javascriptResourceCount": 22,
+          "totalJsTransferBytes": 315019
+        },
+        {
+          "firstOpenResponseMs": 899.4,
+          "settleAfterResponseMs": 10.8,
+          "javascriptResourceCount": 22,
+          "totalJsTransferBytes": 315019
+        },
+        {
+          "firstOpenResponseMs": 910.2,
+          "settleAfterResponseMs": 10.8,
+          "javascriptResourceCount": 22,
+          "totalJsTransferBytes": 315019
+        }
+      ],
+      "median": {
+        "firstOpenResponseMs": 907.4,
+        "settleAfterResponseMs": 11.9,
+        "javascriptResourceCount": 22,
+        "totalJsTransferBytes": 315019
+      }
+    },
+    {
+      "scenario": "create-task-dialog",
+      "environment": "desktop",
+      "revision": "baseline",
+      "samples": [
+        {
+          "firstOpenResponseMs": 449.4,
+          "settleAfterResponseMs": 149,
+          "javascriptResourceCount": 24,
+          "totalJsTransferBytes": 326582
+        },
+        {
+          "firstOpenResponseMs": 443.8,
+          "settleAfterResponseMs": 176.5,
+          "javascriptResourceCount": 24,
+          "totalJsTransferBytes": 326582
+        },
+        {
+          "firstOpenResponseMs": 441,
+          "settleAfterResponseMs": 212.6,
+          "javascriptResourceCount": 24,
+          "totalJsTransferBytes": 326582
+        },
+        {
+          "firstOpenResponseMs": 440.9,
+          "settleAfterResponseMs": 137,
+          "javascriptResourceCount": 24,
+          "totalJsTransferBytes": 326582
+        },
+        {
+          "firstOpenResponseMs": 442.6,
+          "settleAfterResponseMs": 140.6,
+          "javascriptResourceCount": 24,
+          "totalJsTransferBytes": 326582
+        }
+      ],
+      "median": {
+        "firstOpenResponseMs": 442.6,
+        "settleAfterResponseMs": 149,
+        "javascriptResourceCount": 24,
+        "totalJsTransferBytes": 326582
+      }
+    },
+    {
+      "scenario": "create-task-dialog",
+      "environment": "desktop",
+      "revision": "current",
+      "samples": [
+        {
+          "firstOpenResponseMs": 119.2,
+          "settleAfterResponseMs": 158.2,
+          "javascriptResourceCount": 27,
+          "totalJsTransferBytes": 363556
+        },
+        {
+          "firstOpenResponseMs": 137.1,
+          "settleAfterResponseMs": 127.9,
+          "javascriptResourceCount": 27,
+          "totalJsTransferBytes": 363556
+        },
+        {
+          "firstOpenResponseMs": 128.5,
+          "settleAfterResponseMs": 143.5,
+          "javascriptResourceCount": 27,
+          "totalJsTransferBytes": 363556
+        },
+        {
+          "firstOpenResponseMs": 134.5,
+          "settleAfterResponseMs": 169.7,
+          "javascriptResourceCount": 27,
+          "totalJsTransferBytes": 363556
+        },
+        {
+          "firstOpenResponseMs": 130.5,
+          "settleAfterResponseMs": 154.4,
+          "javascriptResourceCount": 27,
+          "totalJsTransferBytes": 363556
+        }
+      ],
+      "median": {
+        "firstOpenResponseMs": 130.5,
+        "settleAfterResponseMs": 154.4,
+        "javascriptResourceCount": 27,
+        "totalJsTransferBytes": 363556
+      }
+    },
+    {
+      "scenario": "create-task-dialog",
+      "environment": "mobile-constrained",
+      "revision": "baseline",
+      "samples": [
+        {
+          "firstOpenResponseMs": 918.7,
+          "settleAfterResponseMs": 12.3,
+          "javascriptResourceCount": 19,
+          "totalJsTransferBytes": 278019
+        },
+        {
+          "firstOpenResponseMs": 886.3,
+          "settleAfterResponseMs": 10.6,
+          "javascriptResourceCount": 19,
+          "totalJsTransferBytes": 278019
+        },
+        {
+          "firstOpenResponseMs": 919.2,
+          "settleAfterResponseMs": 10.4,
+          "javascriptResourceCount": 19,
+          "totalJsTransferBytes": 278019
+        },
+        {
+          "firstOpenResponseMs": 893.8,
+          "settleAfterResponseMs": 10.4,
+          "javascriptResourceCount": 19,
+          "totalJsTransferBytes": 278019
+        },
+        {
+          "firstOpenResponseMs": 905.7,
+          "settleAfterResponseMs": 10,
+          "javascriptResourceCount": 19,
+          "totalJsTransferBytes": 278019
+        }
+      ],
+      "median": {
+        "firstOpenResponseMs": 905.7,
+        "settleAfterResponseMs": 10.4,
+        "javascriptResourceCount": 19,
+        "totalJsTransferBytes": 278019
+      }
+    },
+    {
+      "scenario": "create-task-dialog",
+      "environment": "mobile-constrained",
+      "revision": "current",
+      "samples": [
+        {
+          "firstOpenResponseMs": 897.3,
+          "settleAfterResponseMs": 10.7,
+          "javascriptResourceCount": 22,
+          "totalJsTransferBytes": 315019
+        },
+        {
+          "firstOpenResponseMs": 901.7,
+          "settleAfterResponseMs": 11.4,
+          "javascriptResourceCount": 22,
+          "totalJsTransferBytes": 315019
+        },
+        {
+          "firstOpenResponseMs": 894.3,
+          "settleAfterResponseMs": 12,
+          "javascriptResourceCount": 22,
+          "totalJsTransferBytes": 315019
+        },
+        {
+          "firstOpenResponseMs": 896.6,
+          "settleAfterResponseMs": 9.7,
+          "javascriptResourceCount": 22,
+          "totalJsTransferBytes": 315019
+        },
+        {
+          "firstOpenResponseMs": 919.2,
+          "settleAfterResponseMs": 11,
+          "javascriptResourceCount": 22,
+          "totalJsTransferBytes": 315019
+        }
+      ],
+      "median": {
+        "firstOpenResponseMs": 897.3,
+        "settleAfterResponseMs": 11,
+        "javascriptResourceCount": 22,
+        "totalJsTransferBytes": 315019
+      }
+    }
+  ]
+}

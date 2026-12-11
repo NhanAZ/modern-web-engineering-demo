@@ -1,0 +1,303 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "runsPerScenario": 5,
+  "methodology": "Each fresh static page waited for React DOM event props on the target trigger before timing the first activation; desktop CPU1, simulated mobile CPU4 at 390x844 DPR2. Pointer enter and click were timed together because pointer enter initiates dynamic preload. Results are lab-only; not physical hardware.",
+  "results": [
+    {
+      "scenario": "command-palette",
+      "environment": "desktop",
+      "revision": "baseline",
+      "samples": [
+        {
+          "hydrationReadyAtMs": 789.8,
+          "firstOpenResponseMs": 442.7,
+          "settleAfterResponseMs": 160.9
+        },
+        {
+          "hydrationReadyAtMs": 764,
+          "firstOpenResponseMs": 426.4,
+          "settleAfterResponseMs": 143.3
+        },
+        {
+          "hydrationReadyAtMs": 754.2,
+          "firstOpenResponseMs": 427.4,
+          "settleAfterResponseMs": 219
+        },
+        {
+          "hydrationReadyAtMs": 763.8,
+          "firstOpenResponseMs": 429.4,
+          "settleAfterResponseMs": 141
+        },
+        {
+          "hydrationReadyAtMs": 753.3,
+          "firstOpenResponseMs": 428.7,
+          "settleAfterResponseMs": 169.1
+        }
+      ],
+      "median": {
+        "hydrationReadyAtMs": 763.8,
+        "firstOpenResponseMs": 428.7,
+        "settleAfterResponseMs": 160.9
+      }
+    },
+    {
+      "scenario": "command-palette",
+      "environment": "desktop",
+      "revision": "current",
+      "samples": [
+        {
+          "hydrationReadyAtMs": 760.5,
+          "firstOpenResponseMs": 115.2,
+          "settleAfterResponseMs": 179.6
+        },
+        {
+          "hydrationReadyAtMs": 763.6,
+          "firstOpenResponseMs": 115.3,
+          "settleAfterResponseMs": 138.9
+        },
+        {
+          "hydrationReadyAtMs": 769.8,
+          "firstOpenResponseMs": 113.8,
+          "settleAfterResponseMs": 134
+        },
+        {
+          "hydrationReadyAtMs": 748.7,
+          "firstOpenResponseMs": 127,
+          "settleAfterResponseMs": 136.1
+        },
+        {
+          "hydrationReadyAtMs": 774.4,
+          "firstOpenResponseMs": 114.1,
+          "settleAfterResponseMs": 146.8
+        }
+      ],
+      "median": {
+        "hydrationReadyAtMs": 763.6,
+        "firstOpenResponseMs": 115.2,
+        "settleAfterResponseMs": 138.9
+      }
+    },
+    {
+      "scenario": "command-palette",
+      "environment": "mobile-constrained",
+      "revision": "baseline",
+      "samples": [
+        {
+          "hydrationReadyAtMs": 1337.9,
+          "firstOpenResponseMs": 521.2,
+          "settleAfterResponseMs": 101.2
+        },
+        {
+          "hydrationReadyAtMs": 916.5,
+          "firstOpenResponseMs": 914.4,
+          "settleAfterResponseMs": 9.8
+        },
+        {
+          "hydrationReadyAtMs": 919.1,
+          "firstOpenResponseMs": 907.9,
+          "settleAfterResponseMs": 10.8
+        },
+        {
+          "hydrationReadyAtMs": 880.3,
+          "firstOpenResponseMs": 904.6,
+          "settleAfterResponseMs": 11.9
+        },
+        {
+          "hydrationReadyAtMs": 1345.5,
+          "firstOpenResponseMs": 905.1,
+          "settleAfterResponseMs": 10.8
+        }
+      ],
+      "median": {
+        "hydrationReadyAtMs": 919.1,
+        "firstOpenResponseMs": 905.1,
+        "settleAfterResponseMs": 10.8
+      }
+    },
+    {
+      "scenario": "command-palette",
+      "environment": "mobile-constrained",
+      "revision": "current",
+      "samples": [
+        {
+          "hydrationReadyAtMs": 1356.4,
+          "firstOpenResponseMs": 880,
+          "settleAfterResponseMs": 11.6
+        },
+        {
+          "hydrationReadyAtMs": 1374.3,
+          "firstOpenResponseMs": 883,
+          "settleAfterResponseMs": 10.8
+        },
+        {
+          "hydrationReadyAtMs": 968.9,
+          "firstOpenResponseMs": 901.4,
+          "settleAfterResponseMs": 10.5
+        },
+        {
+          "hydrationReadyAtMs": 895.1,
+          "firstOpenResponseMs": 888.6,
+          "settleAfterResponseMs": 9.6
+        },
+        {
+          "hydrationReadyAtMs": 925.8,
+          "firstOpenResponseMs": 886.4,
+          "settleAfterResponseMs": 11.2
+        }
+      ],
+      "median": {
+        "hydrationReadyAtMs": 968.9,
+        "firstOpenResponseMs": 886.4,
+        "settleAfterResponseMs": 10.8
+      }
+    },
+    {
+      "scenario": "create-task-dialog",
+      "environment": "desktop",
+      "revision": "baseline",
+      "samples": [
+        {
+          "hydrationReadyAtMs": 740.6,
+          "firstOpenResponseMs": 432.3,
+          "settleAfterResponseMs": 224.9
+        },
+        {
+          "hydrationReadyAtMs": 755.4,
+          "firstOpenResponseMs": 428.4,
+          "settleAfterResponseMs": 147.2
+        },
+        {
+          "hydrationReadyAtMs": 744.6,
+          "firstOpenResponseMs": 433.6,
+          "settleAfterResponseMs": 194.2
+        },
+        {
+          "hydrationReadyAtMs": 744,
+          "firstOpenResponseMs": 431.9,
+          "settleAfterResponseMs": 191.7
+        },
+        {
+          "hydrationReadyAtMs": 744.5,
+          "firstOpenResponseMs": 428,
+          "settleAfterResponseMs": 196.8
+        }
+      ],
+      "median": {
+        "hydrationReadyAtMs": 744.5,
+        "firstOpenResponseMs": 431.9,
+        "settleAfterResponseMs": 194.2
+      }
+    },
+    {
+      "scenario": "create-task-dialog",
+      "environment": "desktop",
+      "revision": "current",
+      "samples": [
+        {
+          "hydrationReadyAtMs": 769.8,
+          "firstOpenResponseMs": 132.1,
+          "settleAfterResponseMs": 138.8
+        },
+        {
+          "hydrationReadyAtMs": 748,
+          "firstOpenResponseMs": 130.3,
+          "settleAfterResponseMs": 158.7
+        },
+        {
+          "hydrationReadyAtMs": 754.9,
+          "firstOpenResponseMs": 122.1,
+          "settleAfterResponseMs": 132.2
+        },
+        {
+          "hydrationReadyAtMs": 754.1,
+          "firstOpenResponseMs": 120.2,
+          "settleAfterResponseMs": 98.4
+        },
+        {
+          "hydrationReadyAtMs": 758.5,
+          "firstOpenResponseMs": 134.7,
+          "settleAfterResponseMs": 132.4
+        }
+      ],
+      "median": {
+        "hydrationReadyAtMs": 754.9,
+        "firstOpenResponseMs": 130.3,
+        "settleAfterResponseMs": 132.4
+      }
+    },
+    {
+      "scenario": "create-task-dialog",
+      "environment": "mobile-constrained",
+      "revision": "baseline",
+      "samples": [
+        {
+          "hydrationReadyAtMs": 1342.4,
+          "firstOpenResponseMs": 582.3,
+          "settleAfterResponseMs": 99.4
+        },
+        {
+          "hydrationReadyAtMs": 1359.8,
+          "firstOpenResponseMs": 918.6,
+          "settleAfterResponseMs": 11.9
+        },
+        {
+          "hydrationReadyAtMs": 1343.4,
+          "firstOpenResponseMs": 902.2,
+          "settleAfterResponseMs": 10.2
+        },
+        {
+          "hydrationReadyAtMs": 917.9,
+          "firstOpenResponseMs": 913.5,
+          "settleAfterResponseMs": 11.7
+        },
+        {
+          "hydrationReadyAtMs": 855,
+          "firstOpenResponseMs": 597.4,
+          "settleAfterResponseMs": 90.2
+        }
+      ],
+      "median": {
+        "hydrationReadyAtMs": 1342.4,
+        "firstOpenResponseMs": 902.2,
+        "settleAfterResponseMs": 11.9
+      }
+    },
+    {
+      "scenario": "create-task-dialog",
+      "environment": "mobile-constrained",
+      "revision": "current",
+      "samples": [
+        {
+          "hydrationReadyAtMs": 1390.2,
+          "firstOpenResponseMs": 910.3,
+          "settleAfterResponseMs": 22.5
+        },
+        {
+          "hydrationReadyAtMs": 876.3,
+          "firstOpenResponseMs": 908.3,
+          "settleAfterResponseMs": 11
+        },
+        {
+          "hydrationReadyAtMs": 874,
+          "firstOpenResponseMs": 909.8,
+          "settleAfterResponseMs": 10.3
+        },
+        {
+          "hydrationReadyAtMs": 870.6,
+          "firstOpenResponseMs": 911.2,
+          "settleAfterResponseMs": 10.9
+        },
+        {
+          "hydrationReadyAtMs": 1359,
+          "firstOpenResponseMs": 887.9,
+          "settleAfterResponseMs": 26.3
+        }
+      ],
+      "median": {
+        "hydrationReadyAtMs": 876.3,
+        "firstOpenResponseMs": 909.8,
+        "settleAfterResponseMs": 11
+      }
+    }
+  ]
+}

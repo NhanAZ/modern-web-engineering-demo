@@ -1,0 +1,4740 @@
+{
+  "generatedAt": "2026-12-11T17:17:36.394Z",
+  "baseUrl": "http://127.0.0.1:4174/modern-web-engineering-demo/",
+  "browser": "Chromium 159.0.8154.6",
+  "host": "win32 x64",
+  "runCount": 5,
+  "environments": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 960,
+      "deviceScaleFactor": 1,
+      "cpuRate": 1
+    },
+    {
+      "name": "mobile-constrained",
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 2,
+      "cpuRate": 4
+    }
+  ],
+  "methodology": "Production static export; CPU slowdown applied with CDP; frame samples captured without tracing; pointer/keyboard event timestamps start each measured interaction; response-to-open/closed-state and visual-settle latency are reported separately; Chrome traces are captured separately. Mobile is a 390x844, DPR 2 Chromium context with 4x CPU throttling, not a physical handset. Headless traces use Chromium's software renderer in this environment, not a representative hardware GPU.",
+  "results": [
+    {
+      "scenario": "command-palette",
+      "environment": "desktop",
+      "viewport": "1440x960@1x",
+      "cpuSlowdown": "1x",
+      "effect": "current",
+      "computedBackdropFilter": "blur(4px)",
+      "cold": {
+        "open": {
+          "durationMs": 463.90000009536743,
+          "responseMs": 369.59999990463257,
+          "visualSettledMs": 460.7000000476837,
+          "terminalStateMs": null,
+          "hiddenMs": null,
+          "frameCount": 23,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 16.699999999999932,
+          "p95FrameMs": 33.399999999999864,
+          "maxFrameMs": 66.60000000000014,
+          "missed60HzFrameSlots": 3,
+          "intervalsOver25ms": 3,
+          "longTasks": [],
+          "javascriptResources": [
+            {
+              "name": "chunks/2gjeyjtw3el5a.js",
+              "durationMs": 3,
+              "transferSize": 8003
+            },
+            {
+              "name": "chunks/1usmwl-l24mkj.js",
+              "durationMs": 2.799999952316284,
+              "transferSize": 8025
+            }
+          ],
+          "settleWaitMs": 87.20000004768372,
+          "backdropFilter": "blur(4px)",
+          "motion": [
+            {
+              "slot": "dialog-overlay",
+              "animationName": "enter",
+              "animationDuration": "0.1s",
+              "animationTimingFunction": "ease",
+              "animations": [
+                {
+                  "playState": "running",
+                  "duration": 100,
+                  "currentTime": 33.30000000000011
+                }
+              ]
+            },
+            {
+              "slot": "dialog-content",
+              "animationName": "enter",
+              "animationDuration": "0.1s",
+              "animationTimingFunction": "ease",
+              "animations": [
+                {
+                  "playState": "running",
+                  "duration": 100,
+                  "currentTime": 33.30000000000011
+                }
+              ]
+            }
+          ]
+        },
+        "close": {
+          "durationMs": 25.59999990463257,
+          "responseMs": null,
+          "visualSettledMs": 21.899999856948853,
+          "terminalStateMs": 15,
+          "hiddenMs": 24.899999856948853,
+          "frameCount": 2,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 16.700000000000045,
+          "p95FrameMs": 16.700000000000045,
+          "maxFrameMs": 16.700000000000045,
+          "missed60HzFrameSlots": 0,
+          "intervalsOver25ms": 0,
+          "longTasks": [],
+          "javascriptResources": [],
+          "closingMotion": []
+        }
+      },
+      "warmup": {
+        "durationMs": 120,
+        "responseMs": 29.40000009536743,
+        "visualSettledMs": 118.10000014305115,
+        "terminalStateMs": null,
+        "hiddenMs": null,
+        "frameCount": 3,
+        "frameBudgetMs": 16.666666666666668,
+        "medianFrameMs": 66.70000000000005,
+        "p95FrameMs": 66.70000000000005,
+        "maxFrameMs": 66.70000000000005,
+        "missed60HzFrameSlots": 3,
+        "intervalsOver25ms": 2,
+        "longTasks": [],
+        "javascriptResources": [],
+        "settleWaitMs": 85.79999995231628,
+        "backdropFilter": "blur(4px)",
+        "motion": [
+          {
+            "slot": "dialog-overlay",
+            "animationName": "enter",
+            "animationDuration": "0.1s",
+            "animationTimingFunction": "ease",
+            "animations": [
+              {
+                "playState": "running",
+                "duration": 100,
+                "currentTime": 0
+              }
+            ]
+          },
+          {
+            "slot": "dialog-content",
+            "animationName": "enter",
+            "animationDuration": "0.1s",
+            "animationTimingFunction": "ease",
+            "animations": [
+              {
+                "playState": "running",
+                "duration": 100,
+                "currentTime": 0
+              }
+            ]
+          }
+        ]
+      },
+      "samples": [
+        {
+          "open": {
+            "durationMs": 125,
+            "responseMs": 44.40000009536743,
+            "visualSettledMs": 122.79999995231628,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 4,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000045,
+            "p95FrameMs": 66.70000000000005,
+            "maxFrameMs": 66.70000000000005,
+            "missed60HzFrameSlots": 3,
+            "intervalsOver25ms": 1,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 75.09999990463257,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 16.69999999999994
+                  }
+                ]
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 16.69999999999994
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 54.39999985694885,
+            "responseMs": null,
+            "visualSettledMs": 48.89999985694885,
+            "terminalStateMs": 12.700000047683716,
+            "hiddenMs": 53.700000047683716,
+            "frameCount": 1,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 0,
+            "p95FrameMs": 0,
+            "maxFrameMs": 0,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 132.29999995231628,
+            "responseMs": 43.700000047683716,
+            "visualSettledMs": 129.5,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 4,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 33.299999999999955,
+            "p95FrameMs": 66.70000000000005,
+            "maxFrameMs": 66.70000000000005,
+            "missed60HzFrameSlots": 3,
+            "intervalsOver25ms": 2,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 78.20000004768372,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 16.69999999999994
+                  }
+                ]
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 16.69999999999994
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 69.20000004768372,
+            "responseMs": null,
+            "visualSettledMs": 63,
+            "terminalStateMs": 15.5,
+            "hiddenMs": 68.29999995231628,
+            "frameCount": 1,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 0,
+            "p95FrameMs": 0,
+            "maxFrameMs": 0,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 127.69999980926514,
+            "responseMs": 34.89999985694885,
+            "visualSettledMs": 126.09999990463257,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 3,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 66.69999999999982,
+            "p95FrameMs": 66.69999999999982,
+            "maxFrameMs": 66.69999999999982,
+            "missed60HzFrameSlots": 3,
+            "intervalsOver25ms": 2,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 88.70000004768372,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 62.89999985694885,
+            "responseMs": null,
+            "visualSettledMs": 58.5,
+            "terminalStateMs": 16,
+            "hiddenMs": 62.09999990463257,
+            "frameCount": 1,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 0,
+            "p95FrameMs": 0,
+            "maxFrameMs": 0,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 154.70000004768372,
+            "responseMs": 27.200000047683716,
+            "visualSettledMs": 153.09999990463257,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 4,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 50,
+            "p95FrameMs": 50.09999999999991,
+            "maxFrameMs": 50.09999999999991,
+            "missed60HzFrameSlots": 4,
+            "intervalsOver25ms": 3,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 123.09999990463257,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 52.299999952316284,
+            "responseMs": null,
+            "visualSettledMs": 48,
+            "terminalStateMs": 16,
+            "hiddenMs": 51.700000047683716,
+            "frameCount": 1,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 0,
+            "p95FrameMs": 0,
+            "maxFrameMs": 0,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 154.90000009536743,
+            "responseMs": 26.40000009536743,
+            "visualSettledMs": 153.10000014305115,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 4,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 50,
+            "p95FrameMs": 50,
+            "maxFrameMs": 50,
+            "missed60HzFrameSlots": 5,
+            "intervalsOver25ms": 3,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 124.10000014305115,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 50.10000014305115,
+            "responseMs": null,
+            "visualSettledMs": 44.700000047683716,
+            "terminalStateMs": 14.800000190734863,
+            "hiddenMs": 49.200000047683716,
+            "frameCount": 1,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 0,
+            "p95FrameMs": 0,
+            "maxFrameMs": 0,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        }
+      ],
+      "screenshot": "command-palette-desktop-current.png"
+    },
+    {
+      "scenario": "command-palette",
+      "environment": "desktop",
+      "viewport": "1440x960@1x",
+      "cpuSlowdown": "1x",
+      "effect": "no-blur",
+      "computedBackdropFilter": "none",
+      "cold": {
+        "open": {
+          "durationMs": 460.19999980926514,
+          "responseMs": 358.59999990463257,
+          "visualSettledMs": 458.59999990463257,
+          "terminalStateMs": null,
+          "hiddenMs": null,
+          "frameCount": 28,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 16.699999999999932,
+          "p95FrameMs": 16.800000000000068,
+          "maxFrameMs": 16.800000000000182,
+          "missed60HzFrameSlots": 0,
+          "intervalsOver25ms": 0,
+          "longTasks": [],
+          "javascriptResources": [
+            {
+              "name": "chunks/2gjeyjtw3el5a.js",
+              "durationMs": 3,
+              "transferSize": 8003
+            },
+            {
+              "name": "chunks/1usmwl-l24mkj.js",
+              "durationMs": 2.4000000953674316,
+              "transferSize": 8025
+            }
+          ],
+          "settleWaitMs": 96.90000009536743,
+          "backdropFilter": "none",
+          "motion": [
+            {
+              "slot": "dialog-overlay",
+              "animationName": "none",
+              "animationDuration": "0s",
+              "animationTimingFunction": "ease",
+              "animations": []
+            },
+            {
+              "slot": "dialog-content",
+              "animationName": "enter",
+              "animationDuration": "0.1s",
+              "animationTimingFunction": "ease",
+              "animations": [
+                {
+                  "playState": "running",
+                  "duration": 100,
+                  "currentTime": 0
+                }
+              ]
+            }
+          ]
+        },
+        "close": {
+          "durationMs": 29.200000047683716,
+          "responseMs": null,
+          "visualSettledMs": 25.59999990463257,
+          "terminalStateMs": 17.200000047683716,
+          "hiddenMs": 28.59999990463257,
+          "frameCount": 2,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 16.700000000000045,
+          "p95FrameMs": 16.700000000000045,
+          "maxFrameMs": 16.700000000000045,
+          "missed60HzFrameSlots": 0,
+          "intervalsOver25ms": 0,
+          "longTasks": [],
+          "javascriptResources": [],
+          "closingMotion": []
+        }
+      },
+      "warmup": {
+        "durationMs": 117.69999980926514,
+        "responseMs": 28.699999809265137,
+        "visualSettledMs": 116.39999985694885,
+        "terminalStateMs": null,
+        "hiddenMs": null,
+        "frameCount": 7,
+        "frameBudgetMs": 16.666666666666668,
+        "medianFrameMs": 16.700000000000045,
+        "p95FrameMs": 16.700000000000045,
+        "maxFrameMs": 16.700000000000045,
+        "missed60HzFrameSlots": 0,
+        "intervalsOver25ms": 0,
+        "longTasks": [],
+        "javascriptResources": [],
+        "settleWaitMs": 85.39999985694885,
+        "backdropFilter": "none",
+        "motion": [
+          {
+            "slot": "dialog-overlay",
+            "animationName": "none",
+            "animationDuration": "0s",
+            "animationTimingFunction": "ease",
+            "animations": []
+          },
+          {
+            "slot": "dialog-content",
+            "animationName": "enter",
+            "animationDuration": "0.1s",
+            "animationTimingFunction": "ease",
+            "animations": [
+              {
+                "playState": "running",
+                "duration": 100,
+                "currentTime": 0
+              }
+            ]
+          }
+        ]
+      },
+      "samples": [
+        {
+          "open": {
+            "durationMs": 134.80000019073486,
+            "responseMs": 26.40000009536743,
+            "visualSettledMs": 132.90000009536743,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 8,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000045,
+            "p95FrameMs": 16.700000000000045,
+            "maxFrameMs": 16.700000000000045,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 104.29999995231628,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 16.799999952316284,
+            "responseMs": null,
+            "visualSettledMs": 13.399999856948853,
+            "terminalStateMs": 11.5,
+            "hiddenMs": 16.09999990463257,
+            "frameCount": 1,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 0,
+            "p95FrameMs": 0,
+            "maxFrameMs": 0,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 117.39999985694885,
+            "responseMs": 25.5,
+            "visualSettledMs": 115.89999985694885,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 7,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000045,
+            "p95FrameMs": 16.700000000000045,
+            "maxFrameMs": 16.700000000000045,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 88.29999995231628,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 17.5,
+            "responseMs": null,
+            "visualSettledMs": 14.100000143051147,
+            "terminalStateMs": 11.400000095367432,
+            "hiddenMs": 16.90000009536743,
+            "frameCount": 1,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 0,
+            "p95FrameMs": 0,
+            "maxFrameMs": 0,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 135.29999995231628,
+            "responseMs": 29.299999952316284,
+            "visualSettledMs": 133.69999980926514,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 8,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000045,
+            "p95FrameMs": 16.799999999999955,
+            "maxFrameMs": 16.799999999999955,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 102,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 30.799999952316284,
+            "responseMs": null,
+            "visualSettledMs": 27.40000009536743,
+            "terminalStateMs": 10.700000047683716,
+            "hiddenMs": 30.200000047683716,
+            "frameCount": 2,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000045,
+            "p95FrameMs": 16.700000000000045,
+            "maxFrameMs": 16.700000000000045,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 118,
+            "responseMs": 24.600000143051147,
+            "visualSettledMs": 116.5,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 7,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 16.700000000000273,
+            "maxFrameMs": 16.700000000000273,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 89.89999985694885,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 18,
+            "responseMs": null,
+            "visualSettledMs": 14.5,
+            "terminalStateMs": 10.700000047683716,
+            "hiddenMs": 17.299999952316284,
+            "frameCount": 1,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 0,
+            "p95FrameMs": 0,
+            "maxFrameMs": 0,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 117.20000004768372,
+            "responseMs": 31.700000047683716,
+            "visualSettledMs": 115.70000004768372,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 7,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 16.700000000000273,
+            "maxFrameMs": 16.700000000000273,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 82.09999990463257,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 32.5,
+            "responseMs": null,
+            "visualSettledMs": 29.299999952316284,
+            "terminalStateMs": 15.200000047683716,
+            "hiddenMs": 31.90000009536743,
+            "frameCount": 2,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 16.699999999999818,
+            "maxFrameMs": 16.699999999999818,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        }
+      ],
+      "screenshot": "command-palette-desktop-no-blur.png"
+    },
+    {
+      "scenario": "create-task-dialog",
+      "environment": "desktop",
+      "viewport": "1440x960@1x",
+      "cpuSlowdown": "1x",
+      "effect": "current",
+      "computedBackdropFilter": "blur(4px)",
+      "cold": {
+        "open": {
+          "durationMs": 450.09999990463257,
+          "responseMs": 366.5,
+          "visualSettledMs": 446.59999990463257,
+          "terminalStateMs": null,
+          "hiddenMs": null,
+          "frameCount": 23,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 16.700000000000045,
+          "p95FrameMs": 33.299999999999955,
+          "maxFrameMs": 50,
+          "missed60HzFrameSlots": 2,
+          "intervalsOver25ms": 3,
+          "longTasks": [],
+          "javascriptResources": [
+            {
+              "name": "chunks/0iecpirz79ozv.js",
+              "durationMs": 3.6000001430511475,
+              "transferSize": 9668
+            },
+            {
+              "name": "chunks/41b0cdzseou-l.js",
+              "durationMs": 4,
+              "transferSize": 19117
+            },
+            {
+              "name": "chunks/0guoc7v7lwl01.js",
+              "durationMs": 2.200000047683716,
+              "transferSize": 445
+            }
+          ],
+          "settleWaitMs": 76.79999995231628,
+          "backdropFilter": "blur(4px)",
+          "motion": [
+            {
+              "slot": "dialog-overlay",
+              "animationName": "enter",
+              "animationDuration": "0.1s",
+              "animationTimingFunction": "ease",
+              "animations": [
+                {
+                  "playState": "running",
+                  "duration": 100,
+                  "currentTime": 33.29999999999988
+                }
+              ]
+            },
+            {
+              "slot": "dialog-content",
+              "animationName": "enter",
+              "animationDuration": "0.1s",
+              "animationTimingFunction": "ease",
+              "animations": [
+                {
+                  "playState": "running",
+                  "duration": 100,
+                  "currentTime": 33.29999999999988
+                }
+              ]
+            }
+          ]
+        },
+        "close": {
+          "durationMs": 43.40000009536743,
+          "responseMs": null,
+          "visualSettledMs": 39.299999952316284,
+          "terminalStateMs": 19.100000143051147,
+          "hiddenMs": 42.700000047683716,
+          "frameCount": 1,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 0,
+          "p95FrameMs": 0,
+          "maxFrameMs": 0,
+          "missed60HzFrameSlots": 0,
+          "intervalsOver25ms": 0,
+          "longTasks": [],
+          "javascriptResources": [],
+          "closingMotion": []
+        }
+      },
+      "warmup": {
+        "durationMs": 121.89999985694885,
+        "responseMs": 42.39999985694885,
+        "visualSettledMs": 119.39999985694885,
+        "terminalStateMs": null,
+        "hiddenMs": null,
+        "frameCount": 4,
+        "frameBudgetMs": 16.666666666666668,
+        "medianFrameMs": 16.700000000000045,
+        "p95FrameMs": 66.70000000000005,
+        "maxFrameMs": 66.70000000000005,
+        "missed60HzFrameSlots": 3,
+        "intervalsOver25ms": 1,
+        "longTasks": [],
+        "javascriptResources": [],
+        "settleWaitMs": 74.59999990463257,
+        "backdropFilter": "blur(4px)",
+        "motion": [
+          {
+            "slot": "dialog-overlay",
+            "animationName": "enter",
+            "animationDuration": "0.1s",
+            "animationTimingFunction": "ease",
+            "animations": [
+              {
+                "playState": "running",
+                "duration": 100,
+                "currentTime": 16.599999999999948
+              }
+            ]
+          },
+          {
+            "slot": "dialog-content",
+            "animationName": "enter",
+            "animationDuration": "0.1s",
+            "animationTimingFunction": "ease",
+            "animations": [
+              {
+                "playState": "running",
+                "duration": 100,
+                "currentTime": 16.599999999999948
+              }
+            ]
+          }
+        ]
+      },
+      "samples": [
+        {
+          "open": {
+            "durationMs": 156.90000009536743,
+            "responseMs": 33.59999990463257,
+            "visualSettledMs": 154.5,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 5,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 49.899999999999864,
+            "p95FrameMs": 50.100000000000136,
+            "maxFrameMs": 50.100000000000136,
+            "missed60HzFrameSlots": 3,
+            "intervalsOver25ms": 2,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 118.29999995231628,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 16.69999999999994
+                  }
+                ]
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 16.69999999999994
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 55.799999952316284,
+            "responseMs": null,
+            "visualSettledMs": 49.90000009536743,
+            "terminalStateMs": 16.299999952316284,
+            "hiddenMs": 55,
+            "frameCount": 1,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 0,
+            "p95FrameMs": 0,
+            "maxFrameMs": 0,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 185.59999990463257,
+            "responseMs": 32.700000047683716,
+            "visualSettledMs": 183.70000004768372,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 4,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 66.59999999999991,
+            "p95FrameMs": 66.69999999999982,
+            "maxFrameMs": 66.69999999999982,
+            "missed60HzFrameSlots": 5,
+            "intervalsOver25ms": 3,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 148.20000004768372,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 51.799999952316284,
+            "responseMs": null,
+            "visualSettledMs": 47.59999990463257,
+            "terminalStateMs": 15.5,
+            "hiddenMs": 51.09999990463257,
+            "frameCount": 1,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 0,
+            "p95FrameMs": 0,
+            "maxFrameMs": 0,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 123.20000004768372,
+            "responseMs": 32.30000019073486,
+            "visualSettledMs": 120.90000009536743,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 3,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 66.80000000000018,
+            "p95FrameMs": 66.80000000000018,
+            "maxFrameMs": 66.80000000000018,
+            "missed60HzFrameSlots": 3,
+            "intervalsOver25ms": 2,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 85.79999995231628,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 58.5,
+            "responseMs": null,
+            "visualSettledMs": 53.60000014305115,
+            "terminalStateMs": 17,
+            "hiddenMs": 57.5,
+            "frameCount": 2,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 16.699999999999818,
+            "maxFrameMs": 16.699999999999818,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 130.39999985694885,
+            "responseMs": 38.299999952316284,
+            "visualSettledMs": 127.59999990463257,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 4,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 66.70000000000027,
+            "maxFrameMs": 66.70000000000027,
+            "missed60HzFrameSlots": 3,
+            "intervalsOver25ms": 1,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 86.89999985694885,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 16.70000000000016
+                  }
+                ]
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 16.70000000000016
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 68,
+            "responseMs": null,
+            "visualSettledMs": 61.90000009536743,
+            "terminalStateMs": 18,
+            "hiddenMs": 67.29999995231628,
+            "frameCount": 1,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 0,
+            "p95FrameMs": 0,
+            "maxFrameMs": 0,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 160.89999985694885,
+            "responseMs": 38,
+            "visualSettledMs": 158.70000004768372,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 5,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 49.899999999999636,
+            "p95FrameMs": 50.100000000000364,
+            "maxFrameMs": 50.100000000000364,
+            "missed60HzFrameSlots": 3,
+            "intervalsOver25ms": 2,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 117.70000004768372,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 16.600000000000392
+                  }
+                ]
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 16.600000000000392
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 54.10000014305115,
+            "responseMs": null,
+            "visualSettledMs": 48.5,
+            "terminalStateMs": 15.900000095367432,
+            "hiddenMs": 53.200000047683716,
+            "frameCount": 1,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 0,
+            "p95FrameMs": 0,
+            "maxFrameMs": 0,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        }
+      ],
+      "screenshot": "create-task-dialog-desktop-current.png"
+    },
+    {
+      "scenario": "create-task-dialog",
+      "environment": "desktop",
+      "viewport": "1440x960@1x",
+      "cpuSlowdown": "1x",
+      "effect": "no-blur",
+      "computedBackdropFilter": "none",
+      "cold": {
+        "open": {
+          "durationMs": 445.5,
+          "responseMs": 369.2000000476837,
+          "visualSettledMs": 443.39999985694885,
+          "terminalStateMs": null,
+          "hiddenMs": null,
+          "frameCount": 27,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 16.699999999999932,
+          "p95FrameMs": 16.700000000000045,
+          "maxFrameMs": 16.700000000000045,
+          "missed60HzFrameSlots": 0,
+          "intervalsOver25ms": 0,
+          "longTasks": [],
+          "javascriptResources": [
+            {
+              "name": "chunks/0iecpirz79ozv.js",
+              "durationMs": 3.5999999046325684,
+              "transferSize": 9668
+            },
+            {
+              "name": "chunks/41b0cdzseou-l.js",
+              "durationMs": 4.1000001430511475,
+              "transferSize": 19117
+            },
+            {
+              "name": "chunks/0guoc7v7lwl01.js",
+              "durationMs": 2.1000001430511475,
+              "transferSize": 445
+            }
+          ],
+          "settleWaitMs": 70.69999980926514,
+          "backdropFilter": "none",
+          "motion": [
+            {
+              "slot": "dialog-overlay",
+              "animationName": "none",
+              "animationDuration": "0s",
+              "animationTimingFunction": "ease",
+              "animations": []
+            },
+            {
+              "slot": "dialog-content",
+              "animationName": "enter",
+              "animationDuration": "0.1s",
+              "animationTimingFunction": "ease",
+              "animations": [
+                {
+                  "playState": "running",
+                  "duration": 100,
+                  "currentTime": 16.69999999999994
+                }
+              ]
+            }
+          ]
+        },
+        "close": {
+          "durationMs": 33.90000009536743,
+          "responseMs": null,
+          "visualSettledMs": 30.40000009536743,
+          "terminalStateMs": 15.900000095367432,
+          "hiddenMs": 33.30000019073486,
+          "frameCount": 2,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 16.59999999999991,
+          "p95FrameMs": 16.59999999999991,
+          "maxFrameMs": 16.59999999999991,
+          "missed60HzFrameSlots": 0,
+          "intervalsOver25ms": 0,
+          "longTasks": [],
+          "javascriptResources": [],
+          "closingMotion": []
+        }
+      },
+      "warmup": {
+        "durationMs": 135.09999990463257,
+        "responseMs": 34.09999990463257,
+        "visualSettledMs": 133.5,
+        "terminalStateMs": null,
+        "hiddenMs": null,
+        "frameCount": 8,
+        "frameBudgetMs": 16.666666666666668,
+        "medianFrameMs": 16.700000000000045,
+        "p95FrameMs": 16.799999999999955,
+        "maxFrameMs": 16.799999999999955,
+        "missed60HzFrameSlots": 0,
+        "intervalsOver25ms": 0,
+        "longTasks": [],
+        "javascriptResources": [],
+        "settleWaitMs": 96.90000009536743,
+        "backdropFilter": "none",
+        "motion": [
+          {
+            "slot": "dialog-overlay",
+            "animationName": "none",
+            "animationDuration": "0s",
+            "animationTimingFunction": "ease",
+            "animations": []
+          },
+          {
+            "slot": "dialog-content",
+            "animationName": "enter",
+            "animationDuration": "0.1s",
+            "animationTimingFunction": "ease",
+            "animations": [
+              {
+                "playState": "running",
+                "duration": 100,
+                "currentTime": 0
+              }
+            ]
+          }
+        ]
+      },
+      "samples": [
+        {
+          "open": {
+            "durationMs": 135.40000009536743,
+            "responseMs": 28.700000047683716,
+            "visualSettledMs": 134.10000014305115,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 8,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000045,
+            "p95FrameMs": 16.700000000000045,
+            "maxFrameMs": 16.700000000000045,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 103,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 17.600000143051147,
+            "responseMs": null,
+            "visualSettledMs": 13.800000190734863,
+            "terminalStateMs": 11.900000095367432,
+            "hiddenMs": 16.90000009536743,
+            "frameCount": 1,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 0,
+            "p95FrameMs": 0,
+            "maxFrameMs": 0,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 117.79999995231628,
+            "responseMs": 34.5,
+            "visualSettledMs": 116.5,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 7,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000045,
+            "p95FrameMs": 16.800000000000182,
+            "maxFrameMs": 16.800000000000182,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 79.59999990463257,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 17.5,
+            "responseMs": null,
+            "visualSettledMs": 14.400000095367432,
+            "terminalStateMs": 11.799999952316284,
+            "hiddenMs": 16.700000047683716,
+            "frameCount": 1,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 0,
+            "p95FrameMs": 0,
+            "maxFrameMs": 0,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 134.79999995231628,
+            "responseMs": 28.899999856948853,
+            "visualSettledMs": 133.29999995231628,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 8,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000045,
+            "p95FrameMs": 16.700000000000045,
+            "maxFrameMs": 16.700000000000045,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 102,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 16.799999952316284,
+            "responseMs": null,
+            "visualSettledMs": 13.199999809265137,
+            "terminalStateMs": 11.399999856948853,
+            "hiddenMs": 16,
+            "frameCount": 1,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 0,
+            "p95FrameMs": 0,
+            "maxFrameMs": 0,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 117.5,
+            "responseMs": 32.700000047683716,
+            "visualSettledMs": 115.79999995231628,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 7,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 16.700000000000273,
+            "maxFrameMs": 16.700000000000273,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 81,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 34.299999952316284,
+            "responseMs": null,
+            "visualSettledMs": 30.200000047683716,
+            "terminalStateMs": 12.5,
+            "hiddenMs": 33.700000047683716,
+            "frameCount": 2,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000273,
+            "p95FrameMs": 16.700000000000273,
+            "maxFrameMs": 16.700000000000273,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 117.70000004768372,
+            "responseMs": 26,
+            "visualSettledMs": 116.29999995231628,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 7,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 16.700000000000273,
+            "maxFrameMs": 16.700000000000273,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "settleWaitMs": 88,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 19.09999990463257,
+            "responseMs": null,
+            "visualSettledMs": 14.899999856948853,
+            "terminalStateMs": 12.099999904632568,
+            "hiddenMs": 18.399999856948853,
+            "frameCount": 1,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 0,
+            "p95FrameMs": 0,
+            "maxFrameMs": 0,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        }
+      ],
+      "screenshot": "create-task-dialog-desktop-no-blur.png"
+    },
+    {
+      "scenario": "command-palette",
+      "environment": "mobile-constrained",
+      "viewport": "390x844@2x",
+      "cpuSlowdown": "4x",
+      "effect": "current",
+      "computedBackdropFilter": "blur(4px)",
+      "cold": {
+        "open": {
+          "durationMs": 609.8000001907349,
+          "responseMs": 595.7000000476837,
+          "visualSettledMs": 608,
+          "terminalStateMs": null,
+          "hiddenMs": null,
+          "frameCount": 26,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 16.700000000000045,
+          "p95FrameMs": 33.30000000000018,
+          "maxFrameMs": 166.70000000000005,
+          "missed60HzFrameSlots": 9,
+          "intervalsOver25ms": 2,
+          "longTasks": [
+            {
+              "startTime": 1556.5,
+              "duration": 172
+            }
+          ],
+          "javascriptResources": [
+            {
+              "name": "chunks/2gjeyjtw3el5a.js",
+              "durationMs": 4.6000001430511475,
+              "transferSize": 8003
+            },
+            {
+              "name": "chunks/1usmwl-l24mkj.js",
+              "durationMs": 3.200000047683716,
+              "transferSize": 8025
+            }
+          ],
+          "settleWaitMs": 5.5,
+          "backdropFilter": "blur(4px)",
+          "motion": [
+            {
+              "slot": "dialog-overlay",
+              "animationName": "enter",
+              "animationDuration": "0.1s",
+              "animationTimingFunction": "ease",
+              "animations": []
+            },
+            {
+              "slot": "dialog-content",
+              "animationName": "enter",
+              "animationDuration": "0.1s",
+              "animationTimingFunction": "ease",
+              "animations": []
+            }
+          ]
+        },
+        "close": {
+          "durationMs": 67.40000009536743,
+          "responseMs": null,
+          "visualSettledMs": 61.60000014305115,
+          "terminalStateMs": 56.299999952316284,
+          "hiddenMs": 66.5,
+          "frameCount": 3,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 50,
+          "p95FrameMs": 50,
+          "maxFrameMs": 50,
+          "missed60HzFrameSlots": 2,
+          "intervalsOver25ms": 1,
+          "longTasks": [],
+          "javascriptResources": [],
+          "closingMotion": []
+        }
+      },
+      "warmup": {
+        "durationMs": 228.09999990463257,
+        "responseMs": 206.79999995231628,
+        "visualSettledMs": 226.59999990463257,
+        "terminalStateMs": null,
+        "hiddenMs": null,
+        "frameCount": 5,
+        "frameBudgetMs": 16.666666666666668,
+        "medianFrameMs": 33.30000000000018,
+        "p95FrameMs": 133.30000000000018,
+        "maxFrameMs": 133.30000000000018,
+        "missed60HzFrameSlots": 6,
+        "intervalsOver25ms": 2,
+        "longTasks": [
+          {
+            "startTime": 2056.100000143051,
+            "duration": 150
+          }
+        ],
+        "javascriptResources": [],
+        "settleWaitMs": 14.700000047683716,
+        "backdropFilter": "blur(4px)",
+        "motion": [
+          {
+            "slot": "dialog-overlay",
+            "animationName": "enter",
+            "animationDuration": "0.1s",
+            "animationTimingFunction": "ease",
+            "animations": []
+          },
+          {
+            "slot": "dialog-content",
+            "animationName": "enter",
+            "animationDuration": "0.1s",
+            "animationTimingFunction": "ease",
+            "animations": []
+          }
+        ]
+      },
+      "samples": [
+        {
+          "open": {
+            "durationMs": 222.70000004768372,
+            "responseMs": 208.40000009536743,
+            "visualSettledMs": 221.30000019073486,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 5,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 150,
+            "maxFrameMs": 150,
+            "missed60HzFrameSlots": 8,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2372.600000143051,
+                "duration": 154
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 8.400000095367432,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 86.80000019073486,
+            "responseMs": null,
+            "visualSettledMs": 79.70000004768372,
+            "terminalStateMs": 69.5,
+            "hiddenMs": 85.60000014305115,
+            "frameCount": 3,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 49.90000000000009,
+            "p95FrameMs": 49.90000000000009,
+            "maxFrameMs": 49.90000000000009,
+            "missed60HzFrameSlots": 1,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2588,
+                "duration": 52
+              }
+            ],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 207.80000019073486,
+            "responseMs": 191.90000009536743,
+            "visualSettledMs": 206.5,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 5,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000273,
+            "p95FrameMs": 133.4000000000001,
+            "maxFrameMs": 133.4000000000001,
+            "missed60HzFrameSlots": 7,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2705.7000000476837,
+                "duration": 139
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 10.399999856948853,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 67.59999990463257,
+            "responseMs": null,
+            "visualSettledMs": 62.5,
+            "terminalStateMs": 55.299999952316284,
+            "hiddenMs": 66.79999995231628,
+            "frameCount": 3,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 33.30000000000018,
+            "p95FrameMs": 33.30000000000018,
+            "maxFrameMs": 33.30000000000018,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 1,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 182.40000009536743,
+            "responseMs": 172,
+            "visualSettledMs": 181.20000004768372,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 5,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000273,
+            "p95FrameMs": 100,
+            "maxFrameMs": 100,
+            "missed60HzFrameSlots": 5,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 3005.7000000476837,
+                "duration": 121
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 5.1000001430511475,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 69.20000004768372,
+            "responseMs": null,
+            "visualSettledMs": 62.700000047683716,
+            "terminalStateMs": 54.80000019073486,
+            "hiddenMs": 68.20000004768372,
+            "frameCount": 3,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 33.29999999999973,
+            "p95FrameMs": 33.29999999999973,
+            "maxFrameMs": 33.29999999999973,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 1,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 210.39999985694885,
+            "responseMs": 197.59999990463257,
+            "visualSettledMs": 208.5,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 5,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000273,
+            "p95FrameMs": 133.29999999999973,
+            "maxFrameMs": 133.29999999999973,
+            "missed60HzFrameSlots": 6,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 3272.800000190735,
+                "duration": 138
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 5.300000190734863,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 83,
+            "responseMs": null,
+            "visualSettledMs": 76.5,
+            "terminalStateMs": 71.20000004768372,
+            "hiddenMs": 82,
+            "frameCount": 3,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 50,
+            "p95FrameMs": 50,
+            "maxFrameMs": 50,
+            "missed60HzFrameSlots": 2,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 3474.7000000476837,
+                "duration": 52
+              }
+            ],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 244.09999990463257,
+            "responseMs": 222.89999985694885,
+            "visualSettledMs": 241.79999995231628,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 6,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 150,
+            "maxFrameMs": 150,
+            "missed60HzFrameSlots": 8,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 3596.4000000953674,
+                "duration": 160
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 13,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 83.80000019073486,
+            "responseMs": null,
+            "visualSettledMs": 78.40000009536743,
+            "terminalStateMs": 72.70000004768372,
+            "hiddenMs": 82.90000009536743,
+            "frameCount": 3,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 50,
+            "p95FrameMs": 50,
+            "maxFrameMs": 50,
+            "missed60HzFrameSlots": 2,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 3823.100000143051,
+                "duration": 50
+              }
+            ],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        }
+      ],
+      "screenshot": "command-palette-mobile-constrained-current.png"
+    },
+    {
+      "scenario": "command-palette",
+      "environment": "mobile-constrained",
+      "viewport": "390x844@2x",
+      "cpuSlowdown": "4x",
+      "effect": "no-blur",
+      "computedBackdropFilter": "none",
+      "cold": {
+        "open": {
+          "durationMs": 518.2999999523163,
+          "responseMs": 504.7999999523163,
+          "visualSettledMs": 516.5999999046326,
+          "terminalStateMs": null,
+          "hiddenMs": null,
+          "frameCount": 26,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 16.700000000000045,
+          "p95FrameMs": 16.800000000000182,
+          "maxFrameMs": 100,
+          "missed60HzFrameSlots": 5,
+          "intervalsOver25ms": 1,
+          "longTasks": [
+            {
+              "startTime": 1418.1999998092651,
+              "duration": 121
+            }
+          ],
+          "javascriptResources": [
+            {
+              "name": "chunks/2gjeyjtw3el5a.js",
+              "durationMs": 2.4000000953674316,
+              "transferSize": 8003
+            },
+            {
+              "name": "chunks/1usmwl-l24mkj.js",
+              "durationMs": 2.8999998569488525,
+              "transferSize": 8025
+            }
+          ],
+          "settleWaitMs": 7.099999904632568,
+          "backdropFilter": "none",
+          "motion": [
+            {
+              "slot": "dialog-overlay",
+              "animationName": "none",
+              "animationDuration": "0s",
+              "animationTimingFunction": "ease",
+              "animations": []
+            },
+            {
+              "slot": "dialog-content",
+              "animationName": "enter",
+              "animationDuration": "0.1s",
+              "animationTimingFunction": "ease",
+              "animations": []
+            }
+          ]
+        },
+        "close": {
+          "durationMs": 74.70000004768372,
+          "responseMs": null,
+          "visualSettledMs": 70.09999990463257,
+          "terminalStateMs": 54.40000009536743,
+          "hiddenMs": 74,
+          "frameCount": 4,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 16.700000000000045,
+          "p95FrameMs": 33.40000000000009,
+          "maxFrameMs": 33.40000000000009,
+          "missed60HzFrameSlots": 1,
+          "intervalsOver25ms": 1,
+          "longTasks": [],
+          "javascriptResources": [],
+          "closingMotion": []
+        }
+      },
+      "warmup": {
+        "durationMs": 155,
+        "responseMs": 135.29999995231628,
+        "visualSettledMs": 149.59999990463257,
+        "terminalStateMs": null,
+        "hiddenMs": null,
+        "frameCount": 5,
+        "frameBudgetMs": 16.666666666666668,
+        "medianFrameMs": 16.700000000000045,
+        "p95FrameMs": 66.59999999999991,
+        "maxFrameMs": 66.59999999999991,
+        "missed60HzFrameSlots": 2,
+        "intervalsOver25ms": 1,
+        "longTasks": [
+          {
+            "startTime": 1770.7999999523163,
+            "duration": 90
+          }
+        ],
+        "javascriptResources": [],
+        "settleWaitMs": 9.900000095367432,
+        "backdropFilter": "none",
+        "motion": [
+          {
+            "slot": "dialog-overlay",
+            "animationName": "none",
+            "animationDuration": "0s",
+            "animationTimingFunction": "ease",
+            "animations": []
+          },
+          {
+            "slot": "dialog-content",
+            "animationName": "enter",
+            "animationDuration": "0.1s",
+            "animationTimingFunction": "ease",
+            "animations": [
+              {
+                "playState": "running",
+                "duration": 100,
+                "currentTime": 99.89999999999988
+              }
+            ]
+          }
+        ]
+      },
+      "samples": [
+        {
+          "open": {
+            "durationMs": 164.69999980926514,
+            "responseMs": 152.09999990463257,
+            "visualSettledMs": 163.59999990463257,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 5,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000273,
+            "p95FrameMs": 83.30000000000018,
+            "maxFrameMs": 83.30000000000018,
+            "missed60HzFrameSlots": 3,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2012.5,
+                "duration": 98
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 7.799999952316284,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 66.39999985694885,
+            "responseMs": null,
+            "visualSettledMs": 61.799999952316284,
+            "terminalStateMs": 47.299999952316284,
+            "hiddenMs": 65.59999990463257,
+            "frameCount": 4,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 16.699999999999818,
+            "maxFrameMs": 16.699999999999818,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 167.40000009536743,
+            "responseMs": 146.40000009536743,
+            "visualSettledMs": 166,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 5,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000273,
+            "p95FrameMs": 83.30000000000018,
+            "maxFrameMs": 83.30000000000018,
+            "missed60HzFrameSlots": 3,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2254.699999809265,
+                "duration": 101
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 11.5,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 100,
+                    "currentTime": 99.89999999999988
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 50.59999990463257,
+            "responseMs": null,
+            "visualSettledMs": 46.299999952316284,
+            "terminalStateMs": 40,
+            "hiddenMs": 49.700000047683716,
+            "frameCount": 3,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000273,
+            "p95FrameMs": 16.700000000000273,
+            "maxFrameMs": 16.700000000000273,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 134.70000004768372,
+            "responseMs": 127.39999985694885,
+            "visualSettledMs": 133.70000004768372,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 4,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000273,
+            "p95FrameMs": 83.40000000000009,
+            "maxFrameMs": 83.40000000000009,
+            "missed60HzFrameSlots": 4,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2471.2999999523163,
+                "duration": 96
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 2.700000047683716,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 51.700000047683716,
+            "responseMs": null,
+            "visualSettledMs": 47,
+            "terminalStateMs": 42.799999952316284,
+            "hiddenMs": 50.90000009536743,
+            "frameCount": 3,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000273,
+            "p95FrameMs": 16.700000000000273,
+            "maxFrameMs": 16.700000000000273,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 182.90000009536743,
+            "responseMs": 168.10000014305115,
+            "visualSettledMs": 181.60000014305115,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 4,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000273,
+            "p95FrameMs": 116.69999999999982,
+            "maxFrameMs": 116.69999999999982,
+            "missed60HzFrameSlots": 6,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2690.5999999046326,
+                "duration": 123
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 10,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 69.59999990463257,
+            "responseMs": null,
+            "visualSettledMs": 63.59999990463257,
+            "terminalStateMs": 47.89999985694885,
+            "hiddenMs": 68.29999995231628,
+            "frameCount": 4,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 16.800000000000182,
+            "maxFrameMs": 16.800000000000182,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 213.09999990463257,
+            "responseMs": 196.20000004768372,
+            "visualSettledMs": 211.20000004768372,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 5,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 133.30000000000018,
+            "maxFrameMs": 133.30000000000018,
+            "missed60HzFrameSlots": 6,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2955,
+                "duration": 146
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 10.700000047683716,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 67.79999995231628,
+            "responseMs": null,
+            "visualSettledMs": 62.299999952316284,
+            "terminalStateMs": 59.5,
+            "hiddenMs": 67,
+            "frameCount": 3,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 33.30000000000018,
+            "p95FrameMs": 33.30000000000018,
+            "maxFrameMs": 33.30000000000018,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 1,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        }
+      ],
+      "screenshot": "command-palette-mobile-constrained-no-blur.png"
+    },
+    {
+      "scenario": "create-task-dialog",
+      "environment": "mobile-constrained",
+      "viewport": "390x844@2x",
+      "cpuSlowdown": "4x",
+      "effect": "current",
+      "computedBackdropFilter": "blur(4px)",
+      "cold": {
+        "open": {
+          "durationMs": 590.7000000476837,
+          "responseMs": 570.1000001430511,
+          "visualSettledMs": 588.9000000953674,
+          "terminalStateMs": null,
+          "hiddenMs": null,
+          "frameCount": 26,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 16.700000000000045,
+          "p95FrameMs": 33.299999999999955,
+          "maxFrameMs": 150,
+          "missed60HzFrameSlots": 8,
+          "intervalsOver25ms": 2,
+          "longTasks": [
+            {
+              "startTime": 1794,
+              "duration": 160
+            }
+          ],
+          "javascriptResources": [
+            {
+              "name": "chunks/0iecpirz79ozv.js",
+              "durationMs": 3.6000001430511475,
+              "transferSize": 9668
+            },
+            {
+              "name": "chunks/41b0cdzseou-l.js",
+              "durationMs": 3.200000047683716,
+              "transferSize": 19117
+            },
+            {
+              "name": "chunks/0guoc7v7lwl01.js",
+              "durationMs": 2.200000047683716,
+              "transferSize": 445
+            }
+          ],
+          "settleWaitMs": 11.899999856948853,
+          "backdropFilter": "blur(4px)",
+          "motion": [
+            {
+              "slot": "dialog-overlay",
+              "animationName": "enter",
+              "animationDuration": "0.1s",
+              "animationTimingFunction": "ease",
+              "animations": []
+            },
+            {
+              "slot": "dialog-content",
+              "animationName": "enter",
+              "animationDuration": "0.1s",
+              "animationTimingFunction": "ease",
+              "animations": []
+            }
+          ]
+        },
+        "close": {
+          "durationMs": 78.70000004768372,
+          "responseMs": null,
+          "visualSettledMs": 73.89999985694885,
+          "terminalStateMs": 69.79999995231628,
+          "hiddenMs": 77.79999995231628,
+          "frameCount": 3,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 50,
+          "p95FrameMs": 50,
+          "maxFrameMs": 50,
+          "missed60HzFrameSlots": 2,
+          "intervalsOver25ms": 1,
+          "longTasks": [
+            {
+              "startTime": 2153.100000143051,
+              "duration": 54
+            }
+          ],
+          "javascriptResources": [],
+          "closingMotion": []
+        }
+      },
+      "warmup": {
+        "durationMs": 247.79999995231628,
+        "responseMs": 226,
+        "visualSettledMs": 245.90000009536743,
+        "terminalStateMs": null,
+        "hiddenMs": null,
+        "frameCount": 5,
+        "frameBudgetMs": 16.666666666666668,
+        "medianFrameMs": 16.700000000000273,
+        "p95FrameMs": 166.5999999999999,
+        "maxFrameMs": 166.5999999999999,
+        "missed60HzFrameSlots": 8,
+        "intervalsOver25ms": 1,
+        "longTasks": [
+          {
+            "startTime": 2263.9000000953674,
+            "duration": 175
+          }
+        ],
+        "javascriptResources": [],
+        "settleWaitMs": 15.299999952316284,
+        "backdropFilter": "blur(4px)",
+        "motion": [
+          {
+            "slot": "dialog-overlay",
+            "animationName": "enter",
+            "animationDuration": "0.1s",
+            "animationTimingFunction": "ease",
+            "animations": []
+          },
+          {
+            "slot": "dialog-content",
+            "animationName": "enter",
+            "animationDuration": "0.1s",
+            "animationTimingFunction": "ease",
+            "animations": []
+          }
+        ]
+      },
+      "samples": [
+        {
+          "open": {
+            "durationMs": 228.40000009536743,
+            "responseMs": 207.29999995231628,
+            "visualSettledMs": 227,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 5,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000273,
+            "p95FrameMs": 150,
+            "maxFrameMs": 150,
+            "missed60HzFrameSlots": 8,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2632.4000000953674,
+                "duration": 162
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 15,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 50.39999985694885,
+            "responseMs": null,
+            "visualSettledMs": 46.200000047683716,
+            "terminalStateMs": 45,
+            "hiddenMs": 49.700000047683716,
+            "frameCount": 3,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 16.699999999999818,
+            "maxFrameMs": 16.699999999999818,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 176.5,
+            "responseMs": 157.20000004768372,
+            "visualSettledMs": 169.90000009536743,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 5,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000273,
+            "p95FrameMs": 83.40000000000009,
+            "maxFrameMs": 83.40000000000009,
+            "missed60HzFrameSlots": 4,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2930.4000000953674,
+                "duration": 103
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 3,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 73.70000004768372,
+            "responseMs": null,
+            "visualSettledMs": 69.09999990463257,
+            "terminalStateMs": 65.09999990463257,
+            "hiddenMs": 72.90000009536743,
+            "frameCount": 3,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 50,
+            "p95FrameMs": 50,
+            "maxFrameMs": 50,
+            "missed60HzFrameSlots": 2,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 3090.2999999523163,
+                "duration": 53
+              }
+            ],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 216.29999995231628,
+            "responseMs": 207.79999995231628,
+            "visualSettledMs": 214.70000004768372,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 4,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000273,
+            "p95FrameMs": 149.89999999999964,
+            "maxFrameMs": 149.89999999999964,
+            "missed60HzFrameSlots": 7,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 3195.600000143051,
+                "duration": 156
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 2.4000000953674316,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 68.59999990463257,
+            "responseMs": null,
+            "visualSettledMs": 63.799999952316284,
+            "terminalStateMs": 54.40000009536743,
+            "hiddenMs": 67.79999995231628,
+            "frameCount": 3,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 33.40000000000009,
+            "p95FrameMs": 33.40000000000009,
+            "maxFrameMs": 33.40000000000009,
+            "missed60HzFrameSlots": 1,
+            "intervalsOver25ms": 1,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 229.5,
+            "responseMs": 210.90000009536743,
+            "visualSettledMs": 227.40000009536743,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 6,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 133.29999999999973,
+            "maxFrameMs": 133.29999999999973,
+            "missed60HzFrameSlots": 6,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 3497.2999999523163,
+                "duration": 149
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 9.599999904632568,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 84.80000019073486,
+            "responseMs": null,
+            "visualSettledMs": 78.80000019073486,
+            "terminalStateMs": 66.5,
+            "hiddenMs": 83.80000019073486,
+            "frameCount": 3,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 33.40000000000009,
+            "p95FrameMs": 33.40000000000009,
+            "maxFrameMs": 33.40000000000009,
+            "missed60HzFrameSlots": 1,
+            "intervalsOver25ms": 2,
+            "longTasks": [
+              {
+                "startTime": 3713.9000000953674,
+                "duration": 51
+              }
+            ],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 210.79999995231628,
+            "responseMs": 199.10000014305115,
+            "visualSettledMs": 209.60000014305115,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 5,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 133.4000000000001,
+            "maxFrameMs": 133.4000000000001,
+            "missed60HzFrameSlots": 7,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 3832,
+                "duration": 150
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 6.300000190734863,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 68.70000004768372,
+            "responseMs": null,
+            "visualSettledMs": 63.89999985694885,
+            "terminalStateMs": 48.700000047683716,
+            "hiddenMs": 67.89999985694885,
+            "frameCount": 4,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 16.700000000000273,
+            "maxFrameMs": 16.700000000000273,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 0,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        }
+      ],
+      "screenshot": "create-task-dialog-mobile-constrained-current.png"
+    },
+    {
+      "scenario": "create-task-dialog",
+      "environment": "mobile-constrained",
+      "viewport": "390x844@2x",
+      "cpuSlowdown": "4x",
+      "effect": "no-blur",
+      "computedBackdropFilter": "none",
+      "cold": {
+        "open": {
+          "durationMs": 584.2000000476837,
+          "responseMs": 567.6000001430511,
+          "visualSettledMs": 582.7000000476837,
+          "terminalStateMs": null,
+          "hiddenMs": null,
+          "frameCount": 25,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 16.699999999999818,
+          "p95FrameMs": 33.39999999999998,
+          "maxFrameMs": 150,
+          "missed60HzFrameSlots": 9,
+          "intervalsOver25ms": 2,
+          "longTasks": [
+            {
+              "startTime": 1260.7999999523163,
+              "duration": 167
+            }
+          ],
+          "javascriptResources": [
+            {
+              "name": "chunks/0iecpirz79ozv.js",
+              "durationMs": 3.299999952316284,
+              "transferSize": 9668
+            },
+            {
+              "name": "chunks/41b0cdzseou-l.js",
+              "durationMs": 3.200000047683716,
+              "transferSize": 19117
+            },
+            {
+              "name": "chunks/0guoc7v7lwl01.js",
+              "durationMs": 2.3999998569488525,
+              "transferSize": 445
+            }
+          ],
+          "settleWaitMs": 10.299999952316284,
+          "backdropFilter": "none",
+          "motion": [
+            {
+              "slot": "dialog-overlay",
+              "animationName": "none",
+              "animationDuration": "0s",
+              "animationTimingFunction": "ease",
+              "animations": []
+            },
+            {
+              "slot": "dialog-content",
+              "animationName": "enter",
+              "animationDuration": "0.1s",
+              "animationTimingFunction": "ease",
+              "animations": []
+            }
+          ]
+        },
+        "close": {
+          "durationMs": 66.5,
+          "responseMs": null,
+          "visualSettledMs": 61.89999985694885,
+          "terminalStateMs": 49.89999985694885,
+          "hiddenMs": 65.69999980926514,
+          "frameCount": 3,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 33.40000000000009,
+          "p95FrameMs": 33.40000000000009,
+          "maxFrameMs": 33.40000000000009,
+          "missed60HzFrameSlots": 1,
+          "intervalsOver25ms": 1,
+          "longTasks": [],
+          "javascriptResources": [],
+          "closingMotion": []
+        }
+      },
+      "warmup": {
+        "durationMs": 188.39999985694885,
+        "responseMs": 174,
+        "visualSettledMs": 183.69999980926514,
+        "terminalStateMs": null,
+        "hiddenMs": null,
+        "frameCount": 4,
+        "frameBudgetMs": 16.666666666666668,
+        "medianFrameMs": 33.30000000000018,
+        "p95FrameMs": 100,
+        "maxFrameMs": 100,
+        "missed60HzFrameSlots": 5,
+        "intervalsOver25ms": 2,
+        "longTasks": [
+          {
+            "startTime": 1664.0999999046326,
+            "duration": 119
+          }
+        ],
+        "javascriptResources": [],
+        "settleWaitMs": 4.3999998569488525,
+        "backdropFilter": "none",
+        "motion": [
+          {
+            "slot": "dialog-overlay",
+            "animationName": "none",
+            "animationDuration": "0s",
+            "animationTimingFunction": "ease",
+            "animations": []
+          },
+          {
+            "slot": "dialog-content",
+            "animationName": "enter",
+            "animationDuration": "0.1s",
+            "animationTimingFunction": "ease",
+            "animations": []
+          }
+        ]
+      },
+      "samples": [
+        {
+          "open": {
+            "durationMs": 218.5,
+            "responseMs": 200,
+            "visualSettledMs": 217.5,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 5,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000273,
+            "p95FrameMs": 150,
+            "maxFrameMs": 150,
+            "missed60HzFrameSlots": 8,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 1974.2000000476837,
+                "duration": 157
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 12.900000095367432,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 69.20000004768372,
+            "responseMs": null,
+            "visualSettledMs": 64.5,
+            "terminalStateMs": 62.799999952316284,
+            "hiddenMs": 68.29999995231628,
+            "frameCount": 3,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 33.40000000000009,
+            "p95FrameMs": 33.40000000000009,
+            "maxFrameMs": 33.40000000000009,
+            "missed60HzFrameSlots": 1,
+            "intervalsOver25ms": 1,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 213.10000014305115,
+            "responseMs": 205,
+            "visualSettledMs": 211.60000014305115,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 4,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.799999999999727,
+            "p95FrameMs": 150,
+            "maxFrameMs": 150,
+            "missed60HzFrameSlots": 8,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2281.5999999046326,
+                "duration": 158
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 3,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 85.90000009536743,
+            "responseMs": null,
+            "visualSettledMs": 79.70000004768372,
+            "terminalStateMs": 64.79999995231628,
+            "hiddenMs": 84.90000009536743,
+            "frameCount": 4,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000273,
+            "p95FrameMs": 33.19999999999982,
+            "maxFrameMs": 33.19999999999982,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2481.0999999046326,
+                "duration": 50
+              }
+            ],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 228.79999995231628,
+            "responseMs": 213.09999990463257,
+            "visualSettledMs": 226.89999985694885,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 4,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000273,
+            "p95FrameMs": 166.5999999999999,
+            "maxFrameMs": 166.5999999999999,
+            "missed60HzFrameSlots": 8,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2599.9000000953674,
+                "duration": 172
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 9.299999952316284,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 85.59999990463257,
+            "responseMs": null,
+            "visualSettledMs": 78.39999985694885,
+            "terminalStateMs": 70.29999995231628,
+            "hiddenMs": 84.39999985694885,
+            "frameCount": 3,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 50.09999999999991,
+            "p95FrameMs": 50.09999999999991,
+            "maxFrameMs": 50.09999999999991,
+            "missed60HzFrameSlots": 2,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2816.5,
+                "duration": 50
+              }
+            ],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 240.60000014305115,
+            "responseMs": 218.70000004768372,
+            "visualSettledMs": 238.30000019073486,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 5,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 166.60000000000036,
+            "maxFrameMs": 166.60000000000036,
+            "missed60HzFrameSlots": 8,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2931.5999999046326,
+                "duration": 176
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 13.899999856948853,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 83.10000014305115,
+            "responseMs": null,
+            "visualSettledMs": 77.5,
+            "terminalStateMs": 72.10000014305115,
+            "hiddenMs": 82.10000014305115,
+            "frameCount": 3,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 49.90000000000009,
+            "p95FrameMs": 49.90000000000009,
+            "maxFrameMs": 49.90000000000009,
+            "missed60HzFrameSlots": 1,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 3166.5999999046326,
+                "duration": 56
+              }
+            ],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        },
+        {
+          "open": {
+            "durationMs": 210.90000009536743,
+            "responseMs": 188.5,
+            "visualSettledMs": 209.80000019073486,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 5,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.800000000000182,
+            "p95FrameMs": 133.4000000000001,
+            "maxFrameMs": 133.4000000000001,
+            "missed60HzFrameSlots": 7,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 3288.7000000476837,
+                "duration": 136
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 15.900000095367432,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "dialog-overlay",
+                "animationName": "none",
+                "animationDuration": "0s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              },
+              {
+                "slot": "dialog-content",
+                "animationName": "enter",
+                "animationDuration": "0.1s",
+                "animationTimingFunction": "ease",
+                "animations": []
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 85.70000004768372,
+            "responseMs": null,
+            "visualSettledMs": 80.20000004768372,
+            "terminalStateMs": 64.40000009536743,
+            "hiddenMs": 84.90000009536743,
+            "frameCount": 4,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 33.30000000000018,
+            "maxFrameMs": 33.30000000000018,
+            "missed60HzFrameSlots": 0,
+            "intervalsOver25ms": 1,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": []
+          }
+        }
+      ],
+      "screenshot": "create-task-dialog-mobile-constrained-no-blur.png"
+    },
+    {
+      "scenario": "mobile-navigation-sheet",
+      "environment": "mobile-constrained",
+      "viewport": "390x844@2x",
+      "cpuSlowdown": "4x",
+      "effect": "current",
+      "computedBackdropFilter": "blur(4px)",
+      "cold": {
+        "open": {
+          "durationMs": 337.10000014305115,
+          "responseMs": 298.2000000476837,
+          "visualSettledMs": 332.90000009536743,
+          "terminalStateMs": null,
+          "hiddenMs": null,
+          "frameCount": 10,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 16.699999999999818,
+          "p95FrameMs": 166.70000000000005,
+          "maxFrameMs": 166.70000000000005,
+          "missed60HzFrameSlots": 9,
+          "intervalsOver25ms": 1,
+          "longTasks": [
+            {
+              "startTime": 1120.1999998092651,
+              "duration": 168
+            }
+          ],
+          "javascriptResources": [
+            {
+              "name": "chunks/1_rp4ix6jnbcm.js",
+              "durationMs": 3.5,
+              "transferSize": 615
+            },
+            {
+              "name": "chunks/358k-roe779_8.js",
+              "durationMs": 2.700000047683716,
+              "transferSize": 8571
+            },
+            {
+              "name": "chunks/3_-ceer2amacc.js",
+              "durationMs": 3.299999952316284,
+              "transferSize": 18480
+            },
+            {
+              "name": "chunks/0t8igrah8qhp7.js",
+              "durationMs": 2.700000047683716,
+              "transferSize": 3984
+            },
+            {
+              "name": "chunks/0vo5areqqb-4o.js",
+              "durationMs": 2.799999952316284,
+              "transferSize": 16913
+            }
+          ],
+          "settleWaitMs": 2.5,
+          "backdropFilter": "blur(4px)",
+          "motion": [
+            {
+              "slot": "sidebar",
+              "animationName": "enter",
+              "animationDuration": "0.2s",
+              "animationTimingFunction": "cubic-bezier(0.4, 0, 0.2, 1)",
+              "animations": []
+            }
+          ]
+        },
+        "close": {
+          "durationMs": 243.70000004768372,
+          "responseMs": null,
+          "visualSettledMs": 217.79999995231628,
+          "terminalStateMs": 74.5,
+          "hiddenMs": 242.5,
+          "frameCount": 11,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 16.700000000000045,
+          "p95FrameMs": 66.5,
+          "maxFrameMs": 66.5,
+          "missed60HzFrameSlots": 3,
+          "intervalsOver25ms": 2,
+          "longTasks": [
+            {
+              "startTime": 1576.0999999046326,
+              "duration": 55
+            }
+          ],
+          "javascriptResources": [],
+          "closingMotion": [
+            {
+              "slot": "sidebar",
+              "animationName": "exit",
+              "animationDuration": "0.2s",
+              "animations": [
+                {
+                  "playState": "running",
+                  "duration": 200,
+                  "currentTime": 66.5
+                }
+              ]
+            },
+            {
+              "slot": "sidebar",
+              "animationName": "exit",
+              "animationDuration": "0.2s",
+              "animations": [
+                {
+                  "playState": "running",
+                  "duration": 200,
+                  "currentTime": 66.5
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "warmup": {
+        "durationMs": 230.19999980926514,
+        "responseMs": 118.89999985694885,
+        "visualSettledMs": 222.5,
+        "terminalStateMs": null,
+        "hiddenMs": null,
+        "frameCount": 10,
+        "frameBudgetMs": 16.666666666666668,
+        "medianFrameMs": 16.699999999999818,
+        "p95FrameMs": 66.69999999999982,
+        "maxFrameMs": 66.69999999999982,
+        "missed60HzFrameSlots": 3,
+        "intervalsOver25ms": 1,
+        "longTasks": [
+          {
+            "startTime": 1844.1999998092651,
+            "duration": 83
+          }
+        ],
+        "javascriptResources": [],
+        "settleWaitMs": 99.30000019073486,
+        "backdropFilter": "blur(4px)",
+        "motion": [
+          {
+            "slot": "sidebar",
+            "animationName": "enter",
+            "animationDuration": "0.2s",
+            "animationTimingFunction": "cubic-bezier(0.4, 0, 0.2, 1)",
+            "animations": [
+              {
+                "playState": "running",
+                "duration": 200,
+                "currentTime": 83.39999999999992
+              }
+            ]
+          }
+        ]
+      },
+      "samples": [
+        {
+          "open": {
+            "durationMs": 255.39999985694885,
+            "responseMs": 158.79999995231628,
+            "visualSettledMs": 247.39999985694885,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 9,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000273,
+            "p95FrameMs": 99.89999999999964,
+            "maxFrameMs": 99.89999999999964,
+            "missed60HzFrameSlots": 4,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2327.699999809265,
+                "duration": 110
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 84.40000009536743,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "sidebar",
+                "animationName": "enter",
+                "animationDuration": "0.2s",
+                "animationTimingFunction": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 116.60000000000004
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 250.89999985694885,
+            "responseMs": null,
+            "visualSettledMs": 224.5,
+            "terminalStateMs": 70,
+            "hiddenMs": 249.5,
+            "frameCount": 11,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.700000000000273,
+            "p95FrameMs": 50,
+            "maxFrameMs": 50,
+            "missed60HzFrameSlots": 3,
+            "intervalsOver25ms": 2,
+            "longTasks": [
+              {
+                "startTime": 2570.5999999046326,
+                "duration": 53
+              }
+            ],
+            "javascriptResources": [],
+            "closingMotion": [
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 49.900000000000055
+                  }
+                ]
+              },
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 49.900000000000055
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "durationMs": 239.09999990463257,
+            "responseMs": 127.29999995231628,
+            "visualSettledMs": 230.29999995231628,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 10,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 66.69999999999982,
+            "maxFrameMs": 66.69999999999982,
+            "missed60HzFrameSlots": 3,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2860.199999809265,
+                "duration": 88
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 92,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "sidebar",
+                "animationName": "enter",
+                "animationDuration": "0.2s",
+                "animationTimingFunction": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 100.09999999999985
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 239,
+            "responseMs": null,
+            "visualSettledMs": 208.29999995231628,
+            "terminalStateMs": 68.60000014305115,
+            "hiddenMs": 235.70000004768372,
+            "frameCount": 10,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 66.69999999999982,
+            "maxFrameMs": 66.69999999999982,
+            "missed60HzFrameSlots": 5,
+            "intervalsOver25ms": 2,
+            "longTasks": [
+              {
+                "startTime": 3087,
+                "duration": 52
+              },
+              {
+                "startTime": 3207.199999809265,
+                "duration": 56
+              }
+            ],
+            "javascriptResources": [],
+            "closingMotion": [
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 49.99999999999982
+                  }
+                ]
+              },
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 49.99999999999982
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "durationMs": 256.39999985694885,
+            "responseMs": 139.5,
+            "visualSettledMs": 245.79999995231628,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 10,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 83.30000000000018,
+            "maxFrameMs": 83.30000000000018,
+            "missed60HzFrameSlots": 3,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 3361.399999856949,
+                "duration": 92
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 100.40000009536743,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "sidebar",
+                "animationName": "enter",
+                "animationDuration": "0.2s",
+                "animationTimingFunction": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 100.00000000000009
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 249,
+            "responseMs": null,
+            "visualSettledMs": 222.90000009536743,
+            "terminalStateMs": 74.20000004768372,
+            "hiddenMs": 247.40000009536743,
+            "frameCount": 10,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 50,
+            "maxFrameMs": 50,
+            "missed60HzFrameSlots": 3,
+            "intervalsOver25ms": 3,
+            "longTasks": [
+              {
+                "startTime": 3605.5999999046326,
+                "duration": 55
+              }
+            ],
+            "javascriptResources": [],
+            "closingMotion": [
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 49.99999999999982
+                  }
+                ]
+              },
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 49.99999999999982
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "durationMs": 238.79999995231628,
+            "responseMs": 146.60000014305115,
+            "visualSettledMs": 231.90000009536743,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 9,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 83.39999999999964,
+            "maxFrameMs": 83.39999999999964,
+            "missed60HzFrameSlots": 4,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 3893,
+                "duration": 97
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 78.10000014305115,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "sidebar",
+                "animationName": "enter",
+                "animationDuration": "0.2s",
+                "animationTimingFunction": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 100.00000000000054
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 230.59999990463257,
+            "responseMs": null,
+            "visualSettledMs": 208.40000009536743,
+            "terminalStateMs": 69.20000004768372,
+            "hiddenMs": 229.29999995231628,
+            "frameCount": 10,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 50,
+            "maxFrameMs": 50,
+            "missed60HzFrameSlots": 4,
+            "intervalsOver25ms": 2,
+            "longTasks": [
+              {
+                "startTime": 4118.099999904633,
+                "duration": 50
+              }
+            ],
+            "javascriptResources": [],
+            "closingMotion": [
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 49.99999999999982
+                  }
+                ]
+              },
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 49.99999999999982
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "durationMs": 236.5,
+            "responseMs": 166.5,
+            "visualSettledMs": 228.29999995231628,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 8,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 83.39999999999964,
+            "maxFrameMs": 83.39999999999964,
+            "missed60HzFrameSlots": 5,
+            "intervalsOver25ms": 2,
+            "longTasks": [
+              {
+                "startTime": 4383.299999952316,
+                "duration": 93
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 51.799999952316284,
+            "backdropFilter": "blur(4px)",
+            "motion": [
+              {
+                "slot": "sidebar",
+                "animationName": "enter",
+                "animationDuration": "0.2s",
+                "animationTimingFunction": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 116.7000000000007
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 226.60000014305115,
+            "responseMs": null,
+            "visualSettledMs": 207.10000014305115,
+            "terminalStateMs": 53.90000009536743,
+            "hiddenMs": 225.60000014305115,
+            "frameCount": 11,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 49.899999999999636,
+            "maxFrameMs": 49.899999999999636,
+            "missed60HzFrameSlots": 1,
+            "intervalsOver25ms": 2,
+            "longTasks": [],
+            "javascriptResources": [],
+            "closingMotion": [
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 33.29999999999966
+                  }
+                ]
+              },
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 33.29999999999966
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "screenshot": "mobile-navigation-sheet-mobile-constrained-current.png"
+    },
+    {
+      "scenario": "mobile-navigation-sheet",
+      "environment": "mobile-constrained",
+      "viewport": "390x844@2x",
+      "cpuSlowdown": "4x",
+      "effect": "no-blur",
+      "computedBackdropFilter": "none",
+      "cold": {
+        "open": {
+          "durationMs": 278.2000000476837,
+          "responseMs": 225.09999990463257,
+          "visualSettledMs": 275.89999985694885,
+          "terminalStateMs": null,
+          "hiddenMs": null,
+          "frameCount": 10,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 16.700000000000045,
+          "p95FrameMs": 116.60000000000002,
+          "maxFrameMs": 116.60000000000002,
+          "missed60HzFrameSlots": 5,
+          "intervalsOver25ms": 1,
+          "longTasks": [
+            {
+              "startTime": 947.7000000476837,
+              "duration": 130
+            }
+          ],
+          "javascriptResources": [
+            {
+              "name": "chunks/1_rp4ix6jnbcm.js",
+              "durationMs": 3.4000000953674316,
+              "transferSize": 615
+            },
+            {
+              "name": "chunks/358k-roe779_8.js",
+              "durationMs": 3.1999998092651367,
+              "transferSize": 8571
+            },
+            {
+              "name": "chunks/3_-ceer2amacc.js",
+              "durationMs": 3.299999952316284,
+              "transferSize": 18480
+            },
+            {
+              "name": "chunks/0t8igrah8qhp7.js",
+              "durationMs": 2.5,
+              "transferSize": 3984
+            },
+            {
+              "name": "chunks/0vo5areqqb-4o.js",
+              "durationMs": 2.9000000953674316,
+              "transferSize": 16913
+            }
+          ],
+          "settleWaitMs": 10.899999856948853,
+          "backdropFilter": "none",
+          "motion": [
+            {
+              "slot": "sidebar",
+              "animationName": "enter",
+              "animationDuration": "0.2s",
+              "animationTimingFunction": "cubic-bezier(0.4, 0, 0.2, 1)",
+              "animations": []
+            }
+          ]
+        },
+        "close": {
+          "durationMs": 244.90000009536743,
+          "responseMs": null,
+          "visualSettledMs": 221.20000004768372,
+          "terminalStateMs": 87.10000014305115,
+          "hiddenMs": 243.90000009536743,
+          "frameCount": 12,
+          "frameBudgetMs": 16.666666666666668,
+          "medianFrameMs": 16.699999999999818,
+          "p95FrameMs": 50,
+          "maxFrameMs": 50,
+          "missed60HzFrameSlots": 2,
+          "intervalsOver25ms": 1,
+          "longTasks": [
+            {
+              "startTime": 1306.9000000953674,
+              "duration": 66
+            }
+          ],
+          "javascriptResources": [],
+          "closingMotion": [
+            {
+              "slot": "sidebar",
+              "animationName": "exit",
+              "animationDuration": "0.2s",
+              "animations": [
+                {
+                  "playState": "running",
+                  "duration": 200,
+                  "currentTime": 66.6
+                }
+              ]
+            },
+            {
+              "slot": "sidebar",
+              "animationName": "exit",
+              "animationDuration": "0.2s",
+              "animations": [
+                {
+                  "playState": "running",
+                  "duration": 200,
+                  "currentTime": 66.6
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "warmup": {
+        "durationMs": 233.10000014305115,
+        "responseMs": 114.10000014305115,
+        "visualSettledMs": 226.10000014305115,
+        "terminalStateMs": null,
+        "hiddenMs": null,
+        "frameCount": 10,
+        "frameBudgetMs": 16.666666666666668,
+        "medianFrameMs": 16.699999999999818,
+        "p95FrameMs": 66.70000000000005,
+        "maxFrameMs": 66.70000000000005,
+        "missed60HzFrameSlots": 3,
+        "intervalsOver25ms": 1,
+        "longTasks": [
+          {
+            "startTime": 1582.1000001430511,
+            "duration": 76
+          }
+        ],
+        "javascriptResources": [],
+        "settleWaitMs": 107.80000019073486,
+        "backdropFilter": "none",
+        "motion": [
+          {
+            "slot": "sidebar",
+            "animationName": "enter",
+            "animationDuration": "0.2s",
+            "animationTimingFunction": "cubic-bezier(0.4, 0, 0.2, 1)",
+            "animations": [
+              {
+                "playState": "running",
+                "duration": 200,
+                "currentTime": 83.40000000000015
+              }
+            ]
+          }
+        ]
+      },
+      "samples": [
+        {
+          "open": {
+            "durationMs": 241.09999990463257,
+            "responseMs": 120.29999995231628,
+            "visualSettledMs": 233.90000009536743,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 10,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 66.69999999999982,
+            "maxFrameMs": 66.69999999999982,
+            "missed60HzFrameSlots": 3,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2061.2000000476837,
+                "duration": 79
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 110,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "sidebar",
+                "animationName": "enter",
+                "animationDuration": "0.2s",
+                "animationTimingFunction": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 83.40000000000015
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 231.29999995231628,
+            "responseMs": null,
+            "visualSettledMs": 209.29999995231628,
+            "terminalStateMs": 97.60000014305115,
+            "hiddenMs": 230.29999995231628,
+            "frameCount": 10,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 83.30000000000018,
+            "maxFrameMs": 83.30000000000018,
+            "missed60HzFrameSlots": 3,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2284.800000190735,
+                "duration": 74
+              }
+            ],
+            "javascriptResources": [],
+            "closingMotion": [
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 83.29999999999993
+                  }
+                ]
+              },
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 83.29999999999993
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "durationMs": 237.39999985694885,
+            "responseMs": 149.19999980926514,
+            "visualSettledMs": 229.5,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 8,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 100,
+            "maxFrameMs": 100,
+            "missed60HzFrameSlots": 5,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2544.100000143051,
+                "duration": 107
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 75.5,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "sidebar",
+                "animationName": "enter",
+                "animationDuration": "0.2s",
+                "animationTimingFunction": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 116.6999999999998
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 230,
+            "responseMs": null,
+            "visualSettledMs": 208,
+            "terminalStateMs": 84.5,
+            "hiddenMs": 229.09999990463257,
+            "frameCount": 11,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 66.69999999999982,
+            "maxFrameMs": 66.69999999999982,
+            "missed60HzFrameSlots": 3,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 2770.100000143051,
+                "duration": 63
+              }
+            ],
+            "javascriptResources": [],
+            "closingMotion": [
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 66.69999999999999
+                  }
+                ]
+              },
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 66.69999999999999
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "durationMs": 250.5,
+            "responseMs": 121.10000014305115,
+            "visualSettledMs": 243,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 10,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 83.30000000000018,
+            "maxFrameMs": 83.30000000000018,
+            "missed60HzFrameSlots": 3,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 3027,
+                "duration": 91
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 118.70000004768372,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "sidebar",
+                "animationName": "enter",
+                "animationDuration": "0.2s",
+                "animationTimingFunction": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 83.29999999999993
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 233.79999995231628,
+            "responseMs": null,
+            "visualSettledMs": 210.29999995231628,
+            "terminalStateMs": 76.70000004768372,
+            "hiddenMs": 232.59999990463257,
+            "frameCount": 12,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 50,
+            "maxFrameMs": 50,
+            "missed60HzFrameSlots": 2,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 3268.800000190735,
+                "duration": 57
+              }
+            ],
+            "javascriptResources": [],
+            "closingMotion": [
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 66.69999999999999
+                  }
+                ]
+              },
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 66.69999999999999
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "durationMs": 244.89999985694885,
+            "responseMs": 113.29999995231628,
+            "visualSettledMs": 237.20000004768372,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 11,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 66.60000000000036,
+            "maxFrameMs": 66.60000000000036,
+            "missed60HzFrameSlots": 2,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 3527.5,
+                "duration": 89
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 120.30000019073486,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "sidebar",
+                "animationName": "enter",
+                "animationDuration": "0.2s",
+                "animationTimingFunction": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 83.29999999999993
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 229.70000004768372,
+            "responseMs": null,
+            "visualSettledMs": 208.20000004768372,
+            "terminalStateMs": 95.70000004768372,
+            "hiddenMs": 228.70000004768372,
+            "frameCount": 11,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 66.59999999999991,
+            "maxFrameMs": 66.59999999999991,
+            "missed60HzFrameSlots": 2,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 3769.5,
+                "duration": 72
+              }
+            ],
+            "javascriptResources": [],
+            "closingMotion": [
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 83.29999999999993
+                  }
+                ]
+              },
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 83.29999999999993
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "open": {
+            "durationMs": 232.40000009536743,
+            "responseMs": 122.09999990463257,
+            "visualSettledMs": 225.5,
+            "terminalStateMs": null,
+            "hiddenMs": null,
+            "frameCount": 9,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 83.29999999999973,
+            "maxFrameMs": 83.29999999999973,
+            "missed60HzFrameSlots": 3,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 4028.5,
+                "duration": 89
+              }
+            ],
+            "javascriptResources": [],
+            "settleWaitMs": 95.70000004768372,
+            "backdropFilter": "none",
+            "motion": [
+              {
+                "slot": "sidebar",
+                "animationName": "enter",
+                "animationDuration": "0.2s",
+                "animationTimingFunction": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 99.99999999999964
+                  }
+                ]
+              }
+            ]
+          },
+          "close": {
+            "durationMs": 245.60000014305115,
+            "responseMs": null,
+            "visualSettledMs": 226.10000014305115,
+            "terminalStateMs": 72.10000014305115,
+            "hiddenMs": 244.5,
+            "frameCount": 13,
+            "frameBudgetMs": 16.666666666666668,
+            "medianFrameMs": 16.699999999999818,
+            "p95FrameMs": 49.899999999999636,
+            "maxFrameMs": 49.899999999999636,
+            "missed60HzFrameSlots": 1,
+            "intervalsOver25ms": 1,
+            "longTasks": [
+              {
+                "startTime": 4251.300000190735,
+                "duration": 55
+              }
+            ],
+            "javascriptResources": [],
+            "closingMotion": [
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 66.69999999999999
+                  }
+                ]
+              },
+              {
+                "slot": "sidebar",
+                "animationName": "exit",
+                "animationDuration": "0.2s",
+                "animations": [
+                  {
+                    "playState": "running",
+                    "duration": 200,
+                    "currentTime": 66.69999999999999
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "screenshot": "mobile-navigation-sheet-mobile-constrained-no-blur.png"
+    }
+  ],
+  "traces": [
+    {
+      "scenario": "command-palette",
+      "environment": "desktop",
+      "effect": "current",
+      "file": "command-palette-desktop-current-trace.json",
+      "bytes": 1831975,
+      "eventCount": 8408,
+      "eventTotalsMs": {
+        "tasks-events": 883.86,
+        "compositing-frames": 1401.25,
+        "paint-raster": 84.94,
+        "style-layout": 36.88
+      }
+    },
+    {
+      "scenario": "create-task-dialog",
+      "environment": "desktop",
+      "effect": "current",
+      "file": "create-task-dialog-desktop-current-trace.json",
+      "bytes": 2018413,
+      "eventCount": 9138,
+      "eventTotalsMs": {
+        "tasks-events": 915.04,
+        "compositing-frames": 1310.83,
+        "paint-raster": 86.97,
+        "style-layout": 30.26
+      }
+    },
+    {
+      "scenario": "command-palette",
+      "environment": "mobile-constrained",
+      "effect": "current",
+      "file": "command-palette-mobile-constrained-current-trace.json",
+      "bytes": 2471765,
+      "eventCount": 11173,
+      "eventTotalsMs": {
+        "tasks-events": 1699.31,
+        "compositing-frames": 738.45,
+        "paint-raster": 96.17,
+        "style-layout": 118.74
+      }
+    },
+    {
+      "scenario": "create-task-dialog",
+      "environment": "mobile-constrained",
+      "effect": "current",
+      "file": "create-task-dialog-mobile-constrained-current-trace.json",
+      "bytes": 3196578,
+      "eventCount": 14390,
+      "eventTotalsMs": {
+        "tasks-events": 2643.41,
+        "compositing-frames": 899.33,
+        "paint-raster": 176.37,
+        "style-layout": 152.88
+      }
+    },
+    {
+      "scenario": "mobile-navigation-sheet",
+      "environment": "mobile-constrained",
+      "effect": "current",
+      "file": "mobile-navigation-sheet-mobile-constrained-current-trace.json",
+      "bytes": 4668831,
+      "eventCount": 22012,
+      "eventTotalsMs": {
+        "tasks-events": 2475.96,
+        "compositing-frames": 1663.09,
+        "paint-raster": 270.98,
+        "style-layout": 168.63
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "baseUrl": "https://nhanaz.github.io/modern-web-engineering-demo",
+  "checkedAt": "2026-12-11T18:50:56.001Z",
+  "routes": [
+    {
+      "path": "/en-gb/dashboard/",
+      "viewport": "1440x960",
+      "theme": "light",
+      "locale": "en-GB",
+      "status": "rendered"
+    },
+    {
+      "path": "/vi/dashboard/",
+      "viewport": "390x844@2x",
+      "theme": "dark",
+      "locale": "vi-VN",
+      "resolvedTheme": {
+        "theme": "dark",
+        "className": "dark"
+      },
+      "status": "rendered"
+    },
+    {
+      "path": "/vi/projects/",
+      "viewport": "390x844@2x",
+      "theme": "dark",
+      "locale": "vi-VN",
+      "status": "rendered"
+    }
+  ],
+  "screenshots": [
+    "production-dashboard-en-gb-light-1440.png",
+    "production-command-palette-en-gb-light-1440.png",
+    "production-create-task-en-gb-light-1440.png",
+    "production-dashboard-vi-dark-390.png",
+    "production-navigation-sheet-vi-dark-390.png",
+    "production-projects-vi-dark-390.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "commandPalette": {
+    "backdropFilter": "blur(2px)",
+    "backgroundColor": "oklab(0 0 0 / 0.1)",
+    "animationName": "none"
+  }
+}

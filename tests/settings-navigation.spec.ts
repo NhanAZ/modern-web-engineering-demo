@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type TestInfo } from "@playwright/test";
 
 const localeCopy = {
   en: {
@@ -19,7 +19,7 @@ const localeCopy = {
   },
 } as const;
 
-test("Settings tabs retain navigation state, spacing, and keyboard behavior in both themes and locales", async ({ page }) => {
+test("Settings tabs retain navigation state, spacing, and keyboard behavior in both themes and locales", async ({ page }, testInfo: TestInfo) => {
   for (const locale of ["en", "vi"] as const) {
     for (const theme of ["light", "dark"] as const) {
       for (const viewport of [
@@ -90,7 +90,7 @@ test("Settings tabs retain navigation state, spacing, and keyboard behavior in b
         expect(boxes[1].y - boxes[0].y - boxes[0].height).toBe(4);
         expect(boxes[2].y - boxes[1].y - boxes[1].height).toBe(4);
         await list.screenshot({
-          path: `screenshots/components/settings-navigation-${locale}-${theme}-${viewport.name}.png`,
+          path: testInfo.outputPath(`settings-navigation-${locale}-${theme}-${viewport.name}.png`),
         });
 
         await preferences.hover();
@@ -114,11 +114,11 @@ test("Settings tabs retain navigation state, spacing, and keyboard behavior in b
         const focusRing = await preferences.evaluate((element) => getComputedStyle(element).boxShadow);
         expect(focusRing).not.toBe("none");
         if (locale === "en" && theme === "dark" && viewport.name === "desktop") {
-          await preferences.screenshot({ path: "screenshots/components/settings-navigation-keyboard-focus-dark.png" });
+          await preferences.screenshot({ path: testInfo.outputPath("settings-navigation-keyboard-focus-dark.png") });
         }
 
         if (viewport.name === "desktop") {
-          const sidebarActive = page.locator(".desktop-rail .nav-link-active");
+          const sidebarActive = page.locator('.desktop-rail .nav-link[data-active="true"]');
           const navigationBackground = await sidebarActive.evaluate((element) => getComputedStyle(element).backgroundColor);
           expect(activeStyle.background).toBe(navigationBackground);
         } else {
@@ -128,14 +128,14 @@ test("Settings tabs retain navigation state, spacing, and keyboard behavior in b
         }
 
         if (locale === "vi" && theme === "light" && viewport.name === "mobile") {
-          await page.screenshot({ path: "screenshots/components/settings-page-vietnamese-mobile.png", fullPage: true });
+          await page.screenshot({ path: testInfo.outputPath("settings-page-vietnamese-mobile.png"), fullPage: true });
         }
       }
     }
   }
 });
 
-test("horizontal task-view Tabs still expose their Radix active state", async ({ page }) => {
+test("horizontal task-view Tabs still expose their Radix active state", async ({ page }, testInfo: TestInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("tasks/");
 
@@ -153,5 +153,5 @@ test("horizontal task-view Tabs still expose their Radix active state", async ({
   await expect(boardTab).toBeFocused();
   await expect(boardTab).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(listTab).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await page.screenshot({ path: "screenshots/components/task-view-tabs-keyboard-active.png" });
+  await page.screenshot({ path: testInfo.outputPath("task-view-tabs-keyboard-active.png") });
 });

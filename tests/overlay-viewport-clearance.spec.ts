@@ -42,7 +42,7 @@ for (const viewport of VIEWPORTS) {
       let trigger = page.locator(".desktop-rail .account-trigger:visible").first();
       if (viewport.width < 820) {
         await page.locator(".mobile-nav-trigger").click();
-        const sheet = page.locator(".mobile-nav-sheet");
+        const sheet = page.locator('[data-slot="sidebar"][data-mobile="true"]');
         await expect(sheet).toBeVisible();
         await waitForPositioning(sheet);
         await sheet.evaluate((node) => {
@@ -152,7 +152,7 @@ for (const viewport of VIEWPORTS) {
       }
       if (viewport.width < 820) {
         await page.keyboard.press("Escape");
-        await expect(page.locator(".mobile-nav-sheet")).toBeHidden();
+        await expect(page.locator('[data-slot="sidebar"][data-mobile="true"]')).toBeHidden();
       }
     }
   });

@@ -202,15 +202,15 @@ for (const locale of locales) {
     await page.goto(`${locale.prefix}dashboard/`);
     await selectTheme(page, locale, "dark");
     await page.locator(".mobile-nav-trigger").click();
-    const navigation = page.locator(".mobile-nav-sheet");
+    const navigation = page.locator('[data-slot="sidebar"][data-mobile="true"]');
     await expect(navigation).toBeVisible();
     const navigationState = await navigation.evaluate((element) => {
       const node = element as HTMLElement;
       const rect = node.getBoundingClientRect();
-      const footer = node.querySelector<HTMLElement>('[data-slot="sheet-footer"]')!;
+      const footer = node.querySelector<HTMLElement>('[data-slot="sidebar-footer"]')!;
       return { scrollHeight: node.scrollHeight, clientHeight: node.clientHeight, overflowY: getComputedStyle(node).overflowY, scrollTop: node.scrollTop, rect: { top: rect.top, bottom: rect.bottom }, footerTop: footer.getBoundingClientRect().top };
     });
-    const navigationBody = navigation.locator('[data-slot="sheet-body"]');
+    const navigationBody = navigation.locator('[data-slot="sidebar-content"]');
     const navigationBodyState = await navigationBody.evaluate((element) => {
       const node = element as HTMLElement;
       return { scrollHeight: node.scrollHeight, clientHeight: node.clientHeight, overflowY: getComputedStyle(node).overflowY };
@@ -222,9 +222,9 @@ for (const locale of locales) {
     expect(navigationBodyState.scrollHeight).toBeGreaterThan(navigationBodyState.clientHeight);
     await navigationBody.evaluate((element) => { (element as HTMLElement).scrollTop = (element as HTMLElement).scrollHeight; });
     await expect.poll(() => navigationBody.evaluate((element) => (element as HTMLElement).scrollTop)).toBeGreaterThan(0);
-    await expect.poll(() => navigation.locator('[data-slot="sheet-footer"]').evaluate((element) => element.getBoundingClientRect().top)).toBeCloseTo(navigationState.footerTop, 0);
+    await expect.poll(() => navigation.locator('[data-slot="sidebar-footer"]').evaluate((element) => element.getBoundingClientRect().top)).toBeCloseTo(navigationState.footerTop, 0);
     await expect.poll(() => navigation.evaluate((element) => (element as HTMLElement).scrollTop)).toBe(0);
-    const footerBounds = await navigation.locator('[data-slot="sheet-footer"]').boundingBox();
+    const footerBounds = await navigation.locator('[data-slot="sidebar-footer"]').boundingBox();
     expect(footerBounds!.y + footerBounds!.height).toBeLessThanOrEqual(navigationState.rect.bottom + 1);
     await expect(navigation.locator(".mobile-preferences")).toBeVisible();
     await expect(navigation.locator(".account-trigger")).toBeVisible();

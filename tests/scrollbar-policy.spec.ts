@@ -183,7 +183,7 @@ for (const locale of locales) {
     await commandList.evaluate((element) => { (element as HTMLElement).scrollTop = (element as HTMLElement).scrollHeight; });
     await expect.poll(() => commandList.evaluate((element) => (element as HTMLElement).scrollTop)).toBeGreaterThan(0);
     expect(await page.locator(".no-scrollbar").count()).toBe(0);
-    test.info().annotations.push({ type: "sidebar-scroll-owner", description: "Not applicable: Daymark uses its custom desktop-rail navigation, not the generated shadcn Sidebar component." });
+    test.info().annotations.push({ type: "sidebar-scroll-owner", description: "The shadcn Sidebar owns navigation scrolling; the Command list independently owns its own scroll region." });
     await page.screenshot({ path: `test-results/scrollbars/${locale.id}-command-scroll-owner.png`, animations: "disabled" });
   });
 }
@@ -248,8 +248,8 @@ test("only the measured task editor reserves a nested gutter", async ({ page }) 
   await page.setViewportSize({ width: 390, height: 760 });
   await page.goto("projects/");
   await page.locator(".mobile-nav-trigger").click();
-  await expectAutomaticGutter(page.locator(".mobile-nav-sheet"), "mobile navigation Sheet content");
-  await expectAutomaticGutter(page.locator('[data-slot="sheet-content"]:visible').last(), "mobile navigation Sheet surface");
+  await expectAutomaticGutter(page.locator('[data-slot="sidebar-content"]'), "mobile navigation Sidebar content");
+  await expectAutomaticGutter(page.locator('[data-slot="sidebar"][data-mobile="true"]:visible'), "mobile navigation Sidebar surface");
 
   const rootGutter = await page.locator("html").evaluate((element) => getComputedStyle(element).scrollbarGutter);
   expect(rootGutter).toBe("stable");

@@ -67,7 +67,7 @@ async function selectTheme(page: Page, locale: "en" | "vi", theme: "light" | "da
 async function inspectDesktopFooter(page: Page, testInfo: TestInfo, locale: "en" | "vi", theme: "light" | "dark") {
   const compactAccount = page.locator(".workspace-topbar .account-trigger");
   const compactAvatar = compactAccount.locator('[data-slot="avatar"]');
-  const footer = page.locator(".desktop-rail footer.rail-bottom");
+  const footer = page.locator('.desktop-rail [data-slot="sidebar-footer"].rail-bottom');
   const note = footer.locator('[role="note"]');
   const iconFrame = note.locator(".rail-tip-mark");
   const infoIcon = iconFrame.locator("svg");
@@ -124,7 +124,7 @@ async function inspectDesktopFooter(page: Page, testInfo: TestInfo, locale: "en"
   expect(await centerDelta(avatar, chevron, "y"), "account chevron aligns with the avatar row").toBeLessThanOrEqual(1);
 
   const insets = await page.evaluate(() => {
-    const footer = document.querySelector(".desktop-rail footer.rail-bottom")!;
+    const footer = document.querySelector('.desktop-rail [data-slot="sidebar-footer"].rail-bottom')!;
     const icon = footer.querySelector(".rail-tip-mark")!.getBoundingClientRect();
     const note = footer.querySelector('[role="note"]')!.getBoundingClientRect();
     const account = footer.querySelector(".account-trigger-rail")!;
@@ -144,7 +144,7 @@ async function inspectDesktopFooter(page: Page, testInfo: TestInfo, locale: "en"
   expect(insets.notePadding).toBe("8px");
   expect(insets.accountPadding).toBe("7px");
   expect(insets.emailOverflows).toBe(false);
-  await footer.screenshot({ path: `screenshots/components/sidebar-footer-${locale}-${theme}.png` });
+  await footer.screenshot({ path: testInfo.outputPath(`sidebar-footer-${locale}-${theme}.png`) });
 
   const mutedSurface = await page.evaluate((resolvedTheme) => {
     const probe = document.createElement("span");
@@ -193,12 +193,12 @@ test("desktop sidebar footer and compact account trigger keep their alignment co
   }
 });
 
-test("mobile navigation keeps a full-width account footer and functional account menu", async ({ page }) => {
+test("mobile navigation keeps a full-width account footer and functional account menu", async ({ page }, testInfo: TestInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("settings/");
   await page.getByRole("button", { name: copy.en.mobileNavigation }).click();
 
-  const sheet = page.locator(".mobile-nav-sheet");
+  const sheet = page.locator('[data-slot="sidebar"][data-mobile="true"]');
   const account = sheet.getByRole("button", { name: copy.en.account });
   await expect(account).toBeVisible();
   await sheet.evaluate(async (element) => {
@@ -213,5 +213,5 @@ test("mobile navigation keeps a full-width account footer and functional account
   await expect(account.locator('[data-slot="avatar"]')).toHaveCSS("width", "32px");
   await account.click();
   await expect(page.getByRole("menuitem", { name: copy.en.help })).toBeVisible();
-  await page.screenshot({ path: "screenshots/components/sidebar-account-mobile.png" });
+  await page.screenshot({ path: testInfo.outputPath("sidebar-account-mobile.png") });
 });

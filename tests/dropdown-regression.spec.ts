@@ -586,7 +586,7 @@ async function verifyVisualContext(page: Page, context: VisualContext) {
   if (context.width <= 390) {
     await page.goto(`${context.prefix}dashboard/`);
     await page.locator(".mobile-nav-trigger").click();
-    const mobileSheet = page.locator(".mobile-nav-sheet");
+    const mobileSheet = page.locator('[data-slot="sidebar"][data-mobile="true"]');
     await expect(mobileSheet).toBeVisible();
     const mobileSheetMenus = await checkDropdownMenuInstances(
       page,

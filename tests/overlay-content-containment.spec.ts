@@ -69,19 +69,19 @@ function mobileSidebarInsetViolations(geometry: MobileSidebarGeometry) {
   const within = (actual: number, expected: number) => Number.isFinite(actual) && Math.abs(actual - expected) <= 1;
   const enough = (actual: number, expected: number) => Number.isFinite(actual) && actual >= expected - 1;
 
-  if (!geometry.parts.header) violations.push("missing SheetHeader");
-  if (!geometry.parts.body) violations.push("missing scrollable SheetBody");
-  if (!geometry.parts.footer) violations.push("missing SheetFooter");
+  if (!geometry.parts.header) violations.push("missing SidebarHeader");
+  if (!geometry.parts.body) violations.push("missing scrollable SidebarContent");
+  if (!geometry.parts.footer) violations.push("missing SidebarFooter");
   if (!geometry.parts.active) violations.push("missing active navigation item");
   if (!geometry.parts.preferences) violations.push("missing preference group");
   if (!geometry.parts.account) violations.push("missing account trigger");
-  if (geometry.overflow.rootY !== "hidden") violations.push("Sheet root owns vertical scrolling");
-  if (geometry.overflow.bodyY !== "auto") violations.push("SheetBody does not own vertical scrolling");
-  if (geometry.overflow.ownerCount !== 1) violations.push("Sheet has multiple or missing vertical scroll owners");
-  if (body && geometry.overflow.bodyScrollWidth! > geometry.overflow.bodyClientWidth!) violations.push("SheetBody content overflows horizontally");
+  if (geometry.overflow.rootY !== "hidden") violations.push("Sidebar root owns vertical scrolling");
+  if (geometry.overflow.bodyY !== "auto") violations.push("SidebarContent does not own vertical scrolling");
+  if (geometry.overflow.ownerCount !== 1) violations.push("Sidebar has multiple or missing vertical scroll owners");
+  if (body && geometry.overflow.bodyScrollWidth! > geometry.overflow.bodyClientWidth!) violations.push("SidebarContent overflows horizontally");
 
   if (header && brand && !within(brand.left, header.left + expectedStart)) violations.push("brand does not align to the header content inset");
-  if (body && nav && !within(nav.left, body.left + geometry.insets.bodyStart)) violations.push("navigation does not align to the SheetBody content inset");
+  if (body && nav && !within(nav.left, body.left + geometry.insets.bodyStart)) violations.push("navigation does not align to the SidebarContent inset");
   if (footer && preferences && !within(preferences.left, footer.left + geometry.insets.footerStart)) violations.push("preferences do not align to the footer content inset");
   if (footer && account && !within(account.left, footer.left + geometry.insets.footerStart)) violations.push("account trigger does not align to the footer content inset");
   if (header && body && !within(header.left + expectedStart, body.left + geometry.insets.bodyStart)) violations.push("header and body leading content axes differ");
@@ -89,10 +89,10 @@ function mobileSidebarInsetViolations(geometry: MobileSidebarGeometry) {
   if (footer && body && !within(footer.left + geometry.insets.footerStart, body.left + geometry.insets.bodyStart)) violations.push("body and footer leading content axes differ");
   if (footer && body && !within(footer.right - geometry.insets.footerEnd, body.right - geometry.insets.bodyEnd)) violations.push("body and footer trailing content axes differ");
 
-  if (active && (!enough(active.left - sheet.left, expectedStart) || !enough(sheet.right - active.right, expectedEnd))) violations.push("active navigation surface touches or crowds the Sheet boundary");
-  if (preferences && labels.some((label) => !enough(label.left - sheet.left, expectedStart))) violations.push("preference label touches or crowds the Sheet boundary");
-  if (preferences && controls.some((control) => !enough(sheet.right - control.right, expectedEnd))) violations.push("preference control touches or crowds the Sheet boundary");
-  if (footer && account && (!enough(account.left - sheet.left, expectedStart) || !enough(sheet.right - account.right, expectedEnd))) violations.push("account surface touches or crowds the Sheet boundary");
+  if (active && (!enough(active.left - sheet.left, expectedStart) || !enough(sheet.right - active.right, expectedEnd))) violations.push("active navigation surface touches or crowds the Sidebar boundary");
+  if (preferences && labels.some((label) => !enough(label.left - sheet.left, expectedStart))) violations.push("preference label touches or crowds the Sidebar boundary");
+  if (preferences && controls.some((control) => !enough(sheet.right - control.right, expectedEnd))) violations.push("preference control touches or crowds the Sidebar boundary");
+  if (footer && account && (!enough(account.left - sheet.left, expectedStart) || !enough(sheet.right - account.right, expectedEnd))) violations.push("account surface touches or crowds the Sidebar boundary");
   if (labels.some((label, index) => controls[index] && label.right > controls[index].left + 1)) violations.push("preference label overlaps its control");
 
   if (header && body && !within(geometry.rhythm.headerToNavigation, geometry.insets.bodyTop)) violations.push("header-to-navigation gap differs from the body spacing token");
@@ -108,8 +108,8 @@ async function openMobileSidebar(page: Page, locale: Locale, theme: Theme, width
   await page.goto(locale === "en" ? "dashboard/" : "vi/dashboard/");
   await page.getByRole("button", { name: labels.themeButton }).click();
   await page.getByRole("menuitemradio", { name: labels.themes[theme] }).click();
-  await page.locator('[data-slot="sheet-trigger"]').click();
-  const sheet = page.locator('[data-slot="sheet-content"][data-side="left"]');
+  await page.locator('[data-slot="sidebar-trigger"]').click();
+  const sheet = page.locator('[data-slot="sidebar"][data-mobile="true"][data-side="left"]');
   await expect(sheet).toBeVisible();
   await expect(sheet).toHaveAttribute("data-state", "open");
   await sheet.evaluate(async (element) => {
@@ -128,9 +128,9 @@ async function measureMobileSidebar(sheet: Locator): Promise<MobileSidebarGeomet
     const padding = (node: HTMLElement | null, property: "paddingInlineStart" | "paddingInlineEnd" | "paddingTop") =>
       node ? Number.parseFloat(getComputedStyle(node)[property]) : Number.NaN;
     const root = element as HTMLElement;
-    const header = root.querySelector<HTMLElement>('[data-slot="sheet-header"]');
-    const body = root.querySelector<HTMLElement>('[data-slot="sheet-body"]');
-    const footer = root.querySelector<HTMLElement>('[data-slot="sheet-footer"]');
+    const header = root.querySelector<HTMLElement>('[data-slot="sidebar-header"]');
+    const body = root.querySelector<HTMLElement>('[data-slot="sidebar-content"]');
+    const footer = root.querySelector<HTMLElement>('[data-slot="sidebar-footer"]');
     const nav = root.querySelector<HTMLElement>("nav");
     const active = nav?.querySelector<HTMLElement>('a[aria-current="page"]') ?? null;
     const preferences = root.querySelector<HTMLElement>(".mobile-preferences");
@@ -399,12 +399,12 @@ for (const locale of ["en", "vi"] as const) {
         await page.screenshot({ path: testInfo.outputPath(`mobile-sidebar-${locale}-${theme.toLowerCase()}-${viewport.id}-top.png`) });
         if (viewport.expectBodyScroll) {
           expect(geometry.overflow.bodyScrollHeight).toBeGreaterThan(geometry.overflow.bodyClientHeight!);
-          const body = sheet.locator('[data-slot="sheet-body"]');
+          const body = sheet.locator('[data-slot="sidebar-content"]');
           const footerTop = geometry.rects.footer!.top;
           await page.mouse.move((geometry.rects.body!.left + geometry.rects.body!.right) / 2, (geometry.rects.body!.top + geometry.rects.body!.bottom) / 2);
           await page.mouse.wheel(0, 300);
           await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
-          await expect.poll(() => sheet.locator('[data-slot="sheet-footer"]').evaluate((element) => element.getBoundingClientRect().top)).toBeCloseTo(footerTop, 0);
+          await expect.poll(() => sheet.locator('[data-slot="sidebar-footer"]').evaluate((element) => element.getBoundingClientRect().top)).toBeCloseTo(footerTop, 0);
           await page.screenshot({ path: testInfo.outputPath(`mobile-sidebar-${locale}-${theme.toLowerCase()}-${viewport.id}-scrolled.png`) });
         }
       });
@@ -418,17 +418,17 @@ test("mobile sidebar inset regression assertions detect the former edge-to-edge 
   expect(mobileSidebarInsetViolations(baseline)).toEqual([]);
 
   await page.addStyleTag({ content: `
-    .mobile-nav-sheet [data-slot="sheet-body"] { padding-inline: 0 !important; }
-    .mobile-nav-sheet [data-slot="sheet-footer"] { padding-inline: 0 !important; }
+    [data-slot="sidebar"][data-mobile="true"] [data-slot="sidebar-content"] { padding-inline: 0 !important; }
+    [data-slot="sidebar"][data-mobile="true"] [data-slot="sidebar-footer"] { padding-inline: 0 !important; }
   ` });
   const mutated = await measureMobileSidebar(sheet);
   const failures = mobileSidebarInsetViolations(mutated);
   expect(failures).toEqual(expect.arrayContaining([
     "header and body leading content axes differ",
-    "active navigation surface touches or crowds the Sheet boundary",
-    "preference label touches or crowds the Sheet boundary",
-    "preference control touches or crowds the Sheet boundary",
-    "account surface touches or crowds the Sheet boundary",
+    "active navigation surface touches or crowds the Sidebar boundary",
+    "preference label touches or crowds the Sidebar boundary",
+    "preference control touches or crowds the Sidebar boundary",
+    "account surface touches or crowds the Sidebar boundary",
   ]));
 });
 
@@ -461,8 +461,8 @@ for (const locale of ["en", "vi"] as const) {
     await page.waitForURL((url) => url.pathname === destinationPath);
     await expect(page.getByRole("heading", { name: destinationLabels.overviewHeading })).toBeVisible();
 
-    await page.locator('[data-slot="sheet-trigger"]').click();
-    const reopened = page.locator('[data-slot="sheet-content"][data-side="left"]');
+    await page.locator('[data-slot="sidebar-trigger"]').click();
+    const reopened = page.locator('[data-slot="sidebar"][data-mobile="true"][data-side="left"]');
     await expect(reopened).toBeVisible();
     await expect(reopened).toHaveAttribute("data-state", "open");
     await reopened.evaluate(async (element) => {
@@ -476,9 +476,9 @@ for (const locale of ["en", "vi"] as const) {
     await expect(themeMenu).toBeVisible();
     await themeMenu.getByRole("menuitemradio", { name: destinationLabels.themes.Dark }).click();
     await expect(page.locator("html")).toHaveClass(/dark/);
-    await reopened.locator('[data-slot="sheet-close"]').click();
+    await reopened.locator(".sidebar-close-trigger").click();
     await expect(reopened).toBeHidden();
-    await expect(page.locator('[data-slot="sheet-trigger"]')).toBeFocused();
+    await expect(page.locator('[data-slot="sidebar-trigger"]')).toBeFocused();
   });
 }
 

@@ -233,3 +233,10 @@ This entry supersedes earlier statements about the latest deployed revision and 
 
 - Production verification was performed with Chromium only; Firefox and WebKit remain **NOT VERIFIED**.
 - The local production run did not independently provide PSI or real-user field data. Those checks require the repository API-key secret and a later successful post-deployment workflow run.
+
+## Follow-up on the report revision
+
+- Report commit `a22b287dd9cb8d157d05ea97d9c07e5bb1945bc2` was deployed by [workflow 48689842887](https://github.com/NhanAZ/modern-web-engineering-demo/actions/runs/48689842887). Its build, static export, component lab, scroll-lock check, E2E, and Lighthouse gate succeeded; GitHub Pages deployment succeeded. The overall workflow failed only at the separate PSI step because `PAGESPEED_INSIGHTS_API_KEY` is unavailable.
+- The workflow's fresh three-run Lighthouse medians on all eight representative routes were **100** for Performance, Accessibility, Best Practices, SEO, and Agentic Browsing on both desktop and mobile. This supersedes the prior run's four mobile Performance scores of 99 for this later lab run; field Core Web Vitals remain unavailable.
+- The static-export E2E suite for this revision finished **117 passed, 6 skipped, 0 failed**. The six development-showcase tests had already passed separately (6/6). Live Playwright smoke against the deployed `a22` revision passed **2/2** sidebar/account tests. Direct HEAD requests to the root, `/tasks/`, `/vi/projects/`, and `/en-gb/settings/` returned **200**; the GitHub Pages deployment record reports the exact `a22b287dd9cb8d157d05ea97d9c07e5bb1945bc2` SHA.
+- No application source changed in the report-only revision. The full live production suite remains tied to application revision `7911e57c3b9f6f8d5ab0027a260da4a365d9e000`; the final report revision received the targeted live smoke above.

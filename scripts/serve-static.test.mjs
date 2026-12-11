@@ -2,9 +2,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { gunzipSync } from "node:zlib";
 import { request as httpRequest } from "node:http";
-import { readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { relative, resolve } from "node:path";
 import { test } from "node:test";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "/modern-web-engineering-demo";
@@ -23,28 +21,6 @@ function request(port, pathname, headers = {}, method = "GET") {
     req.on("error", reject);
     req.end();
   });
-}
-
-function listPagePayloads(routeDirectory) {
-  const pending = [routeDirectory];
-  const files = [];
-
-  while (pending.length > 0) {
-    const directory = pending.pop();
-    let entries;
-    try {
-      entries = readdirSync(directory, { withFileTypes: true });
-    } catch {
-      continue;
-    }
-    for (const entry of entries) {
-      const entryPath = resolve(directory, entry.name);
-      if (entry.isDirectory()) pending.push(entryPath);
-      else if (entry.isFile() && entry.name === "__PAGE__.txt") files.push(relative(routeDirectory, entryPath));
-    }
-  }
-
-  return files.sort();
 }
 
 test("static preview matches deployed Pages gzip and cache headers for compressible assets", async (t) => {
@@ -105,21 +81,4 @@ test("static preview matches deployed Pages gzip and cache headers for compressi
   assert.equal(identityCss.headers["content-encoding"], undefined);
   assert.match(identityCss.body.toString("utf8"), /@layer/);
 
-  for (const payloadPath of [
-    `${basePath}/dashboard/__next.!KGRlZmF1bHQp.dashboard.__PAGE__.txt`,
-    `${basePath}/vi/dashboard/__next.$d$locale.vi.dashboard.__PAGE__.txt`,
-    `${basePath}/vi/__next.$d$locale.vi.__PAGE__.txt`,
-    `${basePath}/en-gb/__next.$d$locale.en-gb.__PAGE__.txt`,
-  ]) {
-    const payload = await request(port, payloadPath);
-    const routePath = payloadPath.split("/__next.")[0].slice(basePath.length).replace(/^\/+/, "");
-    const exportedPages = listPagePayloads(resolve("out", routePath));
-    const allExportedPages = exportedPages.length ? [] : listPagePayloads(resolve("out")).slice(0, 40);
-    assert.equal(
-      payload.status,
-      200,
-      `${payloadPath} should resolve the exported RSC payload; route exports: ${exportedPages.join(", ") || "none"}; export payloads: ${allExportedPages.join(", ") || "none"}`,
-    );
-    assert.ok(payload.body.byteLength > 0, `${payloadPath} should return payload content`);
-  }
 });

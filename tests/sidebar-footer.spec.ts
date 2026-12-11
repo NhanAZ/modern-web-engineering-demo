@@ -40,6 +40,8 @@ async function selectTheme(page: Page, locale: "en" | "vi", theme: "light" | "da
 }
 
 async function inspectDesktopFooter(page: Page, locale: "en" | "vi", theme: "light" | "dark") {
+  const compactAccount = page.locator(".workspace-topbar .account-trigger");
+  const compactAvatar = compactAccount.locator('[data-slot="avatar"]');
   const footer = page.locator(".desktop-rail footer.rail-bottom");
   const note = footer.locator('[role="note"]');
   const iconFrame = note.locator(".rail-tip-mark");
@@ -51,6 +53,19 @@ async function inspectDesktopFooter(page: Page, locale: "en" | "vi", theme: "lig
   const chevron = account.locator(":scope > svg");
 
   await expect(footer).toBeVisible();
+  await expect(compactAccount).toBeVisible();
+  await expect(compactAccount).toHaveCSS("justify-content", "center");
+  const compactGeometry = await compactAvatar.evaluate((avatar) => {
+    const button = avatar.closest("button")!;
+    const buttonBounds = button.getBoundingClientRect();
+    const avatarBounds = avatar.getBoundingClientRect();
+    return {
+      horizontalCenterDelta: Math.abs(buttonBounds.left + buttonBounds.width / 2 - (avatarBounds.left + avatarBounds.width / 2)),
+      verticalCenterDelta: Math.abs(buttonBounds.top + buttonBounds.height / 2 - (avatarBounds.top + avatarBounds.height / 2)),
+    };
+  });
+  expect(compactGeometry.horizontalCenterDelta, `${locale}/${theme} compact Account Avatar centers in its button`).toBeLessThanOrEqual(1);
+  expect(compactGeometry.verticalCenterDelta, `${locale}/${theme} compact Account Avatar centers in its button`).toBeLessThanOrEqual(1);
   await expect(note).toContainText(locale === "en" ? "Demo only" : "Bản demo");
   await expect(infoIcon).toHaveAttribute("aria-hidden", "true");
   await expect(iconFrame).toHaveCSS("width", "32px");

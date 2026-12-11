@@ -158,6 +158,13 @@
 }
 
 * { box-sizing: border-box; }
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+}
+
 html {
   min-width: 320px;
   scroll-behavior: smooth;

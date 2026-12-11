@@ -156,6 +156,57 @@ for (const variant of labVariants) {
   });
 }
 
+for (const theme of ["light", "dark"] as const) {
+  test(`mobile navigation Sheet resolves shared border and outline tokens in ${theme} theme`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("dashboard/");
+    await page.getByRole("button", { name: "Choose color theme" }).click();
+    await page.getByRole("menuitemradio", { name: theme === "dark" ? "Dark" : "Light", exact: true }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    if (theme === "dark") await expect(page.locator("html")).toHaveClass(/dark/);
+    else await expect(page.locator("html")).not.toHaveClass(/dark/);
+
+    await page.locator(".mobile-nav-trigger").click();
+    const sheet = page.locator('[data-slot="sheet-content"][data-side="left"]');
+    await expect(sheet).toBeVisible();
+
+    const styles = await sheet.evaluate((element) => {
+      const borderProbe = document.createElement("div");
+      borderProbe.className = "border-r border-border";
+      document.body.append(borderProbe);
+      const expectedBorder = getComputedStyle(borderProbe).borderRightColor;
+
+      const outlineProbe = document.createElement("div");
+      outlineProbe.className = "outline-2 outline-ring/50";
+      document.body.append(outlineProbe);
+      const expectedOutline = getComputedStyle(outlineProbe).outlineColor;
+
+      const actual = getComputedStyle(element);
+      const footer = element.querySelector<HTMLElement>(".mobile-nav-footer");
+      const result = {
+        borderColor: actual.borderRightColor,
+        expectedBorder,
+        footerBorderColor: footer ? getComputedStyle(footer).borderTopColor : "missing",
+        foreground: actual.color,
+        outlineColor: actual.outlineColor,
+        expectedOutline,
+      };
+      borderProbe.remove();
+      outlineProbe.remove();
+      return result;
+    });
+
+    await page.screenshot({
+      path: `test-results/foundation/mobile-sidebar-border-${theme}.png`,
+      animations: "disabled",
+    });
+    expect.soft(styles.borderColor, "the generic Sheet border must use the semantic border token").toBe(styles.expectedBorder);
+    expect.soft(styles.borderColor, "the Sheet border must not inherit the foreground color").not.toBe(styles.foreground);
+    expect.soft(styles.footerBorderColor, "the Sheet footer divider must use the semantic border token").toBe(styles.expectedBorder);
+    expect.soft(styles.outlineColor, "the global outline default must use the semantic ring token at 50% opacity").toBe(styles.expectedOutline);
+  });
+}
+
 test("component lab exercises real shared compositions and keyboard/pointer states", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
@@ -193,6 +244,17 @@ test("component lab exercises real shared compositions and keyboard/pointer stat
   await expect(sheet).toBeVisible();
   await expect(sheet.getByText("This body scrolls independently when its content grows.")).toBeVisible();
   await expect(sheet.getByRole("button", { name: "Close sheet" })).toBeVisible();
+  const sheetBorderColors = await sheet.evaluate((element) => {
+    const probe = document.createElement("div");
+    probe.className = "border-l border-border";
+    document.body.append(probe);
+    const expected = getComputedStyle(probe).borderLeftColor;
+    const actual = getComputedStyle(element).borderLeftColor;
+    probe.remove();
+    return { actual, expected };
+  });
+  expect(sheetBorderColors.actual, "the right-side Sheet must also use the semantic border token").toBe(sheetBorderColors.expected);
+  await sheet.screenshot({ path: "test-results/foundation/sheet-right-light.png", animations: "disabled" });
   await sheet.getByRole("button", { name: "Close sheet" }).click();
   await expect(sheet).toBeHidden();
   expect(pageErrors, "composition runtime errors").toEqual([]);

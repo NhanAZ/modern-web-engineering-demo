@@ -38,9 +38,29 @@ async function labelPositions(items: Locator) {
       iconCenterDelta: icon ? Math.abs(icon.top + icon.height / 2 - (itemRect.top + itemRect.height / 2)) : null,
       iconClass: iconNode?.getAttribute("class") ?? null,
       iconLeft: icon?.left ?? null,
+      iconLeftInset: icon ? icon.left - itemRect.left : null,
       variant: item.getAttribute("data-variant"),
     };
   }));
+}
+
+function expectActionMenuAnatomy(
+  metrics: Awaited<ReturnType<typeof labelPositions>>,
+  iconNames: string[],
+  context: string,
+) {
+  expect(metrics.map(({ iconCount }) => iconCount), `${context}: every action has one intentional icon`).toEqual(iconNames.map(() => 1));
+  iconNames.forEach((iconName, index) => {
+    expect(metrics[index].iconClass, `${context}: item ${index + 1} uses the expected Lucide icon`).toContain(`lucide-${iconName}`);
+  });
+
+  const iconLefts = metrics.map(({ iconLeft }) => iconLeft ?? Number.NaN);
+  expect(Math.max(...iconLefts) - Math.min(...iconLefts), `${context}: leading icons share one axis`).toBeLessThanOrEqual(1);
+  expect(metrics.every(({ iconCenterDelta }) => iconCenterDelta !== null && iconCenterDelta <= 1), `${context}: icons are vertically centered`).toBe(true);
+  expect(metrics.every(({ iconLeftInset }) => iconLeftInset !== null && Math.abs(iconLeftInset - 6) <= 1), `${context}: icons use the shared item inset without a redundant empty slot`).toBe(true);
+
+  const labelLefts = metrics.map(({ labelLeft }) => labelLeft);
+  expect(Math.max(...labelLefts) - Math.min(...labelLefts), `${context}: labels align after the shared icon slot`).toBeLessThanOrEqual(1);
 }
 
 async function destructiveColors(item: Locator) {
@@ -146,8 +166,7 @@ test("task row and detail menus align icon slots and use semantic delete styling
     let items = menu.locator('[data-slot="dropdown-menu-item"]');
     await expect(items).toHaveCount(3);
     let metrics = await labelPositions(items);
-    let positions = metrics.map(({ labelLeft }) => labelLeft);
-    expect(Math.max(...positions) - Math.min(...positions), "task row action labels should align despite optional icons").toBeLessThanOrEqual(1);
+    expectActionMenuAnatomy(metrics, ["eye", "pencil", "trash-2"], `${scenario.locale}/${scenario.theme} task row`);
     expect(metrics.every(({ rowHeight }) => rowHeight <= 32), `${scenario.locale}/${scenario.theme} task row labels should remain single-line`).toBe(true);
     await expectDestructiveColor(items.nth(2), `${scenario.locale}/${scenario.theme} task row default`);
     await items.nth(2).hover();
@@ -164,8 +183,7 @@ test("task row and detail menus align icon slots and use semantic delete styling
     items = menu.locator('[data-slot="dropdown-menu-item"]');
     await expect(items).toHaveCount(3);
     metrics = await labelPositions(items);
-    positions = metrics.map(({ labelLeft }) => labelLeft);
-    expect(Math.max(...positions) - Math.min(...positions), "task detail action labels should share an icon-slot axis").toBeLessThanOrEqual(1);
+    expectActionMenuAnatomy(metrics, ["pencil", "copy", "trash-2"], `${scenario.locale}/${scenario.theme} task details`);
     expect(metrics.every(({ rowHeight }) => rowHeight <= 32), `${scenario.locale}/${scenario.theme} task detail labels should remain single-line`).toBe(true);
     await expectDestructiveColor(items.nth(2), `${scenario.locale}/${scenario.theme} task details default`);
     await items.nth(2).hover();

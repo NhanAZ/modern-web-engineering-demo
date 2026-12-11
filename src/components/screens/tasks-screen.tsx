@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { format, parseISO } from "date-fns";
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, List, Plus, Search, Trash2, Workflow } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Copy, Ellipsis, Eye, List, Pencil, Plus, Search, Trash2, Workflow } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { AppPage, AppShell, PageHeading } from "@/components/app-shell";
@@ -118,14 +118,14 @@ function TaskRowActions({ task, labels, onOpen, onEdit, onDelete }: {
           if (document.activeElement === document.body) triggerRef.current?.focus();
         });
       }}>
-        <DropdownMenuItem inset onSelect={() => {
+        <DropdownMenuItem onSelect={() => {
           closeFocusPolicy.current = "skip";
           onOpen(task);
-        }}>{labels.openDetails}</DropdownMenuItem>
-        <DropdownMenuItem inset onSelect={() => {
+        }}><Eye aria-hidden="true" />{labels.openDetails}</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => {
           closeFocusPolicy.current = "skip";
           onEdit(task);
-        }}>{labels.editTask}</DropdownMenuItem>
+        }}><Pencil aria-hidden="true" />{labels.editTask}</DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onSelect={() => {
           closeFocusPolicy.current = "skip";
@@ -148,7 +148,17 @@ function TaskDetailsSheet({ task, onClose, onEdit, onDelete, onMove }: { task: T
           <SheetHeader>
             <div className="flex items-center justify-between gap-4 pr-7">
               <span className="text-xs text-muted-foreground">{task.id} · {task.project}</span>
-              <DropdownMenu open={actionsOpen} onOpenChange={setActionsOpen}><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={c("taskActions")}><Ellipsis aria-hidden="true" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="min-w-52"><DropdownMenuItem inset onSelect={() => { setActionsOpen(false); onEdit(task); }}>{t("editTask")}</DropdownMenuItem><DropdownMenuItem inset onSelect={async () => { try { await navigator.clipboard.writeText(task.id); toast.success(t("taskIdCopied")); } catch { toast.error(t("taskIdCopyFailed")); } }}>{t("copyTaskId")}</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" onSelect={() => onDelete(task)}><Trash2 aria-hidden="true" />{t("deleteTask")}</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
+              <DropdownMenu open={actionsOpen} onOpenChange={setActionsOpen}>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" aria-label={c("taskActions")}><Ellipsis aria-hidden="true" /></Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="min-w-52">
+                  <DropdownMenuItem onSelect={() => { setActionsOpen(false); onEdit(task); }}><Pencil aria-hidden="true" />{t("editTask")}</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={async () => { try { await navigator.clipboard.writeText(task.id); toast.success(t("taskIdCopied")); } catch { toast.error(t("taskIdCopyFailed")); } }}><Copy aria-hidden="true" />{t("copyTaskId")}</DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem variant="destructive" onSelect={() => onDelete(task)}><Trash2 aria-hidden="true" />{t("deleteTask")}</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
             <SheetTitle className="text-xl leading-snug tracking-tight">{task.title}</SheetTitle>
             <SheetDescription>{task.description || t("noDescription")}</SheetDescription>

@@ -520,7 +520,7 @@ a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ring); 
   .dashboard-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "project-progress" "work-status" "upcoming" "recent-activity"; }
 }
 
-@media (min-width: 821px) and (max-width: 1009px) {
+@media (min-width: 821px) and (max-width: 1023px) {
   /* The page heading below already identifies the route; preserve toolbar clearance for the longest supported locale. */
   .topbar-context { display: none; }
 }

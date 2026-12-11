@@ -1,14 +1,14 @@
 import { expect, test } from "@playwright/test";
 
 const routeCases = [
-  { route: "tasks/", widths: [390, 820, 821, 900, 921, 922, 939, 940, 1009, 1010, 1120, 1121, 1440] },
-  { route: "dashboard/", widths: [821, 940, 1009, 1010] },
-  { route: "projects/", widths: [821, 940, 1009, 1010] },
-  { route: "settings/", widths: [821, 940, 1009, 1010] },
-  { route: "vi/tasks/", widths: [821, 900, 939, 940, 1000, 1009, 1010] },
-  { route: "vi/dashboard/", widths: [821, 940, 1009, 1010] },
-  { route: "vi/projects/", widths: [821, 940, 1009, 1010] },
-  { route: "vi/settings/", widths: [821, 940, 1009, 1010] },
+  { route: "tasks/", widths: [390, 820, 821, 900, 921, 922, 939, 940, 1009, 1010, 1023, 1024, 1120, 1121, 1440] },
+  { route: "dashboard/", widths: [821, 940, 1009, 1010, 1023, 1024] },
+  { route: "projects/", widths: [821, 940, 1009, 1010, 1023, 1024] },
+  { route: "settings/", widths: [821, 940, 1009, 1010, 1023, 1024] },
+  { route: "vi/tasks/", widths: [821, 900, 939, 940, 1000, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020, 1023, 1024] },
+  { route: "vi/dashboard/", widths: [821, 940, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020, 1023, 1024] },
+  { route: "vi/projects/", widths: [821, 940, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020, 1023, 1024] },
+  { route: "vi/settings/", widths: [821, 940, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020, 1023, 1024] },
 ];
 
 for (const { route, widths } of routeCases) {

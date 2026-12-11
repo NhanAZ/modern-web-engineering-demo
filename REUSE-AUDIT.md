@@ -83,3 +83,14 @@ Before the responsive fix, Lighthouse reported CLS 1.0 on workspace routes and 3
 ### Remaining boundaries
 
 The demo continues to use static local data and simulated authentication; the audit does not add a backend or turn simulated actions into real services. Visual screenshots document a shell/navigation change, not a redesign of the Tasks data view. The full `dashboard-01` table, chart, drag-reorder, and validation feature set remains unadopted because it does not provide demonstrated product value for these routes.
+
+### Latest production verification (2026-12-11)
+
+The earlier TBT failures above describe the initial pre-deployment Lighthouse run and are superseded by the final three-run CI results below. They remain as historical before/after evidence for the earlier responsive fix.
+
+- **Deployment:** GitHub Pages run [`48765557502`](https://github.com/NhanAZ/modern-web-engineering-demo/actions/runs/48765557502) succeeded for application commit `9506fb63d26d820c596fccddf57426028f5fcc8d`. The public URL is <https://nhanaz.github.io/modern-web-engineering-demo/>.
+- **Production browser checks:** 25 Playwright tests passed directly against the deployed URL. Coverage included direct route loads and refresh, English/Vietnamese, mobile Sidebar in both themes and responsive widths, canonical brand asset loading, Projects and Tasks pagination, and project/task interactions.
+- **Full static-export browser suite:** 143 passed and 6 development-showcase-only cases were skipped in production E2E. The separate development showcase suite passed all 6 cases. The CI modal scroll-lock suite passed 54 cases.
+- **Latest Lighthouse CI:** three runs per route across eight routes; Lighthouse 13.8.0, Chrome 158; Mobile 412×823 and Desktop 1350×940. Median Performance, Accessibility, Best Practices, and SEO scores were 100 on all eight routes in both viewports. Mobile LCP ranged 1.05–1.21 s, CLS was 0, and TBT ranged 0.02–0.09 s. Desktop LCP ranged 0.28–0.33 s, CLS and TBT were 0. Applicable `agent-accessibility-tree` checks passed 3/3 per route; other Agentic Browsing audits were not applicable.
+- **Field data:** PSI and CrUX data were unavailable and were not inferred from Lighthouse lab runs.
+- **Visual evidence:** Before/after Tasks captures and the reviewed post-deployment mobile Sidebar capture (`screenshots/reuse-audit/daymark-production-mobile-sidebar-open-390x844.png`) are in `screenshots/reuse-audit/`. The desktop Tasks page keeps its product-specific data composition while the shared shell uses the official Sidebar composition.

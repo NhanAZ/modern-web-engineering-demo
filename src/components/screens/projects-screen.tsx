@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Pagination, PaginationContent, PaginationItem } from "@/components/ui/pagination";
 import type { Project } from "@/lib/data";
 
 function ProjectCreateDialog({ onCreate }: { onCreate: (project: Omit<Project, "id">) => void }) {
@@ -151,7 +152,7 @@ function ProjectsContent() {
               <ProgressLine value={project.progress} />
             </article>
           ))}</div>
-          <div className="table-footer"><span>{c("showing", { from: filtered.length === 0 ? 0 : (page - 1) * pageSize + 1, to: Math.min(page * pageSize, filtered.length), total: filtered.length })}</span><div className="pagination-controls"><span>{paginationLabel}</span><Button variant="outline" size="icon" aria-label={c("previousPage")} disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}><ChevronLeft aria-hidden="true" /></Button><Button variant="outline" size="icon" aria-label={c("nextPage")} disabled={page >= pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))}><ChevronRight aria-hidden="true" /></Button></div></div>
+          <div className="table-footer"><span>{c("showing", { from: filtered.length === 0 ? 0 : (page - 1) * pageSize + 1, to: Math.min(page * pageSize, filtered.length), total: filtered.length })}</span><Pagination className="pagination-controls" aria-label={c("paginationNavigation")}><PaginationContent className="w-full justify-end gap-2"><PaginationItem><span>{paginationLabel}</span></PaginationItem><PaginationItem><Button variant="outline" size="icon" aria-label={c("previousPage")} disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}><ChevronLeft aria-hidden="true" /></Button></PaginationItem><PaginationItem><Button variant="outline" size="icon" aria-label={c("nextPage")} disabled={page >= pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))}><ChevronRight aria-hidden="true" /></Button></PaginationItem></PaginationContent></Pagination></div>
         </>}
       </section>
 

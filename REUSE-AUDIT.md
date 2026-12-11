@@ -31,3 +31,55 @@
 The in-scope inventory maps to existing routes and shared compositions. No application source, dependency, design token, or preset was changed. The official dashboard block and chart patterns were inspected and intentionally not installed. The Field component remains a future candidate, not an unverified adoption.
 
 This is a source/configuration and CLI-based reuse audit, not a new visual QA pass. It does not assert that current UI components pass their existing browser quality gates. No production behavior or deployed revision was changed or reverified for this read-only audit.
+
+## Authorized implementation reassessment
+
+**Date:** 2026-12-11
+**Scope:** Compare the same-base `dashboard-01` block and its reusable parts with Daymark's Tasks page, application shell, tables, pagination, and authentication flows. Preserve the original read-only audit above as the historical baseline.
+
+### Why the earlier audit missed reuse
+
+The prior decision evaluated `dashboard-01` as one package: its sample dashboard, chart, sortable/editable/reorderable table, and full dependency set were considered together. That correctly rejected a wholesale install, but it ended the search before independently checking the block's shell and discovering `sidebar-01`. The repository already contained the official `Sidebar` component, but the app still built desktop navigation as a custom `<aside>` and mobile navigation as a separate Sheet. The former reconciliation only asked whether a block was relevant; it did not require a part-by-part decision or verify installed compositions were actually used.
+
+Modern Web Engineering now requires block-area discovery and the order **Blocks → Compositions → Components → Primitives → Custom**, with explicit partial-adoption review. The reuse evaluation names `dashboard-01`, `sidebar-01`, and `login-01` separately; validator mutations now fail when the product-area search guidance or an independently compared block candidate is removed. The same-base configured source remains `radix-nova`/Radix. The default Base UI preset is not a migration requirement.
+
+### Part-by-part comparison and decision
+
+| Product area | Official candidate/source and comparison | Decision and evidence |
+| --- | --- | --- |
+| App shell and responsive navigation | [`sidebar-01`](https://ui.shadcn.com/blocks/sidebar) uses the same-base `SidebarProvider`, grouped `SidebarMenu` composition, `SidebarInset`, and `SidebarTrigger`. Daymark had those installed components but duplicated the rail and mobile Sheet. | **ADOPT / ADAPT.** `AppShell` now uses the official Sidebar composition for desktop and mobile, including grouped localized routes, active state, the shared top bar/inset, account and appearance actions, and the mobile close affordance. The data and brand layer remain Daymark-specific. No package was added. Browser tests verify focus restoration, navigation, inset, scroll ownership, English/Vietnamese, themes, and 390/768/1440 px layouts. |
+| Dashboard-01 shell, cards, chart, and sample data | [`dashboard-01`](https://ui.shadcn.com/blocks) was inspected through the official CLI source and rendered preview. Its sample dashboard includes features and dependencies for charts, validation, table state, and row reordering. | **PARTIAL ADOPT.** Reuse its upstream sidebar composition through `sidebar-01`; retain Daymark's task/project summaries and progress visuals. Do not copy sample data, reorder/edit interactions, or add chart/table dependencies without product requirements. |
+| Projects and Tasks tables | [Official Table](https://ui.shadcn.com/docs/components/radix/table) and [Data Table guide](https://ui.shadcn.com/docs/components/radix/data-table) were compared with Daymark's actual project/task columns, selection, row actions, filters, sorting, board/list modes, and bilingual labels. The official guide supports composing tailored tables from shadcn primitives when behavior is product-specific. | **KEEP TAILORED / COMPOSE.** Retain the existing shadcn Table-based domain tables and their state. The generic dashboard table's row editing/reordering and TanStack state add behavior that these compact demo tables do not need. Continue to test their existing responsive/selection behavior rather than replacing them with sample data. |
+| Pagination | The official [Pagination component](https://ui.shadcn.com/docs/components/radix/pagination) is already installed and shares the configured Radix base. Daymark had its own next/previous/page handlers. | **COMPOSE.** Projects and Tasks now wrap their existing controlled page actions in official `Pagination`, `PaginationContent`, and `PaginationItem`; existing labels, page state, and localization remain. No dependency was added. |
+| Authentication | [`login-01`](https://ui.shadcn.com/blocks/login) was inspected at source and preview level. Its Card/Field structure is reusable, but its generic one-form content and `href="#"` links do not represent Daymark's three simulated flows. | **KEEP FLOW / REUSE EXISTING COMPONENTS.** Keep the shared sign-in, sign-up, and forgot-password screen, explicit demo disclosure, localized validation, password visibility, confirmation state, and navigation. Do not import a sample login screen or fake provider actions. Revisit the official Field composition during a form-specific change if it proves better error association or reduces repeated markup. |
+
+### Implementation and validation evidence
+
+- **Foundation correction:** The new Sidebar composition exposed missing Tailwind v4 `@theme inline` registrations for `sidebar-primary`, `sidebar-accent`, `sidebar-border`, and `sidebar-ring` roles. Daymark already defined a neutral `--sidebar-border`, but the `border-sidebar-border` utility fell back to the generic border because the alias was not registered. Restore all six official `--color-sidebar-*` aliases and map primary/accent/ring to Daymark's existing semantic tokens. Keep the dedicated sidebar border token. The dev component lab checks the rendered border utility and mobile footer against that variable in Light and Dark. This follows the official [shadcn theme token contract](https://ui.shadcn.com/docs/theming).
+- **Visual artifacts:** before baseline at [Tasks desktop 1440×900](screenshots/reuse-audit/daymark-tasks-before-desktop-1440x900.png); after desktop at [Tasks desktop 1440×900](screenshots/reuse-audit/daymark-tasks-after-desktop-1440x900.png); after at [mobile with Sidebar open, 390×844](screenshots/reuse-audit/daymark-tasks-after-mobile-sidebar-open-390x844.png). The upstream preview was reviewed from the linked official block pages; upstream sample screenshots were not copied into the repository. The Daymark screenshots were directly reviewed for content hierarchy, task-specific controls, shell insets, active row clearance, and retained footer actions.
+- **Browser checks:** `npm run test:foundation` — 5 passed; `npm run test:showcase` — 6 passed; targeted sidebar/dialog/overlay/settings Playwright suite — 45 passed; final app regression subset — 3 passed; `tests/upstream-pagination.spec.ts` — 1 passed across Projects and Tasks. Coverage includes search/filter/create/select/delete/pagination, mobile sidebar navigation, hydration CLS, production components/compositions, keyboard/pointer behavior, theme/locale variants, responsive inset geometry, and dialog scroll containment. The mobile sidebar screenshot is captured after the open transition settles.
+- **Skill checks:** `python -m unittest discover -s tests -p "test_validate_skill.py"` — 19 passed; `python scripts/validate_skill.py` — passed (39 required files, 63 quality evaluations, 12 orchestration evaluations; `SKILL.md` 37 lines).
+- **Technical/build checks:** After restoring the token aliases, `npm run lint`, `npm run typecheck`, `npm run validate:messages`, `npm run build`, `npm run test:preview-contract`, and `npm run test:lighthouse-contract` passed. The static export generated 29 routes. Lighthouse CI results and deployment status are recorded only after their actual runs; this report does not infer production status from the local preview.
+
+### Performance evidence
+
+The existing Lighthouse CI configuration was run against the production export: three runs per route, eight routes, Lighthouse 13.8.0, Chrome for Testing 159.0.8154.6. Desktop used the 1350×940 preset; Mobile used 412×823 at DPR 1.75. This is lab evidence, not PSI or CrUX field data.
+
+| Mobile route | Before Performance | After Performance | After LCP | After CLS | After TBT | Result |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Landing (EN) | 99 | 100 | 1.11 s | 0 | 80 ms | PASS |
+| Dashboard (EN) | 75 | 98 | 1.21 s | 0 | 160 ms | PASS |
+| Projects (EN) | 73 | 97 | 1.20 s | 0 | 210 ms | FAIL: TBT > 200 ms |
+| Tasks (EN) | 72 | 95 | 1.21 s | 0 | 240 ms | FAIL: TBT > 200 ms |
+| Settings (EN) | 72 | 97 | 1.20 s | 0 | 190 ms | PASS |
+| Sign-in (EN) | 100 | 100 | 1.11 s | 0 | 70 ms | PASS |
+| Projects (VI) | 61 | 96 | 1.20 s | 0 | 230 ms | FAIL: TBT > 200 ms |
+| Settings (en-GB) | 72 | 97 | 1.21 s | 0 | 210 ms | FAIL: TBT > 200 ms |
+
+Before the responsive fix, Lighthouse reported CLS 1.0 on workspace routes and 3.70 s LCP on Vietnamese Projects. A real browser `PerformanceObserver` regression also measured the mobile shell layout shift at 0.974 on the old export. The root cause was the Sidebar's server snapshot rendering the desktop rail at mobile width before the responsive hook switched to its portal Sheet. A CSS media rule now hides that desktop branch before hydration; the regression passes and post-fix Lighthouse CLS is 0 on all eight routes. Mobile category scores after the fix were 100 for Accessibility, Best Practices, and SEO on all routes; Performance ranged 95–100. Desktop medians were 100 for all four categories on all routes, with CLS 0, LCP 0.28–0.32 s, and TBT 0 ms.
+
+**Performance remains partially unverified/failed:** four mobile routes exceed the existing TBT limit by 10–40 ms despite meeting the 95 Performance floor and LCP/CLS guardrails. The report does not call the overall Mobile Lighthouse gate PASS. Local Lighthouse provides no field data; no post-deployment PSI/CrUX report was run in this task.
+
+### Remaining boundaries
+
+The demo continues to use static local data and simulated authentication; the audit does not add a backend or turn simulated actions into real services. Visual screenshots document a shell/navigation change, not a redesign of the Tasks data view. The full `dashboard-01` table, chart, drag-reorder, and validation feature set remains unadopted because it does not provide demonstrated product value for these routes.

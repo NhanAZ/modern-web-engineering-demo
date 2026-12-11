@@ -52,3 +52,25 @@ The 821px Tasks table retains its intentional horizontal scrolling within the ta
 - Visual review and browser automation used Chromium only. Firefox and WebKit were not run.
 - The screenshots demonstrate this specific responsive defect and its correction; this is not a claim that every possible route/state/viewport combination is visually defect-free.
 - A single Daymark exercise does not establish a general causal improvement in agent quality or token efficiency.
+
+## Follow-up: constrained form content containment
+
+- **Fix commit:** [`37759c1`](https://github.com/NhanAZ/modern-web-engineering-demo/commit/37759c1cfdeb524cd8b3c41eb3fa0be5ba812adb). **Skill enforcement commit:** [`eebd834`](https://github.com/NhanAZ/modern-web-engineering/commit/eebd8349bbe6fb5fd90c3e5f0d69c4cbf9dc5630).
+- **Production:** [Daymark](https://nhanaz.github.io/modern-web-engineering-demo/), deployed from source revision `37759c1cfdeb524cd8b3c41eb3fa0be5ba812adb` by [Pages workflow run 48809233589](https://github.com/NhanAZ/modern-web-engineering-demo/actions/runs/48809233589).
+
+The Edit Task form kept its existing two-column composition. At 768px, the Project field had a 163px grid track but its Select trigger expanded to 184.72px from intrinsic minimum sizing, crossing the 16px peer gap and overlapping Assignee by approximately 5.72px. Although the caller set `w-full`, the trigger and Radix Select.Value retained intrinsic minimum widths; the value primitive does not forward styling props, so a direct class on `SelectValue` would not constrain it. A long option also exposed an unconstrained popup width and clipped single-line item text.
+
+The shared fix gives form fields and Select values the correct shrink boundary, caps Radix Select content with the primitive's available-width variable, and wraps long option text inside the official SelectItem composition. The mobile form track uses `minmax(0, 1fr)`. No dialog enlargement, additional gap, shortened fixture, hidden overflow, or control removal was used. The full option remains available in the menu while the one-line trigger truncates intentionally.
+
+The earlier checks missed the problem because the dialog was covered only at a narrow single-column viewport and assertions focused on document/container overflow rather than each control's allocated Grid track and peer clearance. They also used only normal-length data, so Select's intrinsic min-content contribution was not exercised. The new regression fills the real Edit Task data with long spaced and unbroken project names, measures field/trigger/value/chevron bounds and popup viewport clearance, and opens the real Select. Its mutation applies the former intrinsic sizing rules; the regression confirms the trigger crosses its allocated field and dialog, and the captured image shows the original overlap. The initial pre-fix geometry run failed all four then-existing cases; the final six-case suite passes locally and against production.
+
+### Evidence
+
+- ![Edit Task at 768px after the fix, production capture](screenshots/visual-review/layout-containment/edit-task-768-after.png)
+- ![Mutation restoring intrinsic sizing at 768px, reproducing overlap](screenshots/visual-review/layout-containment/edit-task-768-mutation-before.png)
+- ![Long unbroken project option wrapping inside the 390px Select popup](screenshots/visual-review/layout-containment/project-options-390-after.png)
+- ![390px Edit Task dialog with long selected project value](screenshots/visual-review/layout-containment/edit-task-390-stress-after.png)
+
+Local validation against a correctly built GitHub Pages export: production build, lint, type-check, message validation (481 message keys/placeholders), preview contract, skill validator (42 required files; 64 product/quality and 12 orchestration evaluations), and validator unit tests (21/21) passed. Playwright passed: layout containment 6/6; shared component lab 5/5; layout/form/dialog/Sheet/overlay suites 49/49; table/dashboard composition suites 8/8. The existing cross-route spatial audit inspected 1,156 content-container instances across five page types, English/Vietnamese, light/dark, and mobile/desktop; it passed. The new 6-case layout suite also passed against the public production URL.
+
+GitHub Actions passed the complete browser suite (251 passed, 6 skipped), the three-run Mobile and Desktop Lighthouse gates, and Pages deployment. The skipped cases are the already documented development-only showcase tests excluded from the production suite. Production screenshots above were captured by Playwright after deployment and directly inspected. Browser coverage for this follow-up was Chromium only; Firefox and WebKit were not run. The tests stress the reported project Select composition and do not prove every arbitrary content value or future composition defect-free.

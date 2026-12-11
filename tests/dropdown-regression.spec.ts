@@ -1,7 +1,8 @@
 import { mkdirSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-mkdirSync("screenshots/components/dropdown-system", { recursive: true });
+const screenshotRoot = process.env.DROPDOWN_SCREENSHOT_DIR ?? "test-results/dropdown-system";
+mkdirSync(screenshotRoot, { recursive: true });
 
 type VisualContext = {
   name: string;
@@ -144,9 +145,32 @@ async function expectPopupOutsideTrigger(
     popup.boundingBox(),
     popup.getAttribute("data-side"),
   ]);
+  const align = await popup.getAttribute("data-align");
   expect(triggerBox, `${label}: trigger must be visible`).not.toBeNull();
   expect(popupBox, `${label}: popup must be visible`).not.toBeNull();
   expect(side, `${label}: popup must expose its collision-resolved side`).toMatch(/^(top|right|bottom|left)$/);
+  expect(align, `${label}: popup must expose its primitive alignment`).toMatch(/^(start|center|end)$/);
+
+  const alignsHorizontally = side === "top" || side === "bottom";
+  const triggerStart = alignsHorizontally ? triggerBox!.x : triggerBox!.y;
+  const triggerEnd = triggerStart + (alignsHorizontally ? triggerBox!.width : triggerBox!.height);
+  const popupStart = alignsHorizontally ? popupBox!.x : popupBox!.y;
+  const popupExtent = alignsHorizontally ? popupBox!.width : popupBox!.height;
+  const viewportExtent = alignsHorizontally ? viewport.width : viewport.height;
+  const expectedStart = align === "start"
+    ? triggerStart
+    : align === "end"
+      ? triggerEnd - popupExtent
+      : triggerStart + (triggerEnd - triggerStart - popupExtent) / 2;
+  const canHonorRequestedAlignment = expectedStart >= 12 && expectedStart + popupExtent <= viewportExtent - 12;
+  if (canHonorRequestedAlignment) {
+    const triggerEdge = align === "start" ? triggerStart : triggerEnd;
+    const popupEdge = align === "start" ? popupStart : popupStart + popupExtent;
+    const alignmentDelta = align === "center"
+      ? Math.abs((popupStart + popupExtent / 2) - (triggerStart + (triggerEnd - triggerStart) / 2))
+      : Math.abs(popupEdge - triggerEdge);
+    expect(alignmentDelta, `${label}: ${align}-aligned popup should honor the trigger edge when collision handling is inactive`).toBeLessThanOrEqual(1);
+  }
 
   const gap = side === "top"
     ? triggerBox!.y - (popupBox!.y + popupBox!.height)
@@ -236,9 +260,15 @@ async function openAndCheckSelect(
   await expect(activeItem, `${label}: Select must expose one active row for its inset assertion`).toHaveCount(1);
   await expectPopupItemInset(popup, activeItem, `${label} active Select row`);
   await expect(popup).toHaveCSS("padding-top", "4px");
+  await popup.evaluate(async (node) => {
+    await Promise.all(node.getAnimations().map((animation) => animation.finished.catch(() => undefined)));
+  });
+  if (screenshotPath) await page.screenshot({ path: screenshotPath, animations: "disabled" });
   const checkedText = await checkedItems.innerText();
   const alignmentMode = await popup.getAttribute("data-align-trigger");
   expect(alignmentMode, `${label}: shared Select must use trigger-edge positioning`).toBe("false");
+  expect(await popup.getAttribute("data-align"), `${label}: shared Selects use the product's consistent trailing-edge anchor`).toBe("end");
+  expect(await popup.locator('[data-position="popper"]').count(), `${label}: shared Select uses Radix popper positioning`).toBeGreaterThan(0);
   const gap = await expectPopupOutsideTrigger(page, trigger, popup, label, context, screenshotPath);
   await page.keyboard.press("ArrowDown");
   await expectOneInteractiveItemState(items, `${label} keyboard Select state`);
@@ -378,7 +408,7 @@ async function verifyVisualContext(page: Page, context: VisualContext) {
   await page.goto(`${context.prefix}projects/`);
   await chooseTheme(page, context.locale, context.theme);
 
-  const screenshotBase = `screenshots/components/dropdown-system/${context.name}`;
+  const screenshotBase = `${screenshotRoot}/${context.name}`;
   selectInstances += (await checkSelectInstances(
     page,
     `${context.prefix}projects/`,

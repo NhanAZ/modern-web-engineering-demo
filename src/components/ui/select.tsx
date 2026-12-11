@@ -61,7 +61,7 @@ function SelectContent({
   className,
   children,
   position = "popper",
-  align = "center",
+  align = "end",
   sideOffset = DEFAULT_OVERLAY_SIDE_OFFSET,
   alignOffset = DEFAULT_OVERLAY_ALIGN_OFFSET,
   collisionPadding = DEFAULT_OVERLAY_COLLISION_PADDING,

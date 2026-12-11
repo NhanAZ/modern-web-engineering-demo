@@ -32,6 +32,19 @@ async function centerDelta(first: Locator, second: Locator, axis: "x" | "y") {
   return Math.abs(aCenter - bCenter);
 }
 
+async function expectCompactAvatarCentered(button: Locator, avatar: Locator, context: string) {
+  await expect(button).toHaveCSS("justify-content", "center");
+  expect(await centerDelta(button, avatar, "x"), `${context}: avatar center matches compact button`).toBeLessThanOrEqual(1);
+  expect(await centerDelta(button, avatar, "y"), `${context}: avatar center matches compact button`).toBeLessThanOrEqual(1);
+}
+
+async function expectRailContentsAligned(button: Locator, avatar: Locator, identity: Locator, chevron: Locator, context: string) {
+  const justifyContent = await button.evaluate((element) => getComputedStyle(element).justifyContent);
+  expect(justifyContent, `${context}: rail alignment remains intentionally start-aligned`).toMatch(/start$/);
+  expect(await centerDelta(avatar, identity, "y"), `${context}: identity aligns with avatar row`).toBeLessThanOrEqual(1);
+  expect(await centerDelta(avatar, chevron, "y"), `${context}: chevron aligns with avatar row`).toBeLessThanOrEqual(1);
+}
+
 async function selectTheme(page: Page, locale: "en" | "vi", theme: "light" | "dark") {
   await page.getByRole("button", { name: copy[locale].themeButton }).click();
   await page.getByRole("menuitemradio", { name: theme === "light" ? copy[locale].light : copy[locale].dark }).click();
@@ -54,37 +67,31 @@ async function inspectDesktopFooter(page: Page, testInfo: TestInfo, locale: "en"
 
   await expect(footer).toBeVisible();
   await expect(compactAccount).toBeVisible();
-  await expect(compactAccount).toHaveCSS("justify-content", "center");
-  const compactGeometry = await compactAvatar.evaluate((avatar) => {
-    const button = avatar.closest("button")!;
-    const buttonBounds = button.getBoundingClientRect();
-    const avatarBounds = avatar.getBoundingClientRect();
-    return {
-      horizontalCenterDelta: Math.abs(buttonBounds.left + buttonBounds.width / 2 - (avatarBounds.left + avatarBounds.width / 2)),
-      verticalCenterDelta: Math.abs(buttonBounds.top + buttonBounds.height / 2 - (avatarBounds.top + avatarBounds.height / 2)),
-    };
-  });
-  expect(compactGeometry.horizontalCenterDelta, `${locale}/${theme} compact Account Avatar centers in its button`).toBeLessThanOrEqual(1);
-  expect(compactGeometry.verticalCenterDelta, `${locale}/${theme} compact Account Avatar centers in its button`).toBeLessThanOrEqual(1);
+  await expectCompactAvatarCentered(compactAccount, compactAvatar, `${locale}/${theme} compact default`);
   await compactAccount.screenshot({ path: testInfo.outputPath(`compact-account-${locale}-${theme}.png`) });
   await compactAccount.hover();
-  await expect(compactAccount).toHaveCSS("justify-content", "center");
-  await compactAccount.focus();
+  await expectCompactAvatarCentered(compactAccount, compactAvatar, `${locale}/${theme} compact hover`);
+
+  // Tab from the final preceding toolbar control so the browser applies keyboard focus-visible styling.
+  await page.getByRole("button", { name: copy[locale].themeButton }).focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
   await expect(compactAccount).toBeFocused();
-  await compactAccount.click();
+  expect(await compactAccount.evaluate((element) => element.matches(":focus-visible")), `${locale}/${theme} compact trigger receives keyboard focus-visible`).toBe(true);
+  await expectCompactAvatarCentered(compactAccount, compactAvatar, `${locale}/${theme} compact focus-visible`);
+  await compactAccount.screenshot({ path: testInfo.outputPath(`compact-account-focus-${locale}-${theme}.png`) });
+  await page.keyboard.press("Enter");
   await expect(page.getByRole("menuitem", { name: copy[locale].menuSettings })).toBeVisible();
-  const openGeometry = await compactAvatar.evaluate((avatar) => {
-    const button = avatar.closest("button")!;
-    const buttonBounds = button.getBoundingClientRect();
-    const avatarBounds = avatar.getBoundingClientRect();
-    return {
-      horizontalCenterDelta: Math.abs(buttonBounds.left + buttonBounds.width / 2 - (avatarBounds.left + avatarBounds.width / 2)),
-      verticalCenterDelta: Math.abs(buttonBounds.top + buttonBounds.height / 2 - (avatarBounds.top + avatarBounds.height / 2)),
-    };
-  });
-  expect(openGeometry.horizontalCenterDelta, `${locale}/${theme} open Account Avatar remains centered`).toBeLessThanOrEqual(1);
-  expect(openGeometry.verticalCenterDelta, `${locale}/${theme} open Account Avatar remains centered`).toBeLessThanOrEqual(1);
+  await expectCompactAvatarCentered(compactAccount, compactAvatar, `${locale}/${theme} compact open`);
+  await compactAccount.screenshot({ path: testInfo.outputPath(`compact-account-open-${locale}-${theme}.png`) });
   await page.keyboard.press("Escape");
+  await compactAccount.hover();
+  await page.mouse.down();
+  expect(await compactAccount.evaluate((element) => element.matches(":active")), `${locale}/${theme} compact pointer press activates the trigger`).toBe(true);
+  await expectCompactAvatarCentered(compactAccount, compactAvatar, `${locale}/${theme} compact active`);
+  await compactAccount.screenshot({ path: testInfo.outputPath(`compact-account-active-${locale}-${theme}.png`) });
+  await page.mouse.up();
+  if (await compactAccount.getAttribute("aria-expanded") === "true") await page.keyboard.press("Escape");
   await expect(note).toContainText(locale === "en" ? "Demo only" : "Bản demo");
   await expect(infoIcon).toHaveAttribute("aria-hidden", "true");
   await expect(iconFrame).toHaveCSS("width", "32px");
@@ -94,6 +101,7 @@ async function inspectDesktopFooter(page: Page, testInfo: TestInfo, locale: "en"
   await expect(identity.locator(".account-trigger-name")).toHaveText("Olivia Chen");
   await expect(identity.locator(".account-trigger-email")).toHaveText("olivia@daymark.studio");
   await expect(chevron).toBeVisible();
+  await expectRailContentsAligned(account, avatar, identity, chevron, `${locale}/${theme} rail default`);
 
   expect(await centerDelta(iconFrame, infoIcon, "x"), "informational icon centers in its frame horizontally").toBeLessThanOrEqual(1);
   expect(await centerDelta(iconFrame, infoIcon, "y"), "informational icon centers in its frame vertically").toBeLessThanOrEqual(1);
@@ -134,14 +142,30 @@ async function inspectDesktopFooter(page: Page, testInfo: TestInfo, locale: "en"
     return value;
   }, theme);
   await account.hover();
+  await expectRailContentsAligned(account, avatar, identity, chevron, `${locale}/${theme} rail hover`);
   await expect(account).toHaveCSS("background-color", mutedSurface);
   await page.keyboard.press("Escape");
+
   await account.focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(account).toBeFocused();
+  expect(await account.evaluate((element) => element.matches(":focus-visible")), `${locale}/${theme} rail trigger receives keyboard focus-visible`).toBe(true);
+  await expectRailContentsAligned(account, avatar, identity, chevron, `${locale}/${theme} rail focus-visible`);
+  await account.screenshot({ path: testInfo.outputPath(`rail-account-focus-${locale}-${theme}.png`) });
   await page.keyboard.press("Enter");
   await expect(page.getByRole("menuitem", { name: copy[locale].menuSettings })).toBeVisible();
   await expect(page.getByRole("menuitem", { name: copy[locale].help })).toBeVisible();
   await expect(page.getByRole("menuitem", { name: copy[locale].signOut })).toBeVisible();
+  await expectRailContentsAligned(account, avatar, identity, chevron, `${locale}/${theme} rail open`);
   await page.keyboard.press("Escape");
+
+  await account.hover();
+  await page.mouse.down();
+  expect(await account.evaluate((element) => element.matches(":active")), `${locale}/${theme} rail pointer press activates the trigger`).toBe(true);
+  await expectRailContentsAligned(account, avatar, identity, chevron, `${locale}/${theme} rail active`);
+  await page.mouse.up();
+  if (await account.getAttribute("aria-expanded") === "true") await page.keyboard.press("Escape");
 }
 
 test("desktop sidebar footer and compact account trigger keep their alignment contracts", async ({ page }, testInfo) => {

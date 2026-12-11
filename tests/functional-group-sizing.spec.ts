@@ -169,9 +169,9 @@ test("public header actions share the large-control scale across locale and resp
   }
 });
 
-test("workspace topbar controls keep their native large size through breakpoint transitions", async ({ page }) => {
+test("workspace topbar controls keep their native large size and mobile peer clearance through breakpoint transitions", async ({ page }, testInfo) => {
   for (const locale of ["en", "vi"] as const) {
-    for (const width of [1440, 1024, 821, 820, 768, 621, 620, 390]) {
+    for (const width of [1440, 1024, 821, 820, 768, 621, 620, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(locale === "en" ? "dashboard/" : "vi/dashboard/");
       const controls = page.locator(".topbar-actions > [data-slot='button']:visible");
@@ -179,6 +179,29 @@ test("workspace topbar controls keep their native large size through breakpoint 
       const metrics = await expectControlsAtHeight(controls, 36, `${locale} workspace topbar at ${width}px`);
       expect(metrics.every(({ size }) => size === "lg" || size === "icon-lg"), `${locale} topbar must preserve native size variants at ${width}px`)
         .toBe(true);
+      if (width <= 820) {
+        const mobileActions = page.locator(".topbar-actions > button:visible");
+        await expect(mobileActions).toHaveCount(4);
+        const gaps = await mobileActions.evaluateAll((nodes) => nodes.slice(1).map((node, index) => {
+          const previous = nodes[index]!.getBoundingClientRect();
+          const current = node.getBoundingClientRect();
+          return current.left - previous.right;
+        }));
+        for (const gap of gaps) {
+          expect(gap, `${locale} mobile topbar peer controls preserve focus-ring clearance at ${width}px`).toBeGreaterThanOrEqual(8);
+        }
+        if (width === 390) {
+          await mobileActions.nth(0).focus();
+          await page.keyboard.press("Tab");
+          await expect(mobileActions.nth(1)).toBeFocused();
+          expect(await mobileActions.nth(1).evaluate((element) => element.matches(":focus-visible")), `${locale} keyboard-focused action exposes focus-visible`).toBe(true);
+          expect(await mobileActions.nth(1).evaluate((element) => getComputedStyle(element).boxShadow), `${locale} focus ring paints on the create action`).not.toBe("none");
+          await mobileActions.nth(2).hover();
+          const hoveredGap = await mobileActions.evaluateAll((nodes) => nodes.slice(1).map((node, index) => node.getBoundingClientRect().left - nodes[index]!.getBoundingClientRect().right));
+          expect(hoveredGap.every((gap) => gap >= 8), `${locale} hover state keeps control clearance`).toBe(true);
+          await page.screenshot({ path: testInfo.outputPath(`mobile-topbar-actions-${locale}.png`) });
+        }
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `${locale} workspace must not overflow at ${width}px`)
         .toBeLessThanOrEqual(width + 1);
     }

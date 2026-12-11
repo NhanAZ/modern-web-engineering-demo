@@ -533,6 +533,7 @@ a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ring); 
   .app-frame { display: block; }
   .desktop-rail:not([data-mobile="true"]) { display: none; }
   .workspace-topbar { min-height: 58px; padding: 0 16px; }
+  .topbar-actions { gap: 8px; }
   .mobile-nav-trigger { display: inline-flex; }
   .topbar-context { display: none; }
   .command-button { min-width: 40px; width: 40px; justify-content: center; padding: 0; }
@@ -557,7 +558,6 @@ a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ring); 
 @media (max-width: 620px) {
   body { font-size: 14px; }
   .workspace-topbar { gap: 8px; }
-  .topbar-actions { gap: 2px; }
   .topbar-actions > .locale-menu-trigger { display: none; }
   .topbar-actions > [data-slot="dropdown-menu-trigger"] { flex: 0 0 auto; }
   .page-content { padding: 22px 16px 36px; }

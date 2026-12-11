@@ -73,9 +73,10 @@ const server = createServer(async (request, response) => {
     const encodedRoute = pathname.match(/^(.*\/__next\.(\$d\$locale|[^.]+))\.(.+)\.__PAGE__\.txt$/);
     if (encodedRoute) {
       const routeSegments = encodedRoute[3].split(".");
-      const locale = pathname.split("/").filter(Boolean)[0];
-      if (encodedRoute[2] === "$d$locale" && routeSegments[0] === locale) routeSegments.shift();
       nestedPayloads.unshift(`${encodedRoute[1]}/${routeSegments.join("/")}/__PAGE__.txt`);
+      if (encodedRoute[2] === "$d$locale" && routeSegments.length > 0) {
+        nestedPayloads.unshift(`${encodedRoute[1]}/${routeSegments.slice(1).join("/")}${routeSegments.length > 1 ? "/" : ""}__PAGE__.txt`);
+      }
     }
     const nestedPayload = nestedPayloads
       .map((candidate) => resolve(outputRoot, `.${candidate}`))

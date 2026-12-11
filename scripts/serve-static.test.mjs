@@ -84,6 +84,8 @@ test("static preview matches deployed Pages gzip and cache headers for compressi
   for (const payloadPath of [
     `${basePath}/dashboard/__next.!KGRlZmF1bHQp.dashboard.__PAGE__.txt`,
     `${basePath}/vi/dashboard/__next.$d$locale.vi.dashboard.__PAGE__.txt`,
+    `${basePath}/vi/__next.$d$locale.vi.__PAGE__.txt`,
+    `${basePath}/en-gb/__next.$d$locale.en-gb.__PAGE__.txt`,
   ]) {
     const payload = await request(port, payloadPath);
     assert.equal(payload.status, 200, `${payloadPath} should resolve the exported RSC payload`);

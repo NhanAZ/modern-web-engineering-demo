@@ -6,6 +6,7 @@
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
+  --blur-overlay: 2px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

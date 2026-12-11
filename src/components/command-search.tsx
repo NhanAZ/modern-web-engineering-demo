@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ComponentProps } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { FolderKanban, LayoutDashboard, ListTodo, Plus, Settings2 } from "lucide-react";
@@ -14,7 +14,7 @@ const links = [
   { href: "/settings/", key: "settings" as const, icon: Settings2 },
 ];
 
-export function CommandSearch({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function CommandSearch({ open, onOpenChange, onCloseAutoFocus }: { open: boolean; onOpenChange: (open: boolean) => void; onCloseAutoFocus?: ComponentProps<typeof CommandDialog>["onCloseAutoFocus"] }) {
   const t = useTranslations("common");
   const s = useTranslations("shell");
   const router = useRouter();
@@ -26,7 +26,7 @@ export function CommandSearch({ open, onOpenChange }: { open: boolean; onOpenCha
   };
 
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange} title={s("commandTitle")} description={s("commandHint")}>
+    <CommandDialog open={open} onOpenChange={onOpenChange} onCloseAutoFocus={onCloseAutoFocus} title={s("commandTitle")} description={s("commandHint")}>
       <Command>
         <CommandInput placeholder={s("commandHint")} />
         <CommandList>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { format, parseISO } from "date-fns";
 import { CalendarDays, Check, ChevronDown, ChevronsUpDown } from "lucide-react";
@@ -24,7 +24,7 @@ const priorityValues: Priority[] = ["Low", "Medium", "High"];
 const people = ["Olivia Chen", "Jordan Miles", "Amara Khan", "Theo Rivera", "Sofia Kim"];
 const initialsByName: Record<string, string> = { "Olivia Chen": "OC", "Jordan Miles": "JM", "Amara Khan": "AK", "Theo Rivera": "TR", "Sofia Kim": "SK" };
 
-export function TaskEditorDialog({ open, onOpenChange, task }: { open: boolean; onOpenChange: (open: boolean) => void; task?: Task }) {
+export function TaskEditorDialog({ open, onOpenChange, onCloseAutoFocus, task }: { open: boolean; onOpenChange: (open: boolean) => void; onCloseAutoFocus?: ComponentProps<typeof DialogContent>["onCloseAutoFocus"]; task?: Task }) {
   const { projects, createTask, updateTask } = useWorkspaceData();
   const common = useTranslations("common");
   const t = useTranslations("tasks");
@@ -69,7 +69,7 @@ export function TaskEditorDialog({ open, onOpenChange, task }: { open: boolean; 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="task-editor-dialog">
+      <DialogContent className="task-editor-dialog" onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle>{task ? t("editTitle") : t("createTitle")}</DialogTitle>
           <DialogDescription>{task ? t("editDescription") : t("createDescription")}</DialogDescription>

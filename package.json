@@ -13,6 +13,7 @@
     "test:foundation": "playwright test --config=playwright.foundation.config.ts",
     "test:showcase": "playwright test --config=playwright.showcase.config.ts",
     "test:scroll-lock": "playwright test --config=playwright.scroll-lock.config.ts",
+    "profile:interactions": "node scripts/profile-runtime-interactions.mjs",
     "test:preview-contract": "node --test scripts/serve-static.test.mjs",
     "test:lighthouse-contract": "node --test scripts/summarize-lighthouse.test.mjs",
     "test:lighthouse:mobile": "lhci autorun --upload.outputDir=./lighthouse-reports/mobile",

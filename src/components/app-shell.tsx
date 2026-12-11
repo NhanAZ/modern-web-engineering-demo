@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Bell, ChevronUp, CircleHelp, Info, LayoutDashboard, ListTodo, LogOut, Plus, Search, Settings2, FolderKanban, X } from "lucide-react";
@@ -56,6 +56,73 @@ export function Brand({ href = "/" }: { href?: string }) {
       <Image className="brand-mark" src={brandMarkUrl} alt="" aria-hidden="true" width={23} height={23} unoptimized />
       <span>Daymark</span>
     </LocalizedLink>
+  );
+}
+
+function WorkspaceActions() {
+  const t = useTranslations("common");
+  const s = useTranslations("shell");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchReady, setSearchReady] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createReady, setCreateReady] = useState(false);
+  const searchTriggerRef = useRef<HTMLButtonElement>(null);
+  const createTriggerRef = useRef<HTMLButtonElement>(null);
+
+  const loadSearch = useCallback(() => {
+    void import("@/components/command-search").then(() => setSearchReady(true));
+  }, []);
+  const loadTaskEditor = useCallback(() => {
+    void import("@/components/task-editor-dialog").then(() => setCreateReady(true));
+  }, []);
+  const openSearch = useCallback(() => {
+    loadSearch();
+    setSearchOpen(true);
+  }, [loadSearch]);
+  const openTaskEditor = useCallback(() => {
+    loadTaskEditor();
+    setCreateOpen(true);
+  }, [loadTaskEditor]);
+  const restoreSearchFocus = useCallback((event: Event) => {
+    event.preventDefault();
+    searchTriggerRef.current?.focus();
+  }, []);
+  const restoreCreateFocus = useCallback((event: Event) => {
+    event.preventDefault();
+    createTriggerRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    const keydown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const isEditing = target?.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName ?? "");
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        openSearch();
+      }
+      if (event.key.toLowerCase() === "c" && !isEditing && !event.metaKey && !event.ctrlKey && !event.altKey) openTaskEditor();
+    };
+    window.addEventListener("keydown", keydown);
+    window.addEventListener("daymark:new-task", openTaskEditor);
+    return () => {
+      window.removeEventListener("keydown", keydown);
+      window.removeEventListener("daymark:new-task", openTaskEditor);
+    };
+  }, [openSearch, openTaskEditor]);
+
+  return (
+    <div className="topbar-actions">
+      <Button ref={searchTriggerRef} variant="outline" size="lg" className="command-button" onPointerEnter={loadSearch} onFocus={loadSearch} onClick={openSearch} aria-label={s("searchWorkspace")}>
+        <Search aria-hidden="true" /><span>{t("search")}</span><kbd>⌘ K</kbd>
+      </Button>
+      <Button ref={createTriggerRef} variant="default" size="lg" className="create-button" onPointerEnter={loadTaskEditor} onFocus={loadTaskEditor} onClick={openTaskEditor} aria-label={t("createTask")}><Plus aria-hidden="true" /><span>{t("createTask")}</span></Button>
+      <LocaleSwitcher />
+      <ThemeMenu />
+      <NotificationsMenu />
+      <AccountMenu />
+      {searchReady && <CommandSearch open={searchOpen} onOpenChange={setSearchOpen} onCloseAutoFocus={restoreSearchFocus} />}
+      {createReady && <TaskEditorDialog open={createOpen} onOpenChange={setCreateOpen} onCloseAutoFocus={restoreCreateFocus} />}
+    </div>
   );
 }
 
@@ -197,8 +264,6 @@ function AccountMenu({ layout = "compact" }: { layout?: "compact" | "sidebar" })
 export function AppShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations("common");
   const s = useTranslations("shell");
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [createOpen, setCreateOpen] = useState(false);
   const pathname = usePathname();
   const normalizedPath = normalizePathname(pathname);
   const titleKey = links.find((link) => normalizedPath.startsWith(link.href.replace(/\/$/, "")))?.key ?? "dashboard";
@@ -236,25 +301,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  useEffect(() => {
-    const keydown = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      const isEditing = target?.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName ?? "");
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setSearchOpen(true);
-      }
-      if (event.key.toLowerCase() === "c" && !isEditing && !event.metaKey && !event.ctrlKey && !event.altKey) setCreateOpen(true);
-    };
-    const create = () => setCreateOpen(true);
-    window.addEventListener("keydown", keydown);
-    window.addEventListener("daymark:new-task", create);
-    return () => {
-      window.removeEventListener("keydown", keydown);
-      window.removeEventListener("daymark:new-task", create);
-    };
-  }, []);
-
   return (
     <SidebarProvider className="app-frame" style={{ "--sidebar-width": "clamp(208px, 16.11vw, 232px)" } as React.CSSProperties}>
       <WorkspaceSidebar />
@@ -264,22 +310,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <SidebarTrigger className="mobile-nav-trigger" aria-label={s("openNavigation")} />
             <span className="topbar-context">{t("workspace")}<span aria-hidden="true">/</span><strong>{t(titleKey)}</strong></span>
           </div>
-          <div className="topbar-actions">
-            <Button variant="outline" size="lg" className="command-button" onPointerEnter={() => { void import("@/components/command-search"); }} onFocus={() => { void import("@/components/command-search"); }} onClick={() => setSearchOpen(true)} aria-label={s("searchWorkspace")}>
-              <Search aria-hidden="true" /><span>{t("search")}</span><kbd>⌘ K</kbd>
-            </Button>
-            <Button variant="default" size="lg" className="create-button" onPointerEnter={() => { void import("@/components/task-editor-dialog"); }} onFocus={() => { void import("@/components/task-editor-dialog"); }} onClick={() => setCreateOpen(true)} aria-label={t("createTask")}><Plus aria-hidden="true" /><span>{t("createTask")}</span></Button>
-            <LocaleSwitcher />
-            <ThemeMenu />
-            <NotificationsMenu />
-            <AccountMenu />
-          </div>
+          <WorkspaceActions />
         </header>
         {children}
       </SidebarInset>
 
-      {searchOpen && <CommandSearch open onOpenChange={setSearchOpen} />}
-      {createOpen && <TaskEditorDialog open onOpenChange={setCreateOpen} />}
     </SidebarProvider>
   );
 }

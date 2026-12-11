@@ -337,7 +337,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 }
 
 export function AppPage({ children }: { children: React.ReactNode }) {
-  return <main className="page-content">{children}</main>;
+  return <div className="page-content">{children}</div>;
 }
 
 export function PageHeading({ title, description, action }: { title: string; description?: string; action?: React.ReactNode }) {

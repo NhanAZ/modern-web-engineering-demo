@@ -14,11 +14,9 @@
     "test:showcase": "playwright test --config=playwright.showcase.config.ts",
     "test:scroll-lock": "playwright test --config=playwright.scroll-lock.config.ts",
     "test:preview-contract": "node --test scripts/serve-static.test.mjs",
-    "test:pagespeed-contract": "node --test scripts/verify-pagespeed.test.mjs",
     "test:lighthouse-contract": "node --test scripts/summarize-lighthouse.test.mjs",
     "test:lighthouse:mobile": "lhci autorun --upload.outputDir=./lighthouse-reports/mobile",
     "test:lighthouse:desktop": "lhci autorun --collect.settings.preset=desktop --upload.outputDir=./lighthouse-reports/desktop",
-    "verify:pagespeed": "node scripts/verify-pagespeed.mjs",
     "preview": "node scripts/serve-static.mjs"
   },
   "dependencies": {

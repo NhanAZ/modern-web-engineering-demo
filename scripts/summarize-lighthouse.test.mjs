@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { renderLighthouseSummary, summarizeReports } from "./summarize-lighthouse.mjs";
 
 function report({ path = "/", formFactor = "mobile", performance = 0.98, lcp = 1400, treeScore = 1 } = {}) {
@@ -66,4 +67,16 @@ test("Lighthouse report matches the static export homepage after its configured 
   const landing = summaries.find(({ label }) => label === "landing-en");
   assert.equal(landing.runs, 3);
   assert.equal(landing.status, "PASS");
+});
+
+test("GitHub Pages performance verification does not require a PSI API key", async () => {
+  const workflow = await readFile(new URL("../.github/workflows/pages.yml", import.meta.url), "utf8");
+  const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+
+  assert.match(workflow, /test:lighthouse-contract/);
+  assert.match(workflow, /test:lighthouse:mobile/);
+  assert.match(workflow, /test:lighthouse:desktop/);
+  assert.doesNotMatch(workflow, /PAGESPEED_INSIGHTS_API_KEY|verify-pagespeed|test:pagespeed-contract|^\s+pagespeed:/m);
+  assert.equal(packageJson.scripts["verify:pagespeed"], undefined);
+  assert.equal(packageJson.scripts["test:pagespeed-contract"], undefined);
 });

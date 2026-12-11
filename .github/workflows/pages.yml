@@ -60,10 +60,8 @@ jobs:
       - name: Run browser tests against the export
         run: npm run test:e2e
 
-      - name: Validate performance report contracts
-        run: |
-          npm run test:pagespeed-contract
-          npm run test:lighthouse-contract
+      - name: Validate Lighthouse report contract
+        run: npm run test:lighthouse-contract
 
       - name: Select a Chrome version that supports Agentic Browsing audits
         run: |
@@ -157,26 +155,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
-
-  pagespeed:
-    needs: deploy
-    if: needs.deploy.result == 'success'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Check out source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: 24
-
-      - name: Verify deployed representative routes with PageSpeed Insights
-        env:
-          PAGESPEED_INSIGHTS_API_KEY: ${{ secrets.PAGESPEED_INSIGHTS_API_KEY }}
-          PAGESPEED_BASE_URL: https://nhanaz.github.io/modern-web-engineering-demo
-        run: node scripts/verify-pagespeed.mjs

@@ -7,11 +7,13 @@ const copy = {
   en: {
     themeButton: "Choose color theme",
     themes: { Light: "Light", Dark: "Dark" },
+    overviewHeading: "Overview",
     openTask: "Update component usage notes",
   },
   vi: {
     themeButton: "Chọn giao diện màu",
     themes: { Light: "Sáng", Dark: "Tối" },
+    overviewHeading: "Tổng quan",
     openTask: "Prepare launch checklist",
   },
 } as const;
@@ -453,14 +455,26 @@ for (const locale of ["en", "vi"] as const) {
     await expect(sheet).toBeHidden();
     await expect(page.locator("html")).toHaveAttribute("lang", locale === "en" ? "vi-VN" : "en-US");
     expect(destinationLanguage).toBeTruthy();
+    const destinationPath = locale === "en"
+      ? "/modern-web-engineering-demo/vi/dashboard/"
+      : "/modern-web-engineering-demo/dashboard/";
+    await page.waitForURL((url) => url.pathname === destinationPath);
+    await expect(page.getByRole("heading", { name: destinationLabels.overviewHeading })).toBeVisible();
 
     await page.locator('[data-slot="sheet-trigger"]').click();
     const reopened = page.locator('[data-slot="sheet-content"][data-side="left"]');
     await expect(reopened).toBeVisible();
+    await expect(reopened).toHaveAttribute("data-state", "open");
+    await reopened.evaluate(async (element) => {
+      await Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => undefined)));
+    });
     const reopenedPreferences = reopened.locator(".mobile-preferences");
     const reopenedThemeTrigger = reopenedPreferences.locator('[data-slot="dropdown-menu-trigger"]').nth(1);
     await reopenedThemeTrigger.click();
-    await page.getByRole("menuitemradio", { name: destinationLabels.themes.Dark }).click();
+    await expect(reopenedThemeTrigger).toHaveAttribute("aria-expanded", "true");
+    const themeMenu = page.getByRole("menu");
+    await expect(themeMenu).toBeVisible();
+    await themeMenu.getByRole("menuitemradio", { name: destinationLabels.themes.Dark }).click();
     await expect(page.locator("html")).toHaveClass(/dark/);
     await reopened.locator('[data-slot="sheet-close"]').click();
     await expect(reopened).toBeHidden();

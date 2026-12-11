@@ -239,11 +239,11 @@ a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ring); 
 .locale-menu-trigger { width: 138px; justify-content: space-between; gap: 8px; padding-inline: 12px; }
 .locale-menu-trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mobile-nav-trigger { display: none; }
-.mobile-nav-sheet { display: flex; min-height: 0; flex-direction: column; gap: 26px; overflow-y: auto; overscroll-behavior-y: contain; }
+.mobile-nav-sheet { display: flex; min-height: 0; flex-direction: column; gap: 0; overflow: hidden; }
 .mobile-nav-sheet [data-slot="sheet-header"] { text-align: left; }
 .mobile-nav-sheet [data-slot="sheet-title"] { font-weight: 400; }
-.mobile-preferences { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px 16px; border-top: 1px solid var(--border); padding-top: 18px; color: var(--muted-foreground); font-size: 12px; }
-.mobile-preferences .locale-menu-trigger { width: 170px; }
+.mobile-preferences { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 8px 16px; color: var(--muted-foreground); font-size: 12px; }
+.mobile-preferences .locale-menu-trigger { width: 100%; max-width: 170px; justify-self: end; }
 .mobile-preferences > [data-slot="dropdown-menu-trigger"] { justify-self: end; }
 .notification-summary-row { display: flex; align-items: center; gap: 12px; padding: 16px; }
 .notification-icon-frame { display: grid; width: 32px; height: 32px; flex: 0 0 32px; place-items: center; border-radius: 6px; background: var(--muted); line-height: 0; }
@@ -511,7 +511,6 @@ a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ring); 
   .create-button span { display: none; }
   .topbar-actions > .locale-menu-trigger { display: none; }
   .topbar-actions > .account-trigger { display: none; }
-  .mobile-nav-sheet > nav { margin-top: 10px; }
   .page-content { padding: 26px 20px 42px; }
   .settings-layout { grid-template-columns: 1fr; gap: 18px; }
   .landing-hero { min-height: 0; grid-template-columns: 1fr; padding-top: 56px; padding-bottom: 54px; }

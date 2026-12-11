@@ -206,13 +206,26 @@ for (const locale of locales) {
     await expect(navigation).toBeVisible();
     const navigationState = await navigation.evaluate((element) => {
       const node = element as HTMLElement;
-      const style = getComputedStyle(node);
-      return { scrollHeight: node.scrollHeight, clientHeight: node.clientHeight, overflowY: style.overflowY, scrollTop: node.scrollTop };
+      const rect = node.getBoundingClientRect();
+      const footer = node.querySelector<HTMLElement>('[data-slot="sheet-footer"]')!;
+      return { scrollHeight: node.scrollHeight, clientHeight: node.clientHeight, overflowY: getComputedStyle(node).overflowY, scrollTop: node.scrollTop, rect: { top: rect.top, bottom: rect.bottom }, footerTop: footer.getBoundingClientRect().top };
     });
-    expect(navigationState.overflowY).toBe("auto");
-    expect(navigationState.scrollHeight).toBeGreaterThan(navigationState.clientHeight);
-    await navigation.evaluate((element) => { (element as HTMLElement).scrollTop = (element as HTMLElement).scrollHeight; });
-    await expect.poll(() => navigation.evaluate((element) => (element as HTMLElement).scrollTop)).toBeGreaterThan(0);
+    const navigationBody = navigation.locator('[data-slot="sheet-body"]');
+    const navigationBodyState = await navigationBody.evaluate((element) => {
+      const node = element as HTMLElement;
+      return { scrollHeight: node.scrollHeight, clientHeight: node.clientHeight, overflowY: getComputedStyle(node).overflowY };
+    });
+    expect(navigationState.overflowY).toBe("hidden");
+    expect(navigationState.scrollTop).toBe(0);
+    expect(navigationState.scrollHeight).toBeLessThanOrEqual(navigationState.clientHeight + 1);
+    expect(navigationBodyState.overflowY).toBe("auto");
+    expect(navigationBodyState.scrollHeight).toBeGreaterThan(navigationBodyState.clientHeight);
+    await navigationBody.evaluate((element) => { (element as HTMLElement).scrollTop = (element as HTMLElement).scrollHeight; });
+    await expect.poll(() => navigationBody.evaluate((element) => (element as HTMLElement).scrollTop)).toBeGreaterThan(0);
+    await expect.poll(() => navigation.locator('[data-slot="sheet-footer"]').evaluate((element) => element.getBoundingClientRect().top)).toBeCloseTo(navigationState.footerTop, 0);
+    await expect.poll(() => navigation.evaluate((element) => (element as HTMLElement).scrollTop)).toBe(0);
+    const footerBounds = await navigation.locator('[data-slot="sheet-footer"]').boundingBox();
+    expect(footerBounds!.y + footerBounds!.height).toBeLessThanOrEqual(navigationState.rect.bottom + 1);
     await expect(navigation.locator(".mobile-preferences")).toBeVisible();
     await expect(navigation.locator(".account-trigger")).toBeVisible();
     await page.screenshot({ path: `test-results/scroll-dialog/${locale.id}-dark-mobile-navigation-sheet.png`, animations: "disabled" });

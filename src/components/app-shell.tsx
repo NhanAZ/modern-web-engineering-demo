@@ -8,7 +8,7 @@ import { Bell, ChevronUp, CircleHelp, Info, LayoutDashboard, ListTodo, LogOut, M
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetBody, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { PersonAvatar } from "@/components/ui-kit";
 import { LocalizedLink } from "@/components/localized-link";
 import { ThemeMenu, LocaleSwitcher } from "@/components/theme-controls";
@@ -207,9 +207,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <SheetTrigger asChild><Button variant="ghost" size="icon-lg" className="mobile-nav-trigger" aria-label={s("openNavigation")}><Menu aria-hidden="true" /></Button></SheetTrigger>
               <SheetContent side="left" className="mobile-nav-sheet">
                 <SheetHeader><SheetTitle><Brand href="/dashboard/" /></SheetTitle></SheetHeader>
-                <Navigation onNavigate={() => setMobileOpen(false)} ariaLabel={s("mobileNavigation")} />
-                <div className="mobile-preferences"><span>{t("language")}</span><LocaleSwitcher className="w-full" onLocaleChange={() => setMobileOpen(false)} /><span>{t("theme")}</span><ThemeMenu /></div>
-                <div className="mt-auto min-w-0 pt-6"><AccountMenu layout="sidebar" /></div>
+                <SheetBody className="mobile-nav-body pt-4">
+                  <Navigation onNavigate={() => setMobileOpen(false)} ariaLabel={s("mobileNavigation")} />
+                </SheetBody>
+                <SheetFooter className="mobile-nav-footer shrink-0 border-t gap-4">
+                  <div className="mobile-preferences"><span>{t("language")}</span><LocaleSwitcher className="w-full" onLocaleChange={() => setMobileOpen(false)} /><span>{t("theme")}</span><ThemeMenu /></div>
+                  <AccountMenu layout="sidebar" />
+                </SheetFooter>
               </SheetContent>
             </Sheet>
             <span className="topbar-context">{t("workspace")}<span aria-hidden="true">/</span><strong>{t(titleKey)}</strong></span>

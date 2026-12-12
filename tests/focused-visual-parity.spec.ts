@@ -148,6 +148,7 @@ function keyboardSurfaceViolations(state: SurfaceState) {
 }
 
 function visualSignature(state: SurfaceState) {
+  const outlineIsPainted = state.outlinePainted;
   return {
     background: state.background,
     popupBackground: state.popupBackground,
@@ -157,10 +158,12 @@ function visualSignature(state: SurfaceState) {
     lineHeight: state.lineHeight,
     letterSpacing: state.letterSpacing,
     textDecoration: state.textDecoration,
-    outlineStyle: state.outlineStyle,
-    outlineWidth: state.outlineWidth,
-    outlineColor: state.outlineColor,
-    outlineOffset: state.outlineOffset,
+    // Ignore dormant outline dimensions when the primitive suppresses outline paint.
+    // A focusable item can inherit a non-zero outline width without displaying an outline.
+    outlineStyle: outlineIsPainted ? state.outlineStyle : "none",
+    outlineWidth: outlineIsPainted ? state.outlineWidth : "0px",
+    outlineColor: outlineIsPainted ? state.outlineColor : "transparent",
+    outlineOffset: outlineIsPainted ? state.outlineOffset : "0px",
     border: state.border,
     radius: state.radius,
     shadow: state.shadow,
@@ -178,6 +181,9 @@ async function attachPopupCapture(page: Page, testInfo: TestInfo, name: string, 
 }
 
 test("Radix menu and Select states follow their focus contract across routes and themes", async ({ browser }, testInfo) => {
+  // This contract intentionally opens fresh contexts for each route, theme, and input modality.
+  // Keep the complete state matrix intact when it runs alongside the full browser suite.
+  test.setTimeout(90_000);
   const routes = [
     { name: "landing", url: landingUrl },
     { name: "dashboard", url: dashboardUrl },

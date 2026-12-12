@@ -1,0 +1,115 @@
+{
+  "applicationRevision": "c39a0afab1258d548ccd83081ad66a3852a4f008",
+  "deployment": {
+    "environment": "github-pages",
+    "id": 8487638584,
+    "productionUrl": "https://nhanaz.github.io/modern-web-engineering-demo/",
+    "sha": "c39a0afab1258d548ccd83081ad66a3852a4f008",
+    "workflow": "https://github.com/NhanAZ/modern-web-engineering-demo/actions/runs/48911454688"
+  },
+  "browser": {
+    "name": "Chrome",
+    "version": "159.0.0.0",
+    "platform": "Windows 10/11 x64",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "devicePixelRatio": 1.0000000149011612,
+    "viewportCssPixels": {
+      "width": 1440,
+      "height": 900
+    },
+    "browserChromeZoom": "NOT VERIFIED; interaction and screenshot checks were at 100% page zoom",
+    "detailCaptureBrowser": "Playwright Chromium 159.0.8154.6 (HeadlessChrome)",
+    "detailCaptureDevicePixelRatio": 4
+  },
+  "languageMenu": {
+    "interaction": "Fresh direct routes; click trigger and hover selected English. Keyboard: fresh landing route; Tab to trigger; verify focus-visible; Enter; inspect selected row. Client-side navigation also checked.",
+    "lightMode": {
+      "selectedItemComputedStyle": {
+        "outlineStyle": "none",
+        "outlineOffset": "0px",
+        "backgroundColor": "lab(94.2 0 0)"
+      },
+      "selectedItemRects": {
+        "/": {
+          "x": 1144,
+          "y": 94.9875,
+          "width": 168,
+          "height": 28
+        },
+        "/dashboard/": {
+          "x": 1098,
+          "y": 89.9875,
+          "width": 168,
+          "height": 28
+        },
+        "/tasks/ status select": {
+          "x": 570,
+          "y": 326,
+          "width": 155,
+          "height": 28
+        },
+        "/sign-in/": {
+          "x": 722,
+          "y": 254.9875,
+          "width": 168,
+          "height": 28
+        }
+      },
+      "keyboardTriggerFocus": {
+        "matchesFocusVisible": true,
+        "visibleRing": "3px semantic focus ring (computed focus-visible box-shadow)"
+      }
+    },
+    "darkMode": {
+      "routes": [
+        "/",
+        "/dashboard/",
+        "/tasks/"
+      ],
+      "selectedItemComputedStyle": {
+        "outlineStyle": "none",
+        "outlineOffset": "0px",
+        "backgroundColor": "lab(16.48 0 0)"
+      }
+    },
+    "captures": {
+      "landingLightHover": "landing-language-hover-light.png",
+      "landingLightKeyboard": "landing-language-keyboard-light.png",
+      "landingDarkHover": "landing-language-hover-dark.png",
+      "dashboardLightHover": "dashboard-language-hover-light.png",
+      "dashboardDarkHover": "dashboard-language-hover-dark.png",
+      "tasksStatusLightHover": "tasks-status-hover-light.png",
+      "tasksStatusDarkHover": "tasks-status-hover-dark.png",
+      "signInLightHover": "sign-in-language-hover-light.png",
+      "landingLightHoverDetail": "landing-language-hover-light-detail.png"
+    }
+  },
+  "shortcutKeycap": {
+    "route": "/dashboard/",
+    "theme": "light",
+    "capture": "search-shortcut-dashboard-light.png",
+    "measurement": "Canvas TextMetrics for K and alpha bounds of rasterized Command SVG: both visible glyph ink centers were 0 CSS px from keycap center; K ink clearance was 5.5px above and below.",
+    "mutation": "Regression translates Command glyph -2px and must fail ink-center assertion.",
+    "detailCapture": "search-shortcut-dashboard-light-detail.png"
+  },
+  "visualReview": {
+    "status": "Reviewed",
+    "reviewedFiles": [
+      "landing-language-hover-light.png",
+      "landing-language-keyboard-light.png",
+      "landing-language-hover-dark.png",
+      "dashboard-language-hover-light.png",
+      "dashboard-language-hover-dark.png",
+      "tasks-status-hover-light.png",
+      "tasks-status-hover-dark.png",
+      "sign-in-language-hover-light.png",
+      "search-shortcut-dashboard-light.png",
+      "landing-language-hover-light-detail.png",
+      "search-shortcut-dashboard-light-detail.png"
+    ]
+  },
+  "limitations": [
+    "Browser-chrome zoom not directly changed or verified; page zoom was 100%.",
+    "Production interaction used Chrome/Chromium only; Firefox and WebKit remain NOT VERIFIED."
+  ]
+}

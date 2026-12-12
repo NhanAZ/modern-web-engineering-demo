@@ -327,7 +327,8 @@ test("task dialog remains contained at 125% page scale and DPR 2", async ({ brow
     expect(state.dpr).toBe(2);
     expect(state.dialogTop).toBeGreaterThanOrEqual(0);
     expect(state.footerTop).toBeGreaterThanOrEqual(state.dialogTop);
-    expect(state.footerBottom).toBeLessThanOrEqual(state.dialogBottom);
+    // Permit only floating-point geometry noise; this is 0.01 CSS px (< 0.02 device px at DPR 2).
+    expect(state.footerBottom).toBeLessThanOrEqual(state.dialogBottom + 0.01);
     expect(state.bodyOverflowY).toBe("auto");
     expect(state.bodyScrollHeight).toBeGreaterThan(state.bodyClientHeight);
     expect(state.pageScrollWidth).toBeLessThanOrEqual(state.pageWidth + 1);

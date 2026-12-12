@@ -114,6 +114,11 @@ async function interactiveSurfaceState(item: Locator) {
       popupBackground,
       backgroundHighlight,
       foreground: style.color,
+      fontSize: style.fontSize,
+      fontWeight: style.fontWeight,
+      lineHeight: style.lineHeight,
+      letterSpacing: style.letterSpacing,
+      textDecoration: style.textDecorationLine,
       outlineStyle: style.outlineStyle,
       outlineWidth: style.outlineWidth,
       outlineOffset: style.outlineOffset,
@@ -147,7 +152,14 @@ function visualSignature(state: SurfaceState) {
     background: state.background,
     popupBackground: state.popupBackground,
     foreground: state.foreground,
+    fontSize: state.fontSize,
+    fontWeight: state.fontWeight,
+    lineHeight: state.lineHeight,
+    letterSpacing: state.letterSpacing,
+    textDecoration: state.textDecoration,
     outlineStyle: state.outlineStyle,
+    outlineWidth: state.outlineWidth,
+    outlineColor: state.outlineColor,
     outlineOffset: state.outlineOffset,
     border: state.border,
     radius: state.radius,
@@ -192,8 +204,8 @@ test("Radix menu and Select states follow their focus contract across routes and
             `${stateKey} satisfies the intended interaction state, not only route parity`
           ).toEqual([]);
 
-          if ((route.name === "landing" || route.name === "dashboard" || route.name === "tasks") && theme === "Light") {
-            await attachPopupCapture(page, testInfo, `language-${route.name}-light-${interaction}`, page.getByRole("menu"));
+          if (route.name === "landing" || route.name === "dashboard" || (route.name === "tasks" && theme === "Light")) {
+            await attachPopupCapture(page, testInfo, `language-${route.name}-${theme.toLowerCase()}-${interaction}`, page.getByRole("menu"));
           }
 
           if (route.name === "landing" && theme === "Light" && interaction === "pointer") {
@@ -247,8 +259,8 @@ test("Radix menu and Select states follow their focus contract across routes and
           interaction === "pointer" ? pointerSurfaceViolations(state) : keyboardSurfaceViolations(state),
           `${stateKey} follows the same normative state contract as menu items`
         ).toEqual([]);
-        if (theme === "Light") {
-          await attachPopupCapture(page, testInfo, `tasks-status-light-${interaction}`, page.getByRole("listbox"));
+        if (theme === "Light" || interaction === "keyboard") {
+          await attachPopupCapture(page, testInfo, `tasks-status-${theme.toLowerCase()}-${interaction}`, page.getByRole("listbox"));
         }
 
         if (theme === "Light" && interaction === "pointer") {

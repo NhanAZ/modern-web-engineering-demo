@@ -1,0 +1,22 @@
+{
+  "revision": "b3c39d780025b407fcee3c1085cd174142be071d",
+  "deploymentRun": "48892670411",
+  "url": "https://nhanaz.github.io/modern-web-engineering-demo/dashboard/",
+  "viewport": {
+    "width": 1536,
+    "height": 900,
+    "devicePixelRatio": 3
+  },
+  "theme": "Light",
+  "browser": "Playwright Chromium 159.0.8154.6 on Windows (headless)",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+  "capture": "Search workspace button screenshot at 1536x900, rendered DPR 3; fonts ready",
+  "visibleInk": {
+    "glyph": "K",
+    "centerDeltaY": -0.5,
+    "topClearance": 5,
+    "bottomClearance": 6,
+    "method": "Canvas TextMetrics actualBoundingBoxAscent/Descent against Kbd border box"
+  },
+  "finding": "Glyph ink centroid sits 0.5 CSS px above key center; visible top/bottom clearance differs by 1px."
+}

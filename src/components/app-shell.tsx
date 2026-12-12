@@ -131,7 +131,7 @@ function WorkspaceActions() {
   return (
     <div className="topbar-actions">
       <Button ref={searchTriggerRef} variant="outline" size="lg" className="command-button" onPointerEnter={loadSearch} onFocus={loadSearch} onClick={openSearch} aria-label={s("searchWorkspace")}>
-        <Search aria-hidden="true" /><span>{t("search")}</span><KbdGroup aria-hidden="true" className="command-shortcut"><Kbd data-shortcut-key="command"><CommandIcon className="size-3" aria-hidden="true" /></Kbd><Kbd data-shortcut-key="letter"><span data-shortcut-glyph="">K</span></Kbd></KbdGroup>
+        <Search aria-hidden="true" /><span>{t("search")}</span><KbdGroup aria-hidden="true" className="command-shortcut"><Kbd data-shortcut-key="command"><CommandIcon className="size-3" aria-hidden="true" /></Kbd><Kbd data-shortcut-key="letter"><span data-shortcut-glyph="" className="relative top-[0.5px]">K</span></Kbd></KbdGroup>
       </Button>
       <Button ref={createTriggerRef} variant="default" size="lg" className="create-button" onPointerEnter={loadTaskEditor} onFocus={loadTaskEditor} onClick={openTaskEditor} aria-label={t("createTask")}><Plus aria-hidden="true" /><span>{t("createTask")}</span></Button>
       <LocaleSwitcher />

@@ -513,7 +513,7 @@ test("Search shortcut uses upstream Kbd anatomy and centers visible ink", async 
     expect(Math.abs(commandInk.deltaY), `Command path ink center delta is ${commandInk.deltaY}px`).toBeLessThanOrEqual(1);
 
     const ink = await measureLetterInk(page);
-    expect(Math.abs(ink.deltaY), `K glyph ink center delta is ${ink.deltaY}px`).toBeLessThanOrEqual(1);
+    expect(Math.abs(ink.deltaY), `K glyph ink center delta is ${ink.deltaY}px`).toBeLessThanOrEqual(0.25);
     const screenshotPath = path.resolve(process.cwd(), "test-results/focused-qa/after/search-shortcut.png");
     await mkdir(path.dirname(screenshotPath), { recursive: true });
     await button.screenshot({ path: screenshotPath, scale: "device" });
@@ -540,9 +540,9 @@ test("Search shortcut uses upstream Kbd anatomy and centers visible ink", async 
     await page.addStyleTag({ content: '[data-shortcut-glyph] { position: relative !important; top: -2px !important; }' });
     const mutated = await measureLetterInk(page);
     expect(Math.abs(mutated.deltaY), "the optical-alignment assertion must detect a deliberately shifted glyph").toBeGreaterThan(1);
-    await page.addStyleTag({ content: '[data-shortcut-glyph] { top: 0 !important; }' });
+    await page.addStyleTag({ content: '[data-shortcut-glyph] { top: 0.5px !important; }' });
     const restored = await measureLetterInk(page);
-    expect(Math.abs(restored.deltaY)).toBeLessThanOrEqual(1);
+    expect(Math.abs(restored.deltaY)).toBeLessThanOrEqual(0.25);
     const metricsPath = path.resolve(process.cwd(), "test-results/focused-qa/after/shortcut-optical-alignment-metrics.json");
     await writeFile(metricsPath, JSON.stringify({ route: dashboardUrl, viewport: { width: 1536, height: 900, deviceScaleFactor: 3 }, userAgent: await page.evaluate(() => navigator.userAgent), upstream: "shadcn/radix-nova Kbd + KbdGroup; Lucide Command icon", commandInk, letterInk: ink, mutations: { commandTranslatedMinus2Px: shiftedCommandInk.deltaY, letterTranslatedMinus2Px: mutated.deltaY }, restoredLetterInk: restored.deltaY }, null, 2));
     await testInfo.attach("shortcut-optical-alignment-metrics", {

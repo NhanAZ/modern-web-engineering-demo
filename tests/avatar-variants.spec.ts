@@ -54,11 +54,13 @@ test("production Avatars keep size tokens and initials centered across locale an
       await expect(profileAvatar).toHaveCSS("width", "48px");
       await expect(profileAvatar).toHaveCSS("height", "48px");
 
-      const accountAvatar = page.locator(".desktop-rail .account-trigger [data-slot='avatar']");
+      const accountAvatar = page.locator(".topbar-actions .account-trigger [data-slot='avatar']");
       const accountFallback = accountAvatar.locator("[data-slot='avatar-fallback']");
       await expect(accountAvatar).toHaveAttribute("data-size", "default");
+      await expect(accountAvatar).toHaveCSS("width", "32px");
+      await expect(accountAvatar).toHaveCSS("height", "32px");
       await expect(accountFallback).toHaveText("OC");
-      await expectCentered(accountAvatar, `${locale}/${theme} account avatar`);
+      await expectCentered(accountAvatar, `${locale}/${theme} header account avatar`);
 
       const profileName = page.getByLabel(locale === "en" ? "Full name" : "Họ và tên");
       for (const sample of [

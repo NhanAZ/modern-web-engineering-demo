@@ -248,9 +248,7 @@ a[href]:not([role^="menuitem"]):focus-visible { outline: 2px solid var(--ring); 
 .rail-tip-copy { display: grid; min-width: 0; gap: 2px; }
 .rail-tip p { margin: 0; font-size: 12px; font-weight: 550; line-height: 16px; }
 .rail-tip-copy > span { color: var(--muted-foreground); font-size: 11px; line-height: 14px; }
-.account-trigger [data-slot="avatar"] { width: 30px; height: 30px; }
 .account-trigger-rail { width: 100%; min-height: 48px; height: auto; gap: 8px; justify-content: flex-start; padding: 6px 7px; text-align: left; }
-.account-trigger-rail [data-slot="avatar"] { width: 32px; height: 32px; }
 .account-trigger-copy { display: grid; min-width: 0; flex: 1; gap: 2px; }
 .account-trigger-name { overflow: hidden; color: var(--foreground); font-size: 12px; font-weight: 550; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
 .account-trigger-email { overflow: hidden; color: var(--muted-foreground); font-size: 11px; line-height: 14px; text-overflow: ellipsis; white-space: nowrap; }

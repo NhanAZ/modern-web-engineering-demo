@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { auditProjectFoundation, evaluateFoundationContract } from "../scripts/component-foundation-contract.mjs";
 
 type LabVariant = {
   name: string;
@@ -30,6 +31,25 @@ const labVariants: LabVariant[] = [
     height: 844,
   },
 ];
+
+test("source foundation and token ownership reject drift before browser rendering", () => {
+  const audit = auditProjectFoundation();
+  expect(audit.errors, `foundation issues: ${audit.errors.join("; ")}`).toEqual([]);
+  expect(audit.summary.semanticTokensChecked).toBeGreaterThan(0);
+  expect(audit.summary.directPrimitiveImports).toBe(0);
+  expect(audit.summary.primitivePackage).toBe("radix-ui");
+
+  const foundation = {
+    components: { style: "radix-nova", tailwind: { css: "src/app/globals.css" } },
+    dependencies: { "radix-ui": "^1.0.0" },
+    globalCss: '@import "tailwindcss";\n@import "shadcn/tailwind.css";\n@theme inline { --color-background: var(--background); --color-foreground: var(--foreground); --color-card: var(--card); --color-popover: var(--popover); --color-primary: var(--primary); --color-secondary: var(--secondary); --color-muted: var(--muted); --color-accent: var(--accent); --color-destructive: var(--destructive); --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring); }\n@layer base { * { @apply border-border outline-ring/50; } }\n:root { --background: white; --foreground: black; --card: white; --popover: white; --primary: black; --secondary: white; --muted: white; --accent: white; --destructive: red; --border: gray; --input: gray; --ring: gray; }\n.dark { --background: black; --foreground: white; --card: black; --popover: black; --primary: white; --secondary: black; --muted: black; --accent: black; --destructive: red; --border: gray; --input: gray; --ring: gray; }',
+    design: "# Design\n\n## Decision ownership\nUse semantic colors.",
+  };
+  expect(evaluateFoundationContract(foundation).errors).toEqual([]);
+  expect(evaluateFoundationContract({ ...foundation, globalCss: foundation.globalCss.replace('@import "shadcn/tailwind.css";', "") }).errors).toContain('The global foundation is missing @import "shadcn/tailwind.css";');
+  expect(evaluateFoundationContract({ ...foundation, design: `${foundation.design}\nUse oklch(0.2 0 0).` }).errors).toContain("DESIGN.md duplicates literal color values; keep runtime values in the global semantic token source.");
+  expect(evaluateFoundationContract({ ...foundation, directPrimitiveImports: [{ module: "radix-ui", file: "src/components/screens/home.tsx", line: 12 }] }).errors[0]).toContain("bypasses src/components/ui");
+});
 
 async function dimensions(locator: Locator) {
   return locator.evaluate((element) => {

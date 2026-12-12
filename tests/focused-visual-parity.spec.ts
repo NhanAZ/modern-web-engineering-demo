@@ -1,21 +1,32 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
+import { expect, test, type Browser, type Locator, type Page, type TestInfo } from "@playwright/test";
 
 const configuredBaseUrl = process.env.PLAYWRIGHT_BASE_URL || `http://127.0.0.1:4173${process.env.NEXT_PUBLIC_BASE_PATH || "/modern-web-engineering-demo"}/`;
 const configuredBase = new URL(configuredBaseUrl);
 const basePath = configuredBase.pathname.replace(/\/$/, "");
 const landingUrl = new URL(`${basePath}/`, configuredBase.origin).toString();
 const dashboardUrl = new URL(`${basePath}/dashboard/`, configuredBase.origin).toString();
+const tasksUrl = new URL(`${basePath}/tasks/`, configuredBase.origin).toString();
+const signInUrl = new URL(`${basePath}/sign-in/`, configuredBase.origin).toString();
 
 type Theme = "Light" | "Dark";
 type Interaction = "pointer" | "keyboard";
+type SurfaceState = Awaited<ReturnType<typeof interactiveSurfaceState>>;
 
-async function setTheme(page: Page, theme: Theme) {
-  await page.getByRole("button", { name: "Choose color theme" }).click();
-  await page.getByRole("menuitemradio", { name: theme, exact: true }).click();
-  if (theme === "Dark") await expect(page.locator("html")).toHaveClass(/dark/);
-  else await expect(page.locator("html")).not.toHaveClass(/dark/);
+async function createFreshPage(browser: Browser, url: string, theme: Theme, viewport = { width: 1440, height: 900 }) {
+  const context = await browser.newContext({
+    viewport,
+    deviceScaleFactor: 1,
+    colorScheme: theme === "Dark" ? "dark" : "light",
+  });
+  const page = await context.newPage();
+  await page.addInitScript((preference) => {
+    window.localStorage.setItem("daymark-theme", preference);
+  }, theme.toLowerCase());
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", theme.toLowerCase());
+  return { context, page };
 }
 
 async function openLanguageItem(page: Page, interaction: Interaction) {
@@ -23,32 +34,91 @@ async function openLanguageItem(page: Page, interaction: Interaction) {
   const item = page.getByRole("menuitemradio", { name: "English", exact: true });
   if (interaction === "pointer") {
     await trigger.click();
+  } else {
+    for (let index = 0; index < 40; index += 1) {
+      if (await trigger.evaluate((element) => element === document.activeElement)) break;
+      await page.keyboard.press("Tab");
+    }
+    await expect(trigger, "keyboard traversal reaches the Language trigger").toBeFocused();
+    await page.keyboard.press("Enter");
+  }
+  await expect(item).toBeVisible();
+  if (interaction === "pointer") {
     const rect = await item.boundingBox();
     expect(rect).not.toBeNull();
     await page.mouse.move(rect!.x + rect!.width / 2, rect!.y + rect!.height / 2);
+    await expect.poll(() => item.evaluate((element) => element.matches(":hover"))).toBe(true);
   } else {
-    // Establish real keyboard modality before the programmatic focus helper.
-    await page.keyboard.press("Tab");
-    await trigger.focus();
-    await trigger.press("Enter");
+    await expect.poll(() => item.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
   }
-  await expect(item).toBeVisible();
   return item;
 }
 
-async function languageStyle(item: Locator) {
+async function openStatusOption(page: Page, interaction: Interaction) {
+  const trigger = page.getByRole("combobox", { name: "Filter tasks by status" });
+  const option = page.getByRole("option", { name: "All statuses", exact: true });
+  if (interaction === "pointer") {
+    await trigger.click();
+  } else {
+    for (let index = 0; index < 40; index += 1) {
+      if (await trigger.evaluate((element) => element === document.activeElement)) break;
+      await page.keyboard.press("Tab");
+    }
+    await expect(trigger, "keyboard traversal reaches the Status filter").toBeFocused();
+    await page.keyboard.press("ArrowDown");
+  }
+  await expect(option).toBeVisible();
+  if (interaction === "pointer") {
+    const rect = await option.boundingBox();
+    expect(rect).not.toBeNull();
+    await page.mouse.move(rect!.x + rect!.width / 2, rect!.y + rect!.height / 2);
+    await expect.poll(() => option.evaluate((element) => element.matches(":hover"))).toBe(true);
+  } else {
+    await expect.poll(() => option.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
+  }
+  return option;
+}
+
+async function interactiveSurfaceState(item: Locator) {
   return item.evaluate((element) => {
     const node = element as HTMLElement;
     const style = getComputedStyle(node);
+    const popup = node.closest<HTMLElement>(
+      '[data-slot="dropdown-menu-content"], [data-slot="select-content"], [role="menu"], [role="listbox"]'
+    );
+    if (!popup) throw new Error("The interactive item must be contained by its rendered popup surface.");
+    const popupBackground = getComputedStyle(popup).backgroundColor;
+    const colorProbe = document.createElement("canvas");
+    colorProbe.width = 1;
+    colorProbe.height = 1;
+    const colorContext = colorProbe.getContext("2d", { willReadFrequently: true });
+    if (!colorContext) throw new Error("Canvas color inspection is unavailable.");
+    colorContext.clearRect(0, 0, 1, 1);
+    colorContext.fillStyle = style.outlineColor;
+    colorContext.fillRect(0, 0, 1, 1);
+    const outlineAlpha = colorContext.getImageData(0, 0, 1, 1).data[3];
+    const outlinePainted = style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) > 0 && outlineAlpha > 0;
+    const backgroundHighlight = style.backgroundColor !== "rgba(0, 0, 0, 0)" &&
+      style.backgroundColor !== "transparent" && style.backgroundColor !== popupBackground;
     return {
+      role: node.getAttribute("role"),
+      tabIndex: node.getAttribute("tabindex"),
+      text: node.textContent?.trim(),
       selected: node.getAttribute("aria-checked"),
+      selectionState: node.getAttribute("aria-selected"),
       highlighted: node.hasAttribute("data-highlighted"),
       hovered: node.matches(":hover"),
       focused: node.matches(":focus"),
       focusVisible: node.matches(":focus-visible"),
       background: style.backgroundColor,
+      popupBackground,
+      backgroundHighlight,
       foreground: style.color,
-      outline: `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor} / ${style.outlineOffset}`,
+      outlineStyle: style.outlineStyle,
+      outlineWidth: style.outlineWidth,
+      outlineOffset: style.outlineOffset,
+      outlineColor: style.outlineColor,
+      outlinePainted,
       border: `${style.borderTopWidth} ${style.borderTopStyle} ${style.borderTopColor}`,
       radius: style.borderRadius,
       shadow: style.boxShadow,
@@ -56,76 +126,264 @@ async function languageStyle(item: Locator) {
   });
 }
 
-async function attachLanguageCapture(page: Page, testInfo: TestInfo, name: string, item: Locator) {
-  const rect = await item.boundingBox();
-  expect(rect).not.toBeNull();
-  const x = Math.max(0, rect!.x - 8);
-  const y = Math.max(0, rect!.y - 50);
+function pointerSurfaceViolations(state: SurfaceState) {
+  const violations: string[] = [];
+  if (!state.hovered) violations.push("pointer did not hover the active item");
+  if (!state.backgroundHighlight) violations.push("active item lacks its semantic highlight");
+  if (state.outlinePainted) violations.push("unexpected outer outline on a pointer-highlighted primitive item");
+  return violations;
+}
+
+function keyboardSurfaceViolations(state: SurfaceState) {
+  const violations: string[] = [];
+  if (!state.focusVisible) violations.push("keyboard modality is not exposed as focus-visible");
+  if (!state.focused || !state.backgroundHighlight) violations.push("keyboard focus lacks a visible active-item highlight");
+  if (state.outlinePainted) violations.push("primitive-owned focus styling is overridden by an outer outline");
+  return violations;
+}
+
+function visualSignature(state: SurfaceState) {
+  return {
+    background: state.background,
+    popupBackground: state.popupBackground,
+    foreground: state.foreground,
+    outlineStyle: state.outlineStyle,
+    outlineOffset: state.outlineOffset,
+    border: state.border,
+    radius: state.radius,
+    shadow: state.shadow,
+  };
+}
+
+async function attachPopupCapture(page: Page, testInfo: TestInfo, name: string, popup: Locator) {
   const imagePath = path.resolve(process.cwd(), "test-results/focused-qa/after", `${name}.png`);
   await mkdir(path.dirname(imagePath), { recursive: true });
-  await page.screenshot({ path: imagePath, clip: { x, y, width: rect!.width + 16, height: rect!.height * 3 + 58 }, scale: "device" });
+  await popup.screenshot({ path: imagePath, animations: "disabled" });
   await testInfo.attach(name, {
     path: imagePath,
     contentType: "image/png",
   });
 }
 
-function expectLanguageParity(left: Awaited<ReturnType<typeof languageStyle>>, right: Awaited<ReturnType<typeof languageStyle>>, label: string) {
-  expect(left, `${label} interaction and computed styles`).toEqual(right);
-}
+test("Radix menu and Select states follow their focus contract across routes and themes", async ({ browser }, testInfo) => {
+  const routes = [
+    { name: "landing", url: landingUrl },
+    { name: "dashboard", url: dashboardUrl },
+    { name: "tasks", url: tasksUrl },
+    { name: "sign-in", url: signInUrl },
+  ] as const;
+  const observed: Record<string, SurfaceState> = {};
+  const mutations: Record<string, unknown> = {};
+  let browserEnvironment: { userAgent: string; devicePixelRatio: number } | undefined;
 
-test("Language selected-row states stay consistent across public and workspace routes", async ({ browser }, testInfo) => {
-  const context = await browser.newContext({ viewport: { width: 1536, height: 900 }, deviceScaleFactor: 3 });
-  const observed: Record<string, Awaited<ReturnType<typeof languageStyle>>> = {};
-  try {
-    for (const theme of ["Light", "Dark"] as const) {
-      for (const [routeName, url] of [["landing", landingUrl], ["dashboard", dashboardUrl]] as const) {
-        const pointerPage = await context.newPage();
-        await pointerPage.goto(url, { waitUntil: "domcontentloaded" });
-        await setTheme(pointerPage, theme);
-        const pointerItem = await openLanguageItem(pointerPage, "pointer");
-        const pointer = await languageStyle(pointerItem);
-        expect(pointer.selected, `${routeName}/${theme}/pointer retains the selected locale`).toBe("true");
-        expect(pointer.hovered, `${routeName}/${theme}/pointer sequence reaches hover`).toBe(true);
-        observed[`${routeName}/${theme}/pointer`] = pointer;
-        await attachLanguageCapture(pointerPage, testInfo, `language-${routeName}-${theme.toLowerCase()}-pointer`, pointerItem);
-        await pointerPage.keyboard.press("Escape");
-        await pointerPage.close();
+  for (const theme of ["Light", "Dark"] as const) {
+    for (const route of routes) {
+      for (const interaction of ["pointer", "keyboard"] as const) {
+        const { context, page } = await createFreshPage(browser, route.url, theme);
+        try {
+          browserEnvironment ??= await page.evaluate(() => ({ userAgent: navigator.userAgent, devicePixelRatio: window.devicePixelRatio }));
+          const item = await openLanguageItem(page, interaction);
+          const state = await interactiveSurfaceState(item);
+          const stateKey = `${route.name}/${theme}/${interaction}`;
+          observed[stateKey] = state;
+          expect(state.selected, `${stateKey} keeps English selected`).toBe("true");
+          expect(
+            interaction === "pointer" ? pointerSurfaceViolations(state) : keyboardSurfaceViolations(state),
+            `${stateKey} satisfies the intended interaction state, not only route parity`
+          ).toEqual([]);
 
-        // Use a clean page so a preceding mouse sequence cannot affect :focus-visible modality.
-        const keyboardPage = await context.newPage();
-        await keyboardPage.goto(url, { waitUntil: "domcontentloaded" });
-        await setTheme(keyboardPage, theme);
-        const keyboardItem = await openLanguageItem(keyboardPage, "keyboard");
-        const keyboard = await languageStyle(keyboardItem);
-        expect(keyboard.focusVisible, `${routeName}/${theme}/keyboard shows visible focus`).toBe(true);
-        expect(keyboard.outline).not.toMatch(/^none 0px/);
-        observed[`${routeName}/${theme}/keyboard`] = keyboard;
-        await attachLanguageCapture(keyboardPage, testInfo, `language-${routeName}-${theme.toLowerCase()}-keyboard`, keyboardItem);
-        await keyboardPage.keyboard.press("Escape");
-        await keyboardPage.close();
+          if ((route.name === "landing" || route.name === "dashboard" || route.name === "tasks") && theme === "Light") {
+            await attachPopupCapture(page, testInfo, `language-${route.name}-light-${interaction}`, page.getByRole("menu"));
+          }
+
+          if (route.name === "landing" && theme === "Light" && interaction === "pointer") {
+            await page.addStyleTag({
+              content: '[tabindex="0"]:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }',
+            });
+            const outlineMutation = await interactiveSurfaceState(item);
+            expect(pointerSurfaceViolations(outlineMutation)).toContain(
+              "unexpected outer outline on a pointer-highlighted primitive item"
+            );
+            mutations.pointerOutline = { detected: true, state: outlineMutation };
+          }
+
+          if (route.name === "landing" && theme === "Light" && interaction === "keyboard") {
+            await page.addStyleTag({
+              content: '[role^="menuitem"]:focus { background-color: transparent !important; }',
+            });
+            const missingHighlight = await interactiveSurfaceState(item);
+            expect(keyboardSurfaceViolations(missingHighlight)).toContain(
+              "keyboard focus lacks a visible active-item highlight"
+            );
+            mutations.missingKeyboardHighlight = { detected: true, state: missingHighlight };
+          }
+        } finally {
+          await context.close();
+        }
       }
-      expectLanguageParity(observed[`landing/${theme}/pointer`], observed[`dashboard/${theme}/pointer`], `${theme} pointer`);
-      expectLanguageParity(observed[`landing/${theme}/keyboard`], observed[`dashboard/${theme}/keyboard`], `${theme} keyboard`);
     }
 
-    const mutationPage = await context.newPage();
-    await mutationPage.goto(landingUrl, { waitUntil: "domcontentloaded" });
-    await setTheme(mutationPage, "Light");
-    const selected = await openLanguageItem(mutationPage, "keyboard");
-    const beforeMutation = await languageStyle(selected);
-    await mutationPage.addStyleTag({ content: '[role="menuitemradio"][aria-checked="true"]:focus-visible { outline: none !important; }' });
-    const mutated = await languageStyle(selected);
-    expect(mutated.outline).not.toEqual(beforeMutation.outline);
-    expect(JSON.stringify(mutated)).not.toEqual(JSON.stringify(observed["dashboard/Light/keyboard"]));
-    const matrixPath = path.resolve(process.cwd(), "test-results/focused-qa/after/language-cross-route-style-matrix.json");
-    await mkdir(path.dirname(matrixPath), { recursive: true });
-    await writeFile(matrixPath, JSON.stringify({ routes: { landing: landingUrl, dashboard: dashboardUrl }, viewport: { width: 1536, height: 900, deviceScaleFactor: 3 }, states: observed, mutation: { focusOutlineRemoved: true, changedSignature: JSON.stringify(mutated) !== JSON.stringify(beforeMutation) } }, null, 2));
-    await testInfo.attach("language-cross-route-style-matrix", {
-      path: matrixPath,
-      contentType: "application/json",
+    for (const interaction of ["pointer", "keyboard"] as const) {
+      const left = visualSignature(observed[`landing/${theme}/${interaction}`]);
+      for (const routeName of ["dashboard", "tasks", "sign-in"] as const) {
+        expect(
+          visualSignature(observed[`${routeName}/${theme}/${interaction}`]),
+          `${routeName} ${theme} ${interaction} visual state matches the same Radix Nova composition on the landing route`
+        ).toEqual(left);
+      }
+    }
+  }
+
+  for (const theme of ["Light", "Dark"] as const) {
+    for (const interaction of ["pointer", "keyboard"] as const) {
+      const { context, page } = await createFreshPage(browser, tasksUrl, theme);
+      try {
+        const option = await openStatusOption(page, interaction);
+        const state = await interactiveSurfaceState(option);
+        const stateKey = `tasks-status/${theme}/${interaction}`;
+        observed[stateKey] = state;
+        expect(state.selectionState, `${stateKey} keeps All statuses selected`).toBe("true");
+        expect(
+          interaction === "pointer" ? pointerSurfaceViolations(state) : keyboardSurfaceViolations(state),
+          `${stateKey} follows the same normative state contract as menu items`
+        ).toEqual([]);
+        if (theme === "Light") {
+          await attachPopupCapture(page, testInfo, `tasks-status-light-${interaction}`, page.getByRole("listbox"));
+        }
+
+        if (theme === "Light" && interaction === "pointer") {
+          await page.addStyleTag({
+            content: '[role="option"]:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }',
+          });
+          const outlineMutation = await interactiveSurfaceState(option);
+          expect(pointerSurfaceViolations(outlineMutation)).toContain(
+            "unexpected outer outline on a pointer-highlighted primitive item"
+          );
+          mutations.selectPointerOutline = { detected: true, state: outlineMutation };
+        }
+      } finally {
+        await context.close();
+      }
+    }
+  }
+
+  const navigationContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });
+  try {
+    const page = await navigationContext.newPage();
+    await page.addInitScript(() => window.localStorage.setItem("daymark-theme", "light"));
+    await page.goto(landingUrl, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.getByRole("link", { name: "Open workspace", exact: true }).click();
+    await expect(page).toHaveURL(dashboardUrl);
+    const item = await openLanguageItem(page, "pointer");
+    const clientNavigationState = await interactiveSurfaceState(item);
+    expect(pointerSurfaceViolations(clientNavigationState)).toEqual([]);
+    expect(visualSignature(clientNavigationState)).toEqual(visualSignature(observed["dashboard/Light/pointer"]));
+    mutations.clientNavigationMatched = true;
+  } finally {
+    await navigationContext.close();
+  }
+
+  const zoomEquivalent: Record<string, SurfaceState> = {};
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 1152, height: 720 }, { width: 1024, height: 768 }]) {
+    const { context, page } = await createFreshPage(browser, tasksUrl, "Light", viewport);
+    try {
+      const item = await openLanguageItem(page, "pointer");
+      const state = await interactiveSurfaceState(item);
+      expect(pointerSurfaceViolations(state)).toEqual([]);
+      zoomEquivalent[`${viewport.width}x${viewport.height}`] = state;
+    } finally {
+      await context.close();
+    }
+  }
+
+  const routeMutationContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });
+  try {
+    const page = await routeMutationContext.newPage();
+    await page.addInitScript(() => window.localStorage.setItem("daymark-theme", "light"));
+    await page.goto(landingUrl, { waitUntil: "domcontentloaded" });
+    const item = await openLanguageItem(page, "pointer");
+    await page.evaluate(() => { document.documentElement.dataset.routeParityMutation = "true"; });
+    await page.addStyleTag({
+      content: 'html[data-route-parity-mutation="true"] [role="menuitemradio"]:focus { background-color: rgb(220 20 60) !important; }',
     });
-    await mutationPage.close();
+    const mutated = await interactiveSurfaceState(item);
+    expect(visualSignature(mutated)).not.toEqual(visualSignature(observed["dashboard/Light/pointer"]));
+    mutations.inconsistentRouteHighlight = { detected: true, state: mutated };
+  } finally {
+    await routeMutationContext.close();
+  }
+
+  const matrixPath = path.resolve(process.cwd(), "test-results/focused-qa/after/interaction-state-contract-matrix.json");
+  await mkdir(path.dirname(matrixPath), { recursive: true });
+  await writeFile(matrixPath, JSON.stringify({
+    routes: { landing: landingUrl, dashboard: dashboardUrl, tasks: tasksUrl, signIn: signInUrl },
+    viewport: { default: { width: 1440, height: 900 }, zoomEquivalentWidths: [1440, 1152, 1024] },
+    themes: ["Light", "Dark"],
+    capturedAt: new Date().toISOString(),
+    revision: process.env.GITHUB_SHA ?? "local-uncommitted",
+    browser: { name: "Playwright Chromium", version: browser.version(), ...browserEnvironment },
+    interactionSequences: {
+      pointer: "Fresh context → mouse click Language/Status trigger → move pointer over active selected row.",
+      keyboard: "Fresh context → Tab through focus order → Enter to open Language or ArrowDown to open Status → inspect the keyboard-highlighted row.",
+      modalityTransition: "Open with keyboard; move pointer away without losing keyboard focus; dismiss and reopen with keyboard, then verify the focus treatment again.",
+    },
+    states: observed,
+    zoomEquivalent,
+    mutations,
+  }, null, 2));
+  await testInfo.attach("interaction-state-contract-matrix", { path: matrixPath, contentType: "application/json" });
+});
+
+test("keyboard focus stays visible through pointer transitions without a primitive outline leak", async ({ browser }) => {
+  const { context, page } = await createFreshPage(browser, landingUrl, "Light");
+  try {
+    const trigger = page.getByRole("button", { name: "Language: English" });
+    const english = await openLanguageItem(page, "keyboard");
+    const keyboardState = await interactiveSurfaceState(english);
+    expect(keyboardSurfaceViolations(keyboardState)).toEqual([]);
+
+    await page.mouse.move(0, 0);
+    const afterPointerLeaves = await interactiveSurfaceState(english);
+    expect(afterPointerLeaves.focusVisible, "keyboard focus remains represented after pointer movement").toBe(true);
+    expect(afterPointerLeaves.backgroundHighlight, "the focused row keeps its semantic focus treatment").toBe(true);
+    expect(afterPointerLeaves.outlinePainted, "the global link ring does not leak into the menu item").toBe(false);
+
+    await page.keyboard.press("Escape");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger).toBeFocused();
+    const reopenedEnglish = await openLanguageItem(page, "keyboard");
+    await expect(reopenedEnglish).toBeFocused();
+    const transitionedState = await interactiveSurfaceState(reopenedEnglish);
+    expect(keyboardSurfaceViolations(transitionedState)).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+test("ordinary navigation links retain an explicit keyboard focus indicator", async ({ browser }) => {
+  const { context, page } = await createFreshPage(browser, landingUrl, "Light");
+  try {
+    const link = page.getByRole("link", { name: "Open workspace", exact: true });
+    for (let index = 0; index < 40; index += 1) {
+      if (await link.evaluate((element) => element === document.activeElement)) break;
+      await page.keyboard.press("Tab");
+    }
+    await expect(link).toBeFocused();
+    const focus = await link.evaluate((element) => {
+      const node = element as HTMLElement;
+      const style = getComputedStyle(node);
+      return {
+        focusVisible: node.matches(":focus-visible"),
+        outlineStyle: style.outlineStyle,
+        outlineWidth: Number.parseFloat(style.outlineWidth),
+        outlineColor: style.outlineColor,
+      };
+    });
+    expect(focus.focusVisible).toBe(true);
+    expect(focus.outlineStyle).toBe("solid");
+    expect(focus.outlineWidth).toBe(2);
+    expect(focus.outlineColor).not.toMatch(/rgba?\([^)]*[,/]\s*0(?:\s*\)|\s*\/)\s*\)$/);
   } finally {
     await context.close();
   }

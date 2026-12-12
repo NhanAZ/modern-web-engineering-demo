@@ -1,0 +1,32 @@
+{
+  "revision": "b3c39d780025b407fcee3c1085cd174142be071d",
+  "deploymentRun": "48892670411",
+  "url": "https://nhanaz.github.io/modern-web-engineering-demo/",
+  "route": "/",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "devicePixelRatio": 1
+  },
+  "theme": "Light",
+  "browser": "Playwright Chromium 159.0.8154.6 on Windows (headless)",
+  "interactionSequence": "Fresh page load; mouse click Language: English; mouse hover the selected English menuitemradio",
+  "computed": {
+    "focusVisible": true,
+    "outlineStyle": "solid",
+    "outlineWidth": "2px",
+    "outlineOffset": "3px",
+    "outlineColor": "lab(39.68 0 0)",
+    "background": "lab(94.2 0 0)"
+  },
+  "finding": "Reviewed screenshot shows a dark outer outline around the active row.",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+  "capturedAtUtc": "2026-12-12T00:16:24Z",
+  "rootCause": {
+    "file": "src/app/globals.css",
+    "rule": "a:focus-visible, [tabindex=\"0\"]:focus-visible",
+    "selectorMatched": "[tabindex=\"0\"]:focus-visible",
+    "primitive": "DropdownMenuRadioItem focus:bg-accent outline-hidden",
+    "computedProof": "DIV role=menuitemradio tabindex=0 matched :focus-visible and rendered 2px solid ring with 3px offset"
+  }
+}

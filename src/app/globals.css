@@ -217,7 +217,8 @@ body {
 }
 button, input, textarea, select { font: inherit; }
 ::selection { background: color-mix(in oklch, var(--foreground) 18%, transparent); }
-a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+/* Radix menu and list items use primitive-owned highlights and outline-hidden focus styling. */
+a[href]:not([role^="menuitem"]):focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 
 .brand-lockup { display: inline-flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 640; letter-spacing: -0.045em; }
 .brand-mark { display: block; width: 23px; height: 23px; flex: 0 0 23px; }

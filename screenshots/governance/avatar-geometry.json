@@ -1,0 +1,80 @@
+{
+  "browser": "159.0.8154.6",
+  "viewport": {
+    "width": 1440,
+    "height": 960
+  },
+  "deviceScaleFactor": 3,
+  "theme": "light",
+  "sequence": "fresh browser context; direct /settings/ navigation; wait for theme and fonts; capture idle header",
+  "results": {
+    "before-production": {
+      "revision": "312e06c2e88d993d89a9517b877e5210879ae605",
+      "status": 200,
+      "image": "before-production-header-context-dpr3.png",
+      "route": "/modern-web-engineering-demo/settings/",
+      "viewport": {
+        "width": 1440,
+        "height": 960,
+        "deviceScaleFactor": 3
+      },
+      "theme": "light",
+      "trigger": {
+        "x": 1366,
+        "y": 12.5,
+        "width": 36,
+        "height": 36
+      },
+      "avatar": {
+        "x": 1369,
+        "y": 15.5,
+        "width": 30,
+        "height": 30,
+        "dataSize": "default"
+      },
+      "centerDelta": {
+        "x": 0,
+        "y": 0
+      },
+      "computed": {
+        "width": "30px",
+        "height": "30px"
+      },
+      "text": "OC"
+    },
+    "after-local": {
+      "revision": "59c9892",
+      "status": 200,
+      "image": "after-local-header-context-dpr3.png",
+      "route": "/modern-web-engineering-demo/settings/",
+      "viewport": {
+        "width": 1440,
+        "height": 960,
+        "deviceScaleFactor": 3
+      },
+      "theme": "light",
+      "trigger": {
+        "x": 1366,
+        "y": 12.5,
+        "width": 36,
+        "height": 36
+      },
+      "avatar": {
+        "x": 1368,
+        "y": 14.5,
+        "width": 32,
+        "height": 32,
+        "dataSize": "default"
+      },
+      "centerDelta": {
+        "x": 0,
+        "y": 0
+      },
+      "computed": {
+        "width": "32px",
+        "height": "32px"
+      },
+      "text": "OC"
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "reviewDate": "2026-12-12",
+  "application": {
+    "baselineRevision": "312e06c2e88d993d89a9517b877e5210879ae605",
+    "fixRevision": "59c98923459cd95e424a799dadaa2fc383aa855c",
+    "skillRevision": "36b14e543e9ebb42519f6f6f7702e7ab329fa5f6",
+    "baseUrl": "http://127.0.0.1:4173/modern-web-engineering-demo/",
+    "routes": [
+      "/",
+      "/dashboard/",
+      "/projects/",
+      "/tasks/",
+      "/settings/",
+      "/sign-in/",
+      "/sign-up/",
+      "/forgot-password/",
+      "/dev/ui/"
+    ],
+    "viewport": "1440x960",
+    "themes": ["light", "dark"],
+    "browser": "Playwright Chromium 159.0.8154.6",
+    "motion": "normal"
+  },
+  "sourceInventory": {
+    "sourceFiles": 119,
+    "sharedDefinitions": 187,
+    "distinctDataSlots": 181,
+    "sharedCallSites": 598,
+    "visualOverrideCandidates": 58,
+    "layoutCompositionCallSites": 28,
+    "directPrimitiveImportsOutsideSharedUi": 0,
+    "nativeControlCallSites": 1,
+    "slotNamesWithoutImportedCallSites": 45,
+    "interpretation": "Override and unused-slot counts are review candidates, not defects. Five repeated slot names are accounted for by internal or variant anatomy; no equivalent implementation was removed based on this scan."
+  },
+  "renderedAudit": {
+    "samples": 1816,
+    "contextualGroups": 598,
+    "sourceMappedSamples": 1540,
+    "sourceMappedPercent": 84.8,
+    "unrecognizedSlots": 0,
+    "samplesWithoutDataSlot": 276,
+    "distributionCandidates": 0,
+    "routeRegionParityCandidates": 24,
+    "normativeFindings": 0,
+    "browserErrors": 0,
+    "previousParityCandidateCount": 167,
+    "candidateReductionPercent": 85.6,
+    "candidateReductionInterpretation": "The same captured matrix was regrouped after composition became a parity key. This reduces unlike-composition comparisons; it is not a count of defects fixed. The 24 remaining candidates are not individually dispositioned."
+  },
+  "designGovernance": {
+    "designMdPhysicalLinesBaseline": 123,
+    "designMdPhysicalLinesAfter": 112,
+    "runtimeTokenAuthority": "src/app/globals.css",
+    "sharedComponentAuthority": "src/components/ui/",
+    "productCompositionAuthority": "src/components/",
+    "cssRulesRemoved": 2,
+    "avatarResult": {
+      "route": "/settings/",
+      "viewport": "1440x960",
+      "deviceScaleFactor": 3,
+      "trigger": "36x36 CSS px",
+      "baselineAvatar": "30x30 CSS px",
+      "fixedAvatar": "32x32 CSS px",
+      "centerDeltaBeforeAndAfter": "0x0 CSS px",
+      "expectedSharedSize": "shadcn default Avatar size: 32px"
+    }
+  },
+  "evidence": {
+    "geometry": "avatar-geometry.json",
+    "beforeScreenshot": "before-production-header-context-dpr3.png",
+    "afterScreenshot": "after-local-header-context-dpr3.png",
+    "skillCiRun": "https://github.com/NhanAZ/modern-web-engineering/actions/runs/48922864435",
+    "skillCiHead": "36b14e543e9ebb42519f6f6f7702e7ab329fa5f6",
+    "skillCiConclusion": "success"
+  },
+  "limits": [
+    "The rendered audit is a single desktop viewport across nine routes and two themes; it is not exhaustive responsive or interaction-state coverage.",
+    "Data-slot source mapping identifies shared definitions, not a unique runtime call site for each rendered instance.",
+    "Statistical and route parity candidates require contextual review; zero candidates does not prove all components are correct.",
+    "The screenshot after image is from the local production-equivalent preview; exact deployed-revision verification is reported separately after deployment."
+  ]
+}
